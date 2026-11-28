@@ -11,7 +11,7 @@ import { sound } from '../audio/SoundSystem';
  *  - sneak up on it from BEHIND and touch it: caught! It pops and drops treats.
  * After 3 tricks it's had its fun and leaves the level.
  */
-export type SpiritKind = 'pumpkin' | 'cupid' | 'fish';
+export type SpiritKind = 'pumpkin' | 'cupid' | 'fish' | 'bunny';
 type Track = <T extends { dispose: () => void }>(o: T) => T;
 type Phase = 'drift' | 'warn' | 'rest' | 'gone';
 
@@ -99,7 +99,7 @@ export class FestiveSpirit {
       this.disposables.push(o);
       return o;
     };
-    const color = kind === 'pumpkin' ? 0xff7a1a : kind === 'cupid' ? 0xff4a8a : 0x3ac8ff;
+    const color = kind === 'pumpkin' ? 0xff7a1a : kind === 'cupid' ? 0xff4a8a : kind === 'bunny' ? 0xc8ffb0 : 0x3ac8ff;
     this.glowMat = track(new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, depthWrite: false }));
     const halo = new THREE.Mesh(track(new THREE.SphereGeometry(0.5, 16, 12)), this.glowMat);
     this.body.add(halo);
@@ -107,6 +107,7 @@ export class FestiveSpirit {
     this.body.add(this.light);
     if (kind === 'pumpkin') this.buildPumpkin(track);
     else if (kind === 'cupid') this.buildCupid(track);
+    else if (kind === 'bunny') this.buildBunny(track);
     else this.buildFish(track);
   }
 
@@ -196,6 +197,31 @@ export class FestiveSpirit {
     tip.rotation.x = Math.PI / 2;
   }
 
+  /** 🐰 a pale ghost bunny with long ears and glowing red eyes, holding a cracked egg */
+  private buildBunny(track: Track) {
+    const fur = track(new THREE.MeshStandardMaterial({ color: 0xe8ecf0, roughness: 0.95, transparent: true, opacity: 0.8 }));
+    const pink = track(new THREE.MeshStandardMaterial({ color: 0xf0a0b8, roughness: 0.9 }));
+    const red = track(new THREE.MeshBasicMaterial({ color: 0xff1a2a }));
+    const egg = track(new THREE.MeshStandardMaterial({ color: 0x9ad8ff, roughness: 0.5 }));
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.17, 14, 12)), fur, 0, -0.12, 0).scale.set(1, 1.15, 0.95);
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.12, 14, 12)), fur, 0, 0.12, 0.02);
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.02, 8, 6)), pink, 0, 0.1, 0.135);
+    for (const s of [-1, 1]) {
+      this.mesh(this.body, track(new THREE.SphereGeometry(0.02, 8, 6)), red, s * 0.045, 0.15, 0.11);
+      const ear = new THREE.Group();
+      ear.position.set(s * 0.05, 0.2, 0);
+      ear.rotation.z = -s * 0.15;
+      ear.userData.side = s;
+      this.body.add(ear);
+      this.mesh(ear, track(new THREE.SphereGeometry(0.035, 10, 8)), fur, 0, 0.12, 0).scale.set(1, 3.4, 0.6);
+      this.mesh(ear, track(new THREE.SphereGeometry(0.02, 8, 6)), pink, 0, 0.12, 0.016).scale.set(1, 4.2, 0.4);
+      this.flappers.push(ear);
+      this.mesh(this.body, track(new THREE.SphereGeometry(0.045, 8, 6)), fur, s * 0.08, -0.3, 0.06);
+    }
+    // a cracked blue egg in its paws
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.06, 12, 10)), egg, 0, -0.08, 0.17).scale.set(1, 1.3, 1);
+  }
+
   /** 🐟 a big blue paper fish, swimming in the air */
   private buildFish(track: Track) {
     const blue = track(new THREE.MeshStandardMaterial({ color: 0x2a9ee8, roughness: 0.55, emissive: 0x062038, emissiveIntensity: 0.6 }));
@@ -234,6 +260,7 @@ export class FestiveSpirit {
     for (const f of this.flappers) {
       if (this.kind === 'cupid') f.rotation.y = (f.userData.side as number) * (0.3 + Math.sin(this.t * 18) * 0.5);
       else if (this.kind === 'fish') f.rotation.y = Math.sin(this.t * 7) * 0.5;
+      else if (this.kind === 'bunny') f.rotation.x = -0.15 + Math.sin(this.t * 5 + (f.userData.side as number)) * 0.18;
       else f.rotation.y = this.t * 0.8;
     }
     if (this.kind === 'fish') this.body.rotation.z = Math.sin(this.t * 2.3) * 0.2;

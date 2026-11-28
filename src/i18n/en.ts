@@ -1318,6 +1318,17 @@ export const EN: Record<string, string> = {
   "Boîte Pâques": "Easter Box",
   "Boîte Poisson d'avril": "April Fools' Box",
   "Boîte Tournoi des Chevaliers": "Knights' Tournament Box",
+  // 🐰 Easter update
+  "Nouvelle mise à jour de Pâques": "New Easter update",
+  "🐰 Le lapin fantôme : pendant Pâques, un lapin fantôme aux yeux rouges sautille dans les niveaux. S'il te voit, il tape du pied (les créatures entendent) et te vole 3 œufs ! Attrape-le par derrière pour gagner 15 œufs.": "🐰 The ghost bunny: during Easter, a red-eyed ghost bunny hops around the levels. If it sees you, it thumps its foot (the creatures hear it) and steals 3 eggs! Catch it from behind to win 15 eggs.",
+  "🥚 Les œufs piégés : certains œufs éclatent en confettis bruyants… d'autres sont en chocolat noir (ta lampe est rechargée) ou en or (+5).": "🥚 Trapped eggs: some eggs burst into noisy confetti… others are dark chocolate (your flashlight is recharged) or gold (+5).",
+  "🐰 Lapin fantôme attrapé ! +15 œufs en chocolat 🥚": "🐰 Ghost bunny caught! +15 chocolate eggs 🥚",
+  "🐰 Le lapin fantôme a disparu dans un terrier…": "🐰 The ghost bunny vanished down a burrow…",
+  "🐰 Un lapin fantôme sautille dans le niveau… S'il te voit, il tape du pied et vole tes œufs. Attrape-le par derrière !": "🐰 A ghost bunny hops around the level… If it sees you, it thumps and steals your eggs. Catch it from behind!",
+  "🐰 LE LAPIN FANTÔME T'A VU ! Il tape du pied… les créatures ont entendu !": "🐰 THE GHOST BUNNY SAW YOU! It thumps its foot… the creatures heard it!",
+  "🥚 Œuf piégé ! Il éclate en confettis… les créatures ont entendu.": "🥚 Trapped egg! It bursts into confetti… the creatures heard it.",
+  "🍫 Un œuf en chocolat noir : ta lampe est rechargée !": "🍫 A dark chocolate egg: your flashlight is recharged!",
+  "🥚 Un œuf en or : +5 œufs": "🥚 A golden egg: +5 eggs",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */
@@ -1363,4 +1374,5 @@ export const EN_PATTERNS: [RegExp, string][] = [
   [/^Boîte (.+)$/, "Box: $1"],
   [/^(\d+)\/(\d+) skins de la fête$/, "$1/$2 event skins"],
   [/^Acheter (\d+)$/, "Buy $1"],
+  [/^🐰 LE LAPIN FANTÔME T'A VU ! Il tape du pied… les créatures ont entendu et il te vole (\d+) œufs? !$/, "🐰 THE GHOST BUNNY SAW YOU! It thumps its foot… the creatures heard it and it steals $1 egg(s)!"],
 ];

@@ -26,6 +26,16 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2027-paques',
+    release: 'paques',
+    name: 'Nouvelle mise à jour de Pâques',
+    date: 'Pâques',
+    added: [
+      "🐰 Le lapin fantôme : pendant Pâques, un lapin fantôme aux yeux rouges sautille dans les niveaux. S'il te voit, il tape du pied (les créatures entendent) et te vole 3 œufs ! Attrape-le par derrière pour gagner 15 œufs.",
+      "🥚 Les œufs piégés : certains œufs éclatent en confettis bruyants… d'autres sont en chocolat noir (ta lampe est rechargée) ou en or (+5).",
+    ],
+  },
+  {
     id: '2026-boutique',
     release: 'boutique',
     name: 'Nouvelle mise à jour de la Boutique',

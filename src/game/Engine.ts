@@ -8610,7 +8610,7 @@ export class GameEngine {
     if (getActiveSeason() === 'noel' && canSee('noel') && !this.imp && !this.vsRole && !this.survival && this.chapter !== 11) this.spawnElf();
     const fest = this.festRelease();
     if (fest && !this.imp && !this.vsRole && !this.survival && !this.watchOnly && this.chapter !== 11)
-      this.spawnSpirit(fest === 'halloween' ? 'pumpkin' : fest === 'valentin' ? 'cupid' : 'fish');
+      this.spawnSpirit(fest === 'halloween' ? 'pumpkin' : fest === 'valentin' ? 'cupid' : fest === 'paques' ? 'bunny' : 'fish');
     this.survivalWave = 0;
     if (this.survival && !this.maze && !this.forest && !this.site) {
       this.survivalWave = 1;
@@ -8722,9 +8722,9 @@ export class GameEngine {
   }
 
   /** The festive update that's on right now (its event is on, and its update is switched on) */
-  private festRelease(): 'halloween' | 'valentin' | 'poisson' | null {
+  private festRelease(): 'halloween' | 'valentin' | 'poisson' | 'paques' | null {
     const s = getActiveSeason();
-    return (s === 'halloween' || s === 'valentin' || s === 'poisson') && canSee(s) ? s : null;
+    return (s === 'halloween' || s === 'valentin' || s === 'poisson' || s === 'paques') && canSee(s) ? s : null;
   }
   private spawnSpirit(kind: SpiritKind) {
     const at = this.elfSpot();
@@ -8736,12 +8736,12 @@ export class GameEngine {
         if (this.treatSeason) this.runTreats += SPIRIT_REWARD;
         this.pushHud();
         const info = this.treatSeason ? SEASON_INFO[this.treatSeason].treat : null;
-        const who = kind === 'pumpkin' ? '🎃 Citrouille éclatée !' : kind === 'cupid' ? '💘 Cupidon attrapé !' : '🐟 Poisson attrapé !';
+        const who = kind === 'pumpkin' ? '🎃 Citrouille éclatée !' : kind === 'cupid' ? '💘 Cupidon attrapé !' : kind === 'bunny' ? '🐰 Lapin fantôme attrapé !' : '🐟 Poisson attrapé !';
         this.state.showToast(`${who} +${SPIRIT_REWARD} ${info?.many ?? 'bonbons'} ${info?.emoji ?? ''}`.trim(), 5000);
       },
       left: () =>
         this.state.showToast(
-          kind === 'pumpkin' ? '🎃 La citrouille a assez ri… elle quitte le niveau.' : kind === 'cupid' ? '💘 Cupidon a vidé son carquois… il quitte le niveau.' : '🐟 Le poisson farceur a fini ses blagues… il quitte le niveau.',
+          kind === 'pumpkin' ? '🎃 La citrouille a assez ri… elle quitte le niveau.' : kind === 'cupid' ? '💘 Cupidon a vidé son carquois… il quitte le niveau.' : kind === 'bunny' ? '🐰 Le lapin fantôme a disparu dans un terrier…' : '🐟 Le poisson farceur a fini ses blagues… il quitte le niveau.',
           4000
         ),
       respot: () => this.elfSpot(),
@@ -8752,6 +8752,8 @@ export class GameEngine {
         ? "🎃 Une citrouille flotte dans le niveau… Si elle te voit, elle hurle. Approche-la par derrière pour l'éclater !"
         : kind === 'cupid'
           ? '💘 Cupidon maudit rôde ici… Ses flèches font chavirer le cœur. Attrape-le par derrière !'
+          : kind === 'bunny'
+            ? '🐰 Un lapin fantôme sautille dans le niveau… S\'il te voit, il tape du pied et vole tes œufs. Attrape-le par derrière !'
           : '🐟 Un poisson farceur nage dans les airs… Ne le laisse pas te voir. Attrape-le par derrière !'
     );
   }
@@ -8762,6 +8764,13 @@ export class GameEngine {
     if (kind === 'pumpkin') {
       this.alertAll(p.position.clone(), 30);
       this.state.showToast("🎃 LA CITROUILLE T'A VU ! Elle hurle de toutes ses forces… les créatures savent où tu es !", 4500);
+    } else if (kind === 'bunny') {
+      // thump thump: the creatures hear it, and it runs off with some of your eggs
+      this.alertAll(p.position.clone(), 20);
+      const lost = Math.min(3, this.runTreats);
+      this.runTreats -= lost;
+      this.pushHud();
+      this.state.showToast(`🐰 LE LAPIN FANTÔME T'A VU ! Il tape du pied… les créatures ont entendu${lost ? ` et il te vole ${lost} œuf${lost > 1 ? 's' : ''}` : ''} !`, 4500);
     } else if (kind === 'cupid') {
       p.limp = Math.max(p.limp, 7);
       this.alertAll(p.position.clone(), 14);
@@ -8796,6 +8805,20 @@ export class GameEngine {
       } else {
         this.runTreats += 5;
         msg = '🍬 Friandise ! Un sachet entier : +5 bonbons';
+      }
+    } else if (s === 'paques') {
+      if (r < 0.35) {
+        sound.playSpiritCry('bunny', 1, 0);
+        this.alertAll(p.position.clone(), 16);
+        this.runTreats++;
+        msg = '🥚 Œuf piégé ! Il éclate en confettis… les créatures ont entendu.';
+      } else if (r < 0.65) {
+        p.flashlightBattery = 100;
+        this.runTreats++;
+        msg = '🍫 Un œuf en chocolat noir : ta lampe est rechargée !';
+      } else {
+        this.runTreats += 5;
+        msg = "🥚 Un œuf en or : +5 œufs";
       }
     } else if (s === 'poisson') {
       if (r < 0.35) msg = "🐟 Poisson d'avril ! Ce poisson était en plastique… +0";

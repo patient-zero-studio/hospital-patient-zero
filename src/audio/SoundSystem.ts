@@ -2601,7 +2601,7 @@ class SoundSystem {
   }
 
   /** 🎃💘🐟 A festive spirit: pumpkin cackle, cupid harp, or fish "blub" */
-  public playSpiritCry(kind: 'pumpkin' | 'cupid' | 'fish', distance = 4, pan = 0) {
+  public playSpiritCry(kind: 'pumpkin' | 'cupid' | 'fish' | 'bunny', distance = 4, pan = 0) {
     if (!this.ctx || !this.sfxGain) return;
     const ctx = this.ctx;
     const t = ctx.currentTime;
@@ -2622,7 +2622,11 @@ class SoundSystem {
       o.start(at);
       o.stop(at + len + 0.02);
     };
-    if (kind === 'pumpkin') {
+    if (kind === 'bunny') {
+      // a rabbit's foot thumping the floor, then a little squeak
+      for (let i = 0; i < 3; i++) note(t + i * 0.18, 90, 45, 0.14, 'sine', vol * 1.4);
+      note(t + 0.6, 1800, 2400, 0.08, 'triangle', vol * 0.4);
+    } else if (kind === 'pumpkin') {
       // a hoarse witchy "hé hé hé", going down
       for (let i = 0; i < 5; i++) note(t + i * 0.16, 520 - i * 45, 300 - i * 30, 0.13, 'sawtooth', vol * 0.5);
     } else if (kind === 'cupid') {

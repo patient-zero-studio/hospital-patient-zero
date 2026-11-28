@@ -1261,6 +1261,17 @@ export const RO: Record<string, string> = {
   "Boîte Pâques": "Cutia de Paște",
   "Boîte Poisson d'avril": "Cutia de 1 Aprilie",
   "Boîte Tournoi des Chevaliers": "Cutia Turneului Cavalerilor",
+  // 🐰 Easter update
+  "Nouvelle mise à jour de Pâques": "Noua actualizare de Paște",
+  "🐰 Le lapin fantôme : pendant Pâques, un lapin fantôme aux yeux rouges sautille dans les niveaux. S'il te voit, il tape du pied (les créatures entendent) et te vole 3 œufs ! Attrape-le par derrière pour gagner 15 œufs.": "🐰 Iepurele-fantomă: de Paște, un iepure-fantomă cu ochi roșii țopăie prin niveluri. Dacă te vede, bate din picior (creaturile aud) și îți fură 3 ouă! Prinde-l din spate și câștigi 15 ouă.",
+  "🥚 Les œufs piégés : certains œufs éclatent en confettis bruyants… d'autres sont en chocolat noir (ta lampe est rechargée) ou en or (+5).": "🥚 Ouă capcană: unele ouă explodează în confetti zgomotoase… altele sunt din ciocolată neagră (lanterna se reîncarcă) sau din aur (+5).",
+  "🐰 Lapin fantôme attrapé ! +15 œufs en chocolat 🥚": "🐰 Iepure-fantomă prins! +15 ouă de ciocolată 🥚",
+  "🐰 Le lapin fantôme a disparu dans un terrier…": "🐰 Iepurele-fantomă a dispărut într-o vizuină…",
+  "🐰 Un lapin fantôme sautille dans le niveau… S'il te voit, il tape du pied et vole tes œufs. Attrape-le par derrière !": "🐰 Un iepure-fantomă țopăie prin nivel… Dacă te vede, bate din picior și îți fură ouăle. Prinde-l din spate!",
+  "🐰 LE LAPIN FANTÔME T'A VU ! Il tape du pied… les créatures ont entendu !": "🐰 IEPURELE-FANTOMĂ TE-A VĂZUT! Bate din picior… creaturile au auzit!",
+  "🥚 Œuf piégé ! Il éclate en confettis… les créatures ont entendu.": "🥚 Ou capcană! Explodează în confetti… creaturile au auzit.",
+  "🍫 Un œuf en chocolat noir : ta lampe est rechargée !": "🍫 Un ou de ciocolată neagră: lanterna ta e reîncărcată!",
+  "🥚 Un œuf en or : +5 œufs": "🥚 Un ou de aur: +5 ouă",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [
@@ -1305,4 +1316,5 @@ export const RO_PATTERNS: [RegExp, string][] = [
   [/^Boîte (.+)$/, "Cutia: $1"],
   [/^(\d+)\/(\d+) skins de la fête$/, "$1/$2 skinuri ale sărbătorii"],
   [/^Acheter (\d+)$/, "Cumpără $1"],
+  [/^🐰 LE LAPIN FANTÔME T'A VU ! Il tape du pied… les créatures ont entendu et il te vole (\d+) œufs? !$/, "🐰 IEPURELE-FANTOMĂ TE-A VĂZUT! Bate din picior… creaturile au auzit și îți fură $1 ou(ă)!"],
 ];

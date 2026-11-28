@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -49,6 +49,12 @@ export const RELEASES: ReleaseInfo[] = [
     emoji: '💘',
     name: 'Mise à jour de la Saint-Valentin',
     what: 'Cupidon maudit, les mots doux et les âmes sœurs en multijoueur (visibles seulement quand l’événement Saint-Valentin est allumé)',
+  },
+  {
+    id: 'paques',
+    emoji: '🐰',
+    name: 'Mise à jour de Pâques',
+    what: 'Le lapin fantôme et les œufs piégés (visibles seulement quand l’événement Pâques est allumé)',
   },
   {
     id: 'poisson',
