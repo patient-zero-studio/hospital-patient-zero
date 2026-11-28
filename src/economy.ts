@@ -374,7 +374,8 @@ export const sanitizeWallet = (w: unknown): Wallet => {
 
 /** Coins for getting out (none in Exploration). */
 export const ESCAPE_REWARD = [0, 0, 20, 25, 30, 40];
-export const rewardFor = (difficulty: number) => ESCAPE_REWARD[Math.min(5, Math.max(1, Math.floor(difficulty)))] ?? 0;
+/** +10 % bonus on escape coins */
+export const rewardFor = (difficulty: number) => Math.round((ESCAPE_REWARD[Math.min(5, Math.max(1, Math.floor(difficulty)))] ?? 0) * 1.1);
 /** Coins found during a run are capped (anti-abuse). */
 export const MAX_FOUND_COINS = 120;
 
