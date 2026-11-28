@@ -49,6 +49,10 @@ export const Preview: React.FC<{ look: Appearance; tab: Tab }> = ({ look, tab })
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 50);
     scene.add(new THREE.HemisphereLight(0x8a9a98, 0x1a1210, 1.6));
+    // soft light from the front, so white outfits look white (not grey)
+    const front = new THREE.DirectionalLight(0xffffff, 1.1);
+    front.position.set(0, 2, 4);
+    scene.add(front);
     const key = new THREE.SpotLight(0xfff1dc, 60, 20, Math.PI / 5, 0.6, 2);
     key.position.set(2, 3.5, 3);
     scene.add(key);
