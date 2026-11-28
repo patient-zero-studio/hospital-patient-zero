@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Coins, Crown, Gift, Loader2, ShoppingBag, Sparkles, X } from 'lucide-react';
-import { ADVENT, BOXES, EVENT_BOX_PRICE, TREATS_PER_CHEST, BoxId, BoxResult, CATALOG, Cosmetic, TIER_COLOR, TIER_LABEL, TIER_PRICE, cosmetic, fmtCoins, isLegendary, rarityColor, rarityLabel } from '../economy';
+import { ADVENT, BOXES, EVENT_BOX_PRICE, FEST_BOX_PRICE, FEST_BOX_SEASONS, collectionShop, festBoxPool, TREATS_PER_CHEST, BoxId, BoxResult, CATALOG, Cosmetic, TIER_COLOR, TIER_LABEL, TIER_PRICE, cosmetic, fmtCoins, isLegendary, rarityColor, rarityLabel } from '../economy';
 import { ChestReveal } from './ChestReveal';
 import { WheelSpin } from './WheelSpin';
 import { api, AdminUser, Boost, BoostKind, Outage, WalletView } from '../net/api';
 import { SEASON_INFO, Season, SeasonSetting } from '../seasons';
 import { AdminDashboard } from './AdminDashboard';
-import { RELEASES, ReleaseId, getReleases, onReleasesChange, setReleases } from '../releases';
+import { RELEASES, ReleaseId, canSee, getReleases, onReleasesChange, setReleases } from '../releases';
 import { Preview } from './CustomizeMenu';
 import { Appearance, DEFAULT_APPEARANCE } from '../appearance';
 
@@ -362,6 +362,12 @@ export const CosmeticBadge: React.FC<{ c: Cosmetic; size?: number }> = ({ c, siz
     llantern: '🏮', ltorch: '🔥', squire: '🛡️', knight: '⚔️', blackknight: '🖤', knightpz: '⚔️', dragon: '🐉', knighthelm: '🪖',
     lminer: '⛏️', lice: '🧊', lcandle: '🕯️', lgreen: '🏮', lred: '🩸', lpink: '💗', lgold: '🔦',
     witchhat: '🧙', pumpkinhead: '🎃', witch: '🧙', vampire: '🧛', reaper: '💀', mummy: '🧻', pumpking: '🎃',
+    tophat: '🎩', catears: '🐱', vikinghelm: '🪓', chefhat: '👨‍🍳', ninjamask: '🥷', astrohelm: '🧑‍🚀', flowercrown: '🌼', rosecrown: '🌹',
+    propeller: '🌀', jesterhat: '🃏', batwings: '🦇', eggshell: '🐣', hearts: '💕', bats: '🦇', bubbles: '🫧', petals: '🌸',
+    magician: '🎩', chef: '👨‍🍳', viking: '🪓', ninja: '🥷', astronaut: '🧑‍🚀', jester: '🃏', dracula: '🧛', blackcat: '🐈‍⬛', romeo: '🌹',
+    diver: '🤿', propkid: '🌀', chick: '🐣', spring: '🌷', nutcracker: '💂', fool: '🃏',
+    illusion: '🎩', berserker: '🪓', alien: '👽', shadowninja: '🥷', cook: '🔪', giantbat: '🦇', brokenheart: '💔', fishman: '🐟',
+    badegg: '🥚', evilsnowman: '⛄', kingsfool: '🃏',
   };
   return (
     <div
@@ -390,6 +396,58 @@ const fmtCountdown = (ms: number) => {
   return `${h} h ${String(m).padStart(2, '0')} min`;
 };
 
+/** What an item does, under the preview */
+const slotHint = (c: Cosmetic) =>
+  c.slot === 'pet'
+    ? '🐾 Il dort sur ton lit dans la chambre 104, te suit partout et te prévient quand un monstre approche.'
+    : c.slot === 'room'
+      ? '🏚️ Un décor pour ta chambre secrète (la chambre 104). À choisir dans Personnaliser.'
+      : c.slot === 'lamp'
+        ? `🔦 La couleur de ta lampe en jeu.${c.tier === 'style' ? ' Bonus : la pile dure 10 % plus longtemps.' : c.tier === 'exclusif' ? ' Bonus : faisceau plus large et pile qui dure 15 % plus longtemps.' : ''}`
+        : c.slot === 'dance'
+          ? '💃 La danse se joue en boucle.'
+          : c.slot === 'outfit'
+            ? '👕 Une tenue complète, avec ses couleurs.'
+            : c.slot === 'fx'
+              ? '✨ Un effet animé autour de ton personnage.'
+              : c.slot === 'acc'
+                ? '🎩 Un chapeau ou un masque, qui va avec toutes tes tenues.'
+                : '🎨 Une couleur à mélanger avec le reste.';
+
+/** 🪞 The fitting room: the item ON your character, in 3D, turning */
+const Cabin: React.FC<{ item: Cosmetic | null; look: Appearance; owned: boolean; forSale: boolean; coins: number; busy: boolean; onBuy: () => void }> = ({ item, look, owned, forSale, coins, busy, onBuy }) => (
+  <div className="border border-sky-800/70 bg-gradient-to-b from-sky-950/30 to-black p-3 flex flex-col items-center gap-2">
+    <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-sky-400 self-start">🪞 Cabine d'essayage</div>
+    {item ? (
+      <>
+        <Preview look={withItem(look, item)} tab={item.target === 'human' ? 'human' : 'monster'} />
+        <div className="w-full text-center">
+          <div className="text-base font-bold text-zinc-100 leading-tight">{item.name}</div>
+          <div className="text-[10px] font-mono uppercase tracking-wider" style={{ color: rarityColor(item) }}>
+            {rarityLabel(item)} · {item.target === 'human' ? 'Humain' : 'Monstre'}
+          </div>
+          <p className="text-[11px] font-mono text-zinc-400 mt-1">{slotHint(item)}</p>
+        </div>
+        {owned ? (
+          <div className="w-full py-2 text-center border border-emerald-700 text-emerald-400 font-mono text-xs uppercase tracking-wider">✓ Possédé</div>
+        ) : forSale ? (
+          <button
+            disabled={busy || coins < TIER_PRICE[item.tier]}
+            onClick={onBuy}
+            className="w-full py-2 border border-amber-500 bg-amber-950/40 text-amber-300 font-mono text-xs uppercase tracking-wider hover:bg-amber-900/50 disabled:opacity-40 flex items-center justify-center gap-1"
+          >
+            {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Coins className="w-3 h-3" />} Acheter {TIER_PRICE[item.tier]}
+          </button>
+        ) : (
+          <div className="w-full py-2 text-center border border-zinc-800 text-zinc-500 font-mono text-[11px]">Pas en vente ici</div>
+        )}
+      </>
+    ) : (
+      <p className="text-xs text-zinc-500 font-mono py-16 text-center">Clique sur un article pour l'essayer.</p>
+    )}
+  </div>
+);
+
 interface Props {
   username: string | null;
   wallet: WalletView | null;
@@ -407,6 +465,8 @@ interface Props {
   onBoost?: (kind: BoostKind | null, hours: number) => Promise<void>;
   /** event box (500 treats) */
   onOpenEventBox?: () => Promise<BoxResult>;
+  /** 🎁 festive box (Shop update), bought with coins */
+  onOpenFestBox?: (season: Season) => Promise<BoxResult>;
   /** locked shop: go play in Exploration */
   onExplore?: () => void;
   onLogin: () => void;
@@ -506,14 +566,17 @@ const AdminPanel: React.FC<{ token: string }> = ({ token }) => {
 };
 
 /** Cosmetics shop: today's offers (change every day) and mystery boxes. */
-export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, onClaimDaily, onSpinWheel, onClaimAdvent, onSetSeason, onExplore, onOpenEventBox, onBoost, onLogin, onCustomize, onClose, token, look }) => {
+export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, onClaimDaily, onSpinWheel, onClaimAdvent, onSetSeason, onExplore, onOpenEventBox, onOpenFestBox, onBoost, onLogin, onCustomize, onClose, token, look }) => {
   const [trying, setTrying] = useState<Cosmetic | null>(null);
+  /** 🛍️ Shop update: the big fitting room, the Collection, the festive boxes */
+  const v2 = canSee('boutique');
+  const [sel, setSel] = useState<Cosmetic | null>(null);
   const season: Season | null = wallet?.season ?? null;
-  const [tab, setTab] = useState<'event' | 'shop' | 'boxes' | 'mine' | 'admin'>(season ? 'event' : 'shop');
+  const [tab, setTab] = useState<'event' | 'shop' | 'collection' | 'boxes' | 'mine' | 'admin'>(season ? 'event' : 'shop');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wheelOpen, setWheelOpen] = useState(false);
-  const [reveal, setReveal] = useState<{ box: BoxId | 'daily' | 'advent' | 'event'; result: BoxResult | null } | null>(null);
+  const [reveal, setReveal] = useState<{ box: BoxId | 'daily' | 'advent' | 'event' | `fest:${Season}`; result: BoxResult | null } | null>(null);
   // The event can start / stop while the shop is open (admin switch)
   useEffect(() => {
     if (!season && tab === 'event') setTab('shop');
@@ -540,6 +603,67 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
   const owned = new Set(wallet?.wallet.owned ?? []);
   const offers = (wallet?.shop ?? []).map(cosmetic).filter(Boolean) as Cosmetic[];
   const eventOffers = (wallet?.seasonShop ?? []).map(cosmetic).filter(Boolean) as Cosmetic[];
+
+  // the Collection, in the order it's shown: outfits, hats, effects, colours
+  const collection = v2
+    ? [
+        ...collectionShop().filter((c) => c.slot === 'outfit'),
+        ...collectionShop().filter((c) => c.slot === 'acc'),
+        ...collectionShop().filter((c) => c.slot === 'fx'),
+        ...collectionShop().filter((c) => !['outfit', 'acc', 'fx'].includes(c.slot)),
+      ]
+    : [];
+  /** 🪞 with the fitting room, the daily gift and the wheel only show on the offers and boxes tabs */
+  const showExtras = !v2 || tab === 'shop' || tab === 'boxes';
+  const forSale = (c: Cosmetic) =>
+    (wallet?.shop ?? []).includes(c.id) || (wallet?.seasonShop ?? []).includes(c.id) || collection.some((x) => x.id === c.id);
+  const pickCard = (c: Cosmetic, active: boolean) => {
+    const have = owned.has(c.id);
+    return (
+      <button
+        key={c.id}
+        onClick={() => setSel(c)}
+        className={`relative text-left flex items-center gap-3 p-2 border bg-black/40 transition-colors ${active ? 'border-sky-400 bg-sky-950/30' : 'border-zinc-800 hover:border-zinc-600'}`}
+      >
+        {c.release === 'boutique' && <span className="absolute -top-2 right-2 px-1.5 text-[9px] font-mono font-bold bg-fuchsia-600 text-white tracking-wider">NOUVEAU</span>}
+        <CosmeticBadge c={c} />
+        <div className="flex-1 min-w-0">
+          <div className="text-sm text-zinc-100 truncate">{c.name}</div>
+          <div className="text-[10px] font-mono uppercase tracking-wider" style={{ color: rarityColor(c) }}>
+            {rarityLabel(c)} · {c.target === 'human' ? 'Humain' : 'Monstre'}
+          </div>
+        </div>
+        {have ? (
+          <span className="text-[10px] font-mono text-emerald-400 uppercase">✓</span>
+        ) : (
+          <span className="text-xs font-mono text-amber-300 flex items-center gap-1">
+            <Coins className="w-3 h-3" /> {TIER_PRICE[c.tier]}
+          </span>
+        )}
+      </button>
+    );
+  };
+  /** 🪞 the fitting room next to a list of items (Shop update) */
+  const withCabin = (list: Cosmetic[], body: (card: (c: Cosmetic) => React.ReactNode) => React.ReactNode) => {
+    if (!v2) return body(offerCard);
+    const cur = sel && list.some((x) => x.id === sel.id) ? sel : list[0] ?? null;
+    return (
+      <div className="grid md:grid-cols-[284px_1fr] gap-4 items-start">
+        <div className="md:sticky md:top-0 z-10">
+          <Cabin
+            item={cur}
+            look={look ?? DEFAULT_APPEARANCE}
+            owned={!!cur && owned.has(cur.id)}
+            forSale={!!cur && forSale(cur)}
+            coins={coins}
+            busy={!!busy}
+            onBuy={() => cur && run(cur.id, () => onBuy(cur.id))}
+          />
+        </div>
+        <div>{body((c) => pickCard(c, c.id === cur?.id))}</div>
+      </div>
+    );
+  };
 
   const offerCard = (c: Cosmetic) => {
     const price = TIER_PRICE[c.tier];
@@ -603,7 +727,7 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
   return (
     <div className="fixed inset-0 z-[75] bg-black/85 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-zinc-950 border border-zinc-800 p-6 shadow-[0_0_60px_rgba(250,180,0,0.15)]"
+        className={`relative w-full ${v2 ? 'max-w-5xl' : 'max-w-3xl'} max-h-[92vh] overflow-y-auto bg-zinc-950 border border-zinc-800 p-6 shadow-[0_0_60px_rgba(250,180,0,0.15)]`}
         onClick={(e) => e.stopPropagation()}
       >
         {trying && (
@@ -693,12 +817,13 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
             <div className="flex flex-wrap gap-1 mb-4">
               {season && tabBtn('event', <>{SEASON_INFO[season].emoji} {SEASON_INFO[season].name}</>)}
               {tabBtn('shop', <><ShoppingBag className="w-3.5 h-3.5" /> Offres du jour</>)}
+              {v2 && tabBtn('collection', <>✨ Collection</>)}
               {tabBtn('boxes', <><Gift className="w-3.5 h-3.5" /> Boîtes mystère</>)}
               {tabBtn('mine', <><Sparkles className="w-3.5 h-3.5" /> Mes skins ({owned.size})</>)}
               {wallet.admin && tabBtn('admin', <><Crown className="w-3.5 h-3.5" /> Admin</>)}
             </div>
             {/* Free gift of the day */}
-            {onClaimDaily && (
+            {onClaimDaily && showExtras && (
               <div
                 className={`flex items-center gap-3 p-3 mb-3 border ${
                   wallet.dailyAvailable ? 'border-emerald-500 bg-emerald-950/30 shadow-[0_0_24px_rgba(52,211,153,0.25)]' : 'border-zinc-800 bg-black/40'
@@ -740,7 +865,7 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
               </div>
             )}
             {/* 🎡 Wheel of fortune */}
-            {onSpinWheel && (
+            {onSpinWheel && showExtras && (
               <div
                 className={`flex items-center gap-3 p-3 mb-3 border ${
                   wallet.wheelAvailable ? 'border-fuchsia-500 bg-fuchsia-950/30 shadow-[0_0_24px_rgba(217,70,239,0.25)]' : 'border-zinc-800 bg-black/40'
@@ -776,7 +901,35 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
                 <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-2">
                   Nouvelle boutique dans {fmtCountdown(wallet.nextReset - now)}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{offers.map(offerCard)}</div>
+                {withCabin(offers, (card) => (
+                  <div className={`grid grid-cols-1 ${v2 ? 'lg:grid-cols-2' : 'sm:grid-cols-2'} gap-2`}>{offers.map(card)}</div>
+                ))}
+              </>
+            )}
+
+            {tab === 'collection' && v2 && (
+              <>
+                <div className="mb-3 p-3 border border-fuchsia-700/60 bg-gradient-to-r from-fuchsia-950/40 to-sky-950/30">
+                  <div className="font-serif font-black text-lg tracking-widest text-fuchsia-300">✨ LA COLLECTION</div>
+                  <div className="text-[11px] font-mono text-zinc-400">Les nouveaux skins, en vente tous les jours. Clique sur un article pour l'essayer sur ton personnage.</div>
+                </div>
+                {withCabin(collection, (card) => (
+                  <div className="space-y-4">
+                    {(
+                      [
+                        ['👕 Tenues complètes', (c: Cosmetic) => c.slot === 'outfit'],
+                        ['🎩 Chapeaux et masques', (c: Cosmetic) => c.slot === 'acc'],
+                        ['✨ Effets animés', (c: Cosmetic) => c.slot === 'fx'],
+                        ['🎨 Couleurs', (c: Cosmetic) => !['outfit', 'acc', 'fx'].includes(c.slot)],
+                      ] as [string, (c: Cosmetic) => boolean][]
+                    ).map(([title, f]) => (
+                      <div key={title}>
+                        <h3 className="font-mono uppercase tracking-[0.25em] text-xs text-zinc-400 mb-2">{title}</h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">{collection.filter(f).map(card)}</div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </>
             )}
 
@@ -849,7 +1002,9 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
                 <h3 className="font-mono uppercase tracking-[0.25em] text-xs mb-2" style={{ color: SEASON_INFO[season].accent }}>
                   {SEASON_INFO[season].emoji} Boutique {SEASON_INFO[season].name}
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{eventOffers.map(offerCard)}</div>
+                {withCabin(eventOffers, (card) => (
+                  <div className={`grid grid-cols-1 ${v2 ? 'lg:grid-cols-2' : 'sm:grid-cols-2'} gap-2`}>{eventOffers.map(card)}</div>
+                ))}
               </>
             )}
 
@@ -897,6 +1052,56 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
                   ))}
                 </div>
                 <p className="text-[10px] font-mono text-zinc-600 mt-2">Un skin déjà possédé est remboursé à 60 % en pièces. Les ressources s'ajoutent à votre réserve : récupérez-les auprès du SDF de l'entrepôt.</p>
+                {v2 && onOpenFestBox && (
+                  <>
+                    <h3 className="font-mono uppercase tracking-[0.25em] text-xs text-fuchsia-300 mt-6 mb-1">🎉 Boîtes des fêtes</h3>
+                    <p className="text-[11px] font-mono text-zinc-500 mb-2">Toute l'année ! Une boîte par fête, avec ses skins — même quand la fête est finie. Elle donne en priorité les skins que tu n'as pas.</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {FEST_BOX_SEASONS.map((fs) => {
+                        const info = SEASON_INFO[fs];
+                        const pool = festBoxPool(fs);
+                        const got = pool.filter((x) => owned.has(x.id)).length;
+                        const key = `fest:${fs}` as const;
+                        return (
+                          <div key={fs} className="flex flex-col items-center p-3 border text-center" style={{ borderColor: info.color + '88', background: `linear-gradient(160deg, ${info.color}22, #000 70%)` }}>
+                            <div
+                              className={`w-16 h-16 flex items-center justify-center text-3xl border-2 mb-2 ${busy === key ? 'animate-bounce' : ''}`}
+                              style={{ borderColor: info.color, boxShadow: `0 0 20px ${info.color}66`, background: `linear-gradient(135deg, ${info.accent}55, #000)` }}
+                            >
+                              {info.emoji}
+                            </div>
+                            <div className="text-sm font-bold" style={{ color: info.color }}>
+                              Boîte {info.name}
+                            </div>
+                            <div className="text-[10px] text-zinc-500 font-mono mb-2">
+                              {got}/{pool.length} skins de la fête
+                            </div>
+                            <button
+                              disabled={!!busy || coins < FEST_BOX_PRICE}
+                              onClick={() =>
+                                run(key, async () => {
+                                  setReveal({ box: key, result: null });
+                                  try {
+                                    const r = await onOpenFestBox(fs);
+                                    await new Promise((ok) => setTimeout(ok, 900));
+                                    setReveal({ box: key, result: r });
+                                  } catch (e) {
+                                    setReveal(null);
+                                    throw e;
+                                  }
+                                })
+                              }
+                              className="w-full py-1.5 font-mono text-xs flex items-center justify-center gap-1 border disabled:opacity-40 disabled:cursor-not-allowed"
+                              style={{ borderColor: info.color, color: info.color }}
+                            >
+                              <Coins className="w-3 h-3" /> {FEST_BOX_PRICE}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
               </>
             )}
 
@@ -904,6 +1109,10 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
               <>
                 {owned.size === 0 ? (
                   <p className="text-sm text-zinc-500 font-serif italic py-6 text-center">Aucun skin pour l'instant. Achetez-en ou tentez une boîte mystère !</p>
+                ) : v2 ? (
+                  withCabin(CATALOG.filter((c) => owned.has(c.id)), (card) => (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">{CATALOG.filter((c) => owned.has(c.id)).map(card)}</div>
+                  ))
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {CATALOG.filter((c) => owned.has(c.id)).map((c) => (
@@ -957,6 +1166,11 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
                 ? { name: 'Cadeau du jour', color: '#34d399' }
                 : reveal.box === 'advent'
                   ? { name: "Calendrier de l'Avent", color: '#ef4444' }
+                  : reveal.box.startsWith('fest:')
+                    ? (() => {
+                        const info = SEASON_INFO[reveal.box.slice(5) as Season];
+                        return { name: `Boîte ${info.name}`, color: info.color };
+                      })()
                   : reveal.box === 'event'
                     ? { name: season === 'chevaliers' ? 'Trésor du Royaume' : season ? `Boîte ${SEASON_INFO[season].name}` : 'Boîte', color: season ? SEASON_INFO[season].color : '#fbbf24' }
                     : BOXES.find((x) => x.id === reveal.box)!;

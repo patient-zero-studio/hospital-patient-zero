@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,12 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'boutique',
+    emoji: '🛍️',
+    name: 'Mise à jour de la Boutique',
+    what: '50 nouveaux skins (chapeaux, tenues, effets), la cabine d’essayage 3D, la Collection, 12 offres par jour et une boîte pour chaque fête',
+  },
   {
     id: 'folie',
     emoji: '🧠',

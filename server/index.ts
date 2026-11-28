@@ -35,9 +35,10 @@ import {
   TREATS_PER_CHEST,
   XMAS_PRESENTS,
   openEventBox,
+  openFestBox,
 } from '../src/economy.ts';
-import { SEASONS, SEASON_INFO, SeasonSetting, adventDay, adventYear, isSeasonSetting, resolveSeason } from '../src/seasons.ts';
-import { getReleases, isReleaseId, setReleases } from '../src/releases.ts';
+import { SEASONS, SEASON_INFO, type Season, SeasonSetting, adventDay, adventYear, isSeasonSetting, resolveSeason } from '../src/seasons.ts';
+import { getReleases, isPublic, isReleaseId, setReleases } from '../src/releases.ts';
 import { AchDef, AchState, StatKey, applyAchReport, sanitizeAch } from '../src/achievements.ts';
 import { challengeMet, dailyChallenge } from '../src/challenges.ts';
 import { debouncedSaver, makeStore } from './storage.ts';
@@ -1704,7 +1705,7 @@ app.post('/api/shop/buy', (req, res) => {
   const user = authUser(req);
   if (!user) return res.status(401).json({ error: 'Session expirée.' });
   if (!shopOpenFor(user)) return res.status(403).json({ error: SHOP_LOCKED });
-  const err = buyCosmetic(walletOf(user), String(req.body?.id ?? ''), todayKey(), currentSeason());
+  const err = buyCosmetic(walletOf(user), String(req.body?.id ?? ''), todayKey(), currentSeason(), isPublic('boutique') || isAdmin(user));
   if (err) return res.status(400).json({ error: err });
   saveUsers();
   res.json(walletView(user));
@@ -1715,6 +1716,21 @@ app.post('/api/shop/box', (req, res) => {
   if (!user) return res.status(401).json({ error: 'Session expirée.' });
   if (!shopOpenFor(user)) return res.status(403).json({ error: SHOP_LOCKED });
   const result = openBox(walletOf(user), String(req.body?.box ?? '') as BoxId);
+  if (!result) return res.status(400).json({ error: 'Pas assez de pièces.' });
+  const newAch = reportAch(user, [], {}, { boxes: 1 });
+  saveUsers();
+  res.json({ result, newAch, ...walletView(user) });
+});
+
+// 🎁 Festive boxes (Shop update): one per event, bought with coins any day
+app.post('/api/shop/festbox', (req, res) => {
+  const user = authUser(req);
+  if (!user) return res.status(401).json({ error: 'Session expirée.' });
+  if (!shopOpenFor(user)) return res.status(403).json({ error: SHOP_LOCKED });
+  if (!isPublic('boutique') && !isAdmin(user)) return res.status(403).json({ error: 'Bientôt disponible.' });
+  const season = String(req.body?.season ?? '');
+  if (!(SEASONS as string[]).includes(season)) return res.status(400).json({ error: 'Boîte inconnue.' });
+  const result = openFestBox(walletOf(user), season as Season);
   if (!result) return res.status(400).json({ error: 'Pas assez de pièces.' });
   const newAch = reportAch(user, [], {}, { boxes: 1 });
   saveUsers();

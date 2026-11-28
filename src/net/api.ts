@@ -429,6 +429,8 @@ export const api = {
   adminRelease: (token: string, id: string, on: boolean): Promise<{ releases: Record<string, boolean> }> => post('/api/admin/release', { id, on }, token),
   buyCosmetic: (token: string, id: string): Promise<WalletView> => post('/api/shop/buy', { id }, token),
   openBox: (token: string, box: BoxId): Promise<WalletView & { result: BoxResult }> => post('/api/shop/box', { box }, token),
+  /** 🎁 a festive box (Shop update), bought with coins */
+  openFestBox: (token: string, season: string): Promise<WalletView & { result: BoxResult }> => post('/api/shop/festbox', { season }, token),
   buyGoods: (token: string, kind: string): Promise<WalletView> => post('/api/hobo/buy', { kind }, token),
   takeStash: (token: string, kind: SupplyKind): Promise<WalletView> => post('/api/hobo/stash', { kind }, token),
   submitRun: (

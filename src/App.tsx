@@ -1194,6 +1194,12 @@ export default function App() {
     showNewAch(r.newAch);
     return r.result;
   };
+  const openFestBox = async (season: string) => {
+    const r = await api.openFestBox(tokenOrThrow(), season);
+    setWallet(r);
+    showNewAch(r.newAch);
+    return r.result;
+  };
   // ---- Friends -----------------------------------------------------------
   const [friendsOpen, setFriendsOpen] = useState(false);
   /** 👤 public profile being viewed */
@@ -1977,6 +1983,7 @@ export default function App() {
           onSpinWheel={spinWheel}
           onClaimAdvent={claimAdvent}
           onOpenEventBox={openEventBox}
+          onOpenFestBox={openFestBox}
           onExplore={
             isPlaying
               ? undefined

@@ -283,6 +283,148 @@ export const buildFx = (id: string, track: Track, height: number, monster: boole
         },
       };
     }
+    case 'hearts': {
+      // 💕 little hearts floating up around the body
+      const sh = new THREE.Shape();
+      sh.moveTo(0, -0.05);
+      sh.bezierCurveTo(0.065, 0, 0.055, 0.055, 0, 0.022);
+      sh.bezierCurveTo(-0.055, 0.055, -0.065, 0, 0, -0.05);
+      const geo = track(new THREE.ShapeGeometry(sh));
+      const mats = [glow(track, 0xff3a7a, 0.9), glow(track, 0xff8ab8, 0.9)];
+      const hs: { m: THREE.Mesh; a: number; y: number; v: number }[] = [];
+      for (let i = 0; i < 10; i++) {
+        const m = new THREE.Mesh(geo, mats[i % 2]);
+        hs.push({ m, a: Math.random() * Math.PI * 2, y: Math.random() * height, v: 0.25 + Math.random() * 0.25 });
+        g.add(m);
+      }
+      noShadow(g);
+      return {
+        group: g,
+        tick(dt) {
+          t += dt;
+          for (const h of hs) {
+            h.y += h.v * dt;
+            if (h.y > height + 0.3) {
+              h.y = 0.1;
+              h.a = Math.random() * Math.PI * 2;
+            }
+            const r = 0.42 + Math.sin(t + h.a) * 0.06;
+            h.m.position.set(Math.cos(h.a + t * 0.3) * r, h.y, Math.sin(h.a + t * 0.3) * r);
+            h.m.rotation.y = -(h.a + t * 0.3) + Math.PI / 2;
+            const k = Math.min(1, h.y / 0.3, (height + 0.3 - h.y) / 0.4);
+            h.m.scale.setScalar(Math.max(0.01, k) * (monster ? 1.4 : 1));
+          }
+        },
+      };
+    }
+    case 'bats': {
+      // 🦇 bats flapping in circles above the head
+      const wingSh = new THREE.Shape();
+      wingSh.moveTo(0, 0);
+      wingSh.lineTo(0.09, 0.03);
+      wingSh.lineTo(0.07, -0.005);
+      wingSh.lineTo(0.05, 0.005);
+      wingSh.lineTo(0.03, -0.015);
+      wingSh.lineTo(0, 0);
+      const wingG = track(new THREE.ShapeGeometry(wingSh));
+      const mat = track(new THREE.MeshBasicMaterial({ color: 0x0a0608, side: THREE.DoubleSide }));
+      const eye = track(new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
+      const bodyG = track(new THREE.SphereGeometry(0.022, 8, 6));
+      const eyeG = track(new THREE.SphereGeometry(0.005, 6, 4));
+      const bats: { root: THREE.Group; l: THREE.Mesh; r: THREE.Mesh; a: number; rad: number; y: number; sp: number }[] = [];
+      for (let i = 0; i < 6; i++) {
+        const root = new THREE.Group();
+        root.add(new THREE.Mesh(bodyG, mat));
+        const e1 = new THREE.Mesh(eyeG, eye);
+        e1.position.set(0.008, 0.008, 0.019);
+        const e2 = e1.clone();
+        e2.position.x = -0.008;
+        root.add(e1, e2);
+        const l = new THREE.Mesh(wingG, mat);
+        const r = new THREE.Mesh(wingG, mat);
+        r.scale.x = -1;
+        root.add(l, r);
+        root.scale.setScalar(monster ? 1.5 : 1);
+        g.add(root);
+        bats.push({ root, l, r, a: (i / 6) * Math.PI * 2, rad: 0.45 + Math.random() * 0.25, y: height * 0.8 + Math.random() * 0.3, sp: 1.2 + Math.random() * 0.6 });
+      }
+      noShadow(g);
+      return {
+        group: g,
+        tick(dt) {
+          t += dt;
+          for (const b of bats) {
+            const a = b.a + t * b.sp;
+            b.root.position.set(Math.cos(a) * b.rad, b.y + Math.sin(t * 3 + b.a) * 0.08, Math.sin(a) * b.rad);
+            b.root.rotation.y = -a;
+            const f = Math.sin(t * 22 + b.a * 3) * 0.9;
+            b.l.rotation.y = f;
+            b.r.rotation.y = -f;
+          }
+        },
+      };
+    }
+    case 'bubbles': {
+      // 🫧 soap bubbles rising and popping
+      const geo = track(new THREE.SphereGeometry(1, 14, 10));
+      const mat = track(new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.3, emissive: 0x204060, emissiveIntensity: 0.4, depthWrite: false }));
+      const bs: { m: THREE.Mesh; x: number; z: number; y: number; r: number; v: number }[] = [];
+      const reset = (b: { x: number; z: number; y: number; r: number; v: number }) => {
+        const a = Math.random() * Math.PI * 2;
+        const d = 0.25 + Math.random() * 0.35;
+        b.x = Math.cos(a) * d;
+        b.z = Math.sin(a) * d;
+        b.y = Math.random() * 0.4;
+        b.r = 0.025 + Math.random() * 0.045;
+        b.v = 0.3 + Math.random() * 0.4;
+      };
+      for (let i = 0; i < 14; i++) {
+        const b = { m: new THREE.Mesh(geo, mat), x: 0, z: 0, y: 0, r: 0, v: 0 };
+        reset(b);
+        b.y = Math.random() * height;
+        bs.push(b);
+        g.add(b.m);
+      }
+      noShadow(g);
+      return {
+        group: g,
+        tick(dt) {
+          t += dt;
+          for (const b of bs) {
+            b.y += b.v * dt;
+            if (b.y > height + 0.4) reset(b);
+            b.m.position.set(b.x + Math.sin(t * 2 + b.r * 90) * 0.04, b.y, b.z);
+            b.m.scale.setScalar(b.r * (monster ? 1.5 : 1));
+          }
+        },
+      };
+    }
+    case 'petals': {
+      // 🌸 flower petals swirling down around the body
+      const geo = track(new THREE.CircleGeometry(0.03, 6));
+      const mats = [0xffb6d5, 0xffffff, 0xfff08a, 0xc8a8ff].map((c) => track(new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })));
+      const ps: { m: THREE.Mesh; a: number; y: number; r: number }[] = [];
+      for (let i = 0; i < 16; i++) {
+        const m = new THREE.Mesh(geo, mats[i % mats.length]);
+        m.scale.set(1, 0.55, 1);
+        ps.push({ m, a: Math.random() * Math.PI * 2, y: Math.random() * (height + 0.4), r: 0.35 + Math.random() * 0.25 });
+        g.add(m);
+      }
+      noShadow(g);
+      return {
+        group: g,
+        tick(dt) {
+          t += dt;
+          for (const p of ps) {
+            p.y -= dt * 0.35;
+            p.a += dt * 0.8;
+            if (p.y < 0) p.y = height + 0.4;
+            p.m.position.set(Math.cos(p.a) * p.r, p.y, Math.sin(p.a) * p.r);
+            p.m.rotation.set(t * 2 + p.a, p.a * 3, t);
+          }
+        },
+      };
+    }
     case 'rainbow': {
       const c = new THREE.Color();
       return {

@@ -26,6 +26,22 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-boutique',
+    release: 'boutique',
+    name: 'Nouvelle mise à jour de la Boutique',
+    date: 'Hiver 2026',
+    added: [
+      "🪞 La cabine d'essayage : la boutique est plus grande et te montre chaque skin en 3D, directement sur TON personnage, qui tourne. Clique sur un article pour l'essayer.",
+      "✨ Plus de 50 nouveaux skins : Magicien, Viking, Ninja, Astronaute, Chef cuisinier, Bouffon… et pour la créature : Extraterrestre, Berserker, Illusionniste maudit, Ninja des ombres.",
+      "🎩 12 nouveaux chapeaux et masques (haut-de-forme, oreilles de chat, casque viking, casque d'astronaute, casquette à hélice…) qui vont sur l'humain ET sur la créature.",
+      "💕 4 nouveaux effets animés : cœurs flottants, bulles de savon, pluie de pétales et nuée de chauves-souris.",
+      "📚 La Collection : un nouvel onglet où les nouveaux skins sont en vente tous les jours.",
+      "🎉 Les boîtes des fêtes : une boîte pour chaque fête (Halloween, Noël, Saint-Valentin, Pâques, Poisson d'avril, Chevaliers), toute l'année, avec ses skins — même quand la fête est finie.",
+      "🎃 Une nouveauté pour chaque fête : Comte Dracula, Chat noir, Roméo, Scaphandrier, Poussin, Printemps, Casse-noisette, Fou du roi, Bonhomme de neige maléfique…",
+    ],
+    changed: ["🛒 Les offres du jour passent de 8 à 12 articles."],
+  },
+  {
     id: '2027-halloween',
     release: 'halloween',
     name: "Nouvelle mise à jour d'Halloween",

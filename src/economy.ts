@@ -3,7 +3,7 @@
  * server (authoritative for accounts) and the client (display).
  */
 import { SEASONS, type Season } from './seasons';
-import { isPublic } from './releases';
+import { isPublic, type ReleaseId } from './releases';
 
 export type Tier = 'petit' | 'moyen' | 'style' | 'exclusif';
 export type Target = 'human' | 'monster';
@@ -24,6 +24,8 @@ export interface Cosmetic {
   calendarOnly?: boolean;
   /** Earned, never sold: season pass tier or player level */
   unlock?: 'pass' | 'level' | 'xmas' | 'ranked' | 'clan' | 'story' | 'gifts';
+  /** 🚀 comes with an update: hidden until an admin switches it on */
+  release?: ReleaseId;
 }
 
 export const TIER_PRICE: Record<Tier, number> = { petit: 100, moyen: 500, style: 1000, exclusif: 2000 };
@@ -42,6 +44,73 @@ const ev = (season: Season, id: string, name: string, target: Target, slot: Slot
   season,
   ...(calendarOnly ? { calendarOnly } : {}),
 });
+
+/** 🛍️ « Mise à jour de la Boutique »: the new collection (also sold all year in the Collection tab) */
+const nb = (x: Cosmetic): Cosmetic => ({ ...x, release: 'boutique' });
+const SHOP_UPDATE: Cosmetic[] = [
+  // couleurs
+  nb(c('h-gown-mint', 'Blouse menthe', 'human', 'gown', '#7ee0b8', 'petit')),
+  nb(c('h-gown-night', 'Blouse bleu nuit', 'human', 'gown', '#16204a', 'petit')),
+  nb(c('h-gown-coral', 'Blouse corail', 'human', 'gown', '#ff7a5a', 'petit')),
+  nb(c('h-hair-red', 'Cheveux rouge feu', 'human', 'hair', '#e0201a', 'petit')),
+  nb(c('h-hair-purple', 'Cheveux violets', 'human', 'hair', '#8a3ae0', 'petit')),
+  nb(c('h-hair-white', 'Cheveux blancs', 'human', 'hair', '#ffffff', 'petit')),
+  nb(c('m-skin-gold', 'Peau dorée', 'monster', 'skin', '#c8a040', 'petit')),
+  nb(c('m-skin-ink', "Peau d'encre", 'monster', 'skin', '#14141c', 'petit')),
+  nb(c('m-eyes-pink', 'Yeux roses', 'monster', 'eyes', '#ff3aa8', 'petit')),
+  nb(c('m-eyes-cyan', 'Yeux cyan', 'monster', 'eyes', '#3af0ff', 'petit')),
+  // chapeaux et masques (humain et monstre)
+  nb(c('h-acc-tophat', 'Haut-de-forme', 'human', 'acc', 'tophat', 'moyen')),
+  nb(c('m-acc-tophat', 'Haut-de-forme', 'monster', 'acc', 'tophat', 'moyen')),
+  nb(c('h-acc-catears', 'Oreilles de chat', 'human', 'acc', 'catears', 'petit')),
+  nb(c('m-acc-catears', 'Oreilles de chat', 'monster', 'acc', 'catears', 'moyen')),
+  nb(c('h-acc-viking', 'Casque viking', 'human', 'acc', 'vikinghelm', 'style')),
+  nb(c('m-acc-viking', 'Casque viking', 'monster', 'acc', 'vikinghelm', 'style')),
+  nb(c('h-acc-chef', 'Toque de chef', 'human', 'acc', 'chefhat', 'moyen')),
+  nb(c('h-acc-ninja', 'Masque de ninja', 'human', 'acc', 'ninjamask', 'moyen')),
+  nb(c('m-acc-ninja', 'Masque de ninja', 'monster', 'acc', 'ninjamask', 'moyen')),
+  nb(c('h-acc-astro', "Casque d'astronaute", 'human', 'acc', 'astrohelm', 'style')),
+  nb(c('m-acc-astro', "Casque d'astronaute", 'monster', 'acc', 'astrohelm', 'style')),
+  nb(c('h-acc-propeller', 'Casquette à hélice', 'human', 'acc', 'propeller', 'petit')),
+  nb(c('h-acc-jester', 'Bonnet de bouffon', 'human', 'acc', 'jesterhat', 'moyen')),
+  // effets animés
+  nb(c('hfx-hearts', 'Cœurs flottants', 'human', 'fx', 'hearts', 'style')),
+  nb(c('hfx-bubbles', 'Bulles de savon', 'human', 'fx', 'bubbles', 'style')),
+  nb(c('hfx-petals', 'Pluie de pétales', 'human', 'fx', 'petals', 'style')),
+  nb(c('mfx-bats', 'Nuée de chauves-souris', 'monster', 'fx', 'bats', 'exclusif')),
+  nb(c('mfx-bubbles', 'Bulles des abysses', 'monster', 'fx', 'bubbles', 'style')),
+  // tenues complètes
+  nb(c('h-out-magician', 'Magicien', 'human', 'outfit', 'magician', 'style')),
+  nb(c('h-out-chef', 'Chef cuisinier', 'human', 'outfit', 'chef', 'style')),
+  nb(c('h-out-viking', 'Viking', 'human', 'outfit', 'viking', 'exclusif')),
+  nb(c('h-out-ninja', 'Ninja', 'human', 'outfit', 'ninja', 'exclusif')),
+  nb(c('h-out-astronaut', 'Astronaute', 'human', 'outfit', 'astronaut', 'exclusif')),
+  nb(c('h-out-jester', 'Bouffon', 'human', 'outfit', 'jester', 'style')),
+  nb(c('m-out-illusion', 'Illusionniste maudit', 'monster', 'outfit', 'illusion', 'exclusif')),
+  nb(c('m-out-berserker', 'Berserker', 'monster', 'outfit', 'berserker', 'exclusif')),
+  nb(c('m-out-alien', 'Extraterrestre', 'monster', 'outfit', 'alien', 'exclusif')),
+  nb(c('m-out-ninja', 'Ninja des ombres', 'monster', 'outfit', 'shadowninja', 'style')),
+  nb(c('m-out-cook', 'Cuistot de la cantine', 'monster', 'outfit', 'cook', 'style')),
+  // une nouveauté pour chaque fête (dans la boutique de la fête et dans sa boîte)
+  nb(ev('halloween', 'hw-out-dracula', 'Comte Dracula', 'human', 'outfit', 'dracula', 'exclusif')),
+  nb(ev('halloween', 'hw-out-blackcat', 'Chat noir', 'human', 'outfit', 'blackcat', 'style')),
+  nb(ev('halloween', 'hw-mout-bat', 'Chauve-souris géante', 'monster', 'outfit', 'giantbat', 'exclusif')),
+  nb(ev('halloween', 'hw-acc-batwings', 'Serre-tête chauve-souris', 'human', 'acc', 'batwings', 'moyen')),
+  nb(ev('valentin', 'vl-out-romeo', 'Roméo', 'human', 'outfit', 'romeo', 'exclusif')),
+  nb(ev('valentin', 'vl-mout-broken', 'Cœur brisé', 'monster', 'outfit', 'brokenheart', 'exclusif')),
+  nb(ev('valentin', 'vl-acc-roses', 'Couronne de roses', 'human', 'acc', 'rosecrown', 'moyen')),
+  nb(ev('poisson', 'pa-out-diver', 'Scaphandrier', 'human', 'outfit', 'diver', 'exclusif')),
+  nb(ev('poisson', 'pa-out-propkid', "Gamin à l'hélice", 'human', 'outfit', 'propkid', 'style')),
+  nb(ev('poisson', 'pa-mout-fishman', 'Homme-poisson', 'monster', 'outfit', 'fishman', 'exclusif')),
+  nb(ev('paques', 'pq-out-chick', 'Poussin', 'human', 'outfit', 'chick', 'style')),
+  nb(ev('paques', 'pq-out-spring', 'Printemps', 'human', 'outfit', 'spring', 'exclusif')),
+  nb(ev('paques', 'pq-mout-badegg', 'Œuf maudit', 'monster', 'outfit', 'badegg', 'exclusif')),
+  nb(ev('paques', 'pq-acc-flowers', 'Couronne de fleurs', 'human', 'acc', 'flowercrown', 'moyen')),
+  nb(ev('noel', 'nl-out-nutcracker', 'Casse-noisette', 'human', 'outfit', 'nutcracker', 'exclusif')),
+  nb(ev('noel', 'nl-mout-snowman', 'Bonhomme de neige maléfique', 'monster', 'outfit', 'evilsnowman', 'exclusif')),
+  nb(ev('chevaliers', 'kn-out-fool', 'Fou du roi', 'human', 'outfit', 'fool', 'style')),
+  nb(ev('chevaliers', 'kn-mout-fool', 'Bouffon maudit', 'monster', 'outfit', 'kingsfool', 'exclusif')),
+];
 
 export const CATALOG: Cosmetic[] = [
   // ---- Petits skins (100) : couleurs ----
@@ -249,16 +318,17 @@ export const CATALOG: Cosmetic[] = [
   c('l-red', 'Lampe rouge sang', 'human', 'lamp', 'lred', 'style'),
   c('l-pink', 'Néon rose', 'human', 'lamp', 'lpink', 'style'),
   c('l-gold', 'Lampe dorée', 'human', 'lamp', 'lgold', 'exclusif'),
+  ...SHOP_UPDATE,
 ];
 
 export const cosmetic = (id: string) => CATALOG.find((x) => x.id === id);
 /** Everyday items (daily shop, boxes, free gift): no event items. */
 /** 🐾 pets come with the Knights' update (switched on by an admin) */
-const regular = () => CATALOG.filter((x) => !x.season && !x.unlock && (x.slot !== 'pet' || isPublic('chevaliers')));
+const regular = () => CATALOG.filter((x) => !x.season && !x.unlock && (x.slot !== 'pet' || isPublic('chevaliers')) && (!x.release || isPublic(x.release)));
 
 /** Items sold in the event shop while the event is on. */
 /** 🔒 room decors come with the Knights' update (admins only until it's released) */
-const released = (x: Cosmetic) => x.slot !== 'room' || isPublic('chevaliers');
+const released = (x: Cosmetic) => (x.slot !== 'room' || isPublic('chevaliers')) && (!x.release || isPublic(x.release));
 export const seasonShop = (season: Season | null): Cosmetic[] => (season ? CATALOG.filter((x) => x.season === season && !x.calendarOnly && released(x)) : []);
 
 // ---------------------------------------------------------------------------
@@ -339,7 +409,9 @@ const pickN = <T,>(arr: T[], n: number, rnd: () => number) => {
 export const dailyShop = (key = todayKey()): Cosmetic[] => {
   const rnd = seedRng('shop-' + key);
   const of = (t: Tier) => regular().filter((x) => x.tier === t);
-  return [...pickN(of('petit'), 3, rnd), ...pickN(of('moyen'), 2, rnd), ...pickN(of('style'), 2, rnd), ...pickN(of('exclusif'), 1, rnd)];
+  // 🛍️ with the Shop update: 12 offers a day instead of 8
+  const big = isPublic('boutique');
+  return [...pickN(of('petit'), big ? 4 : 3, rnd), ...pickN(of('moyen'), big ? 3 : 2, rnd), ...pickN(of('style'), big ? 3 : 2, rnd), ...pickN(of('exclusif'), big ? 2 : 1, rnd)];
 };
 
 // ---------------------------------------------------------------------------
@@ -564,7 +636,10 @@ export const spinWheel = (w: Wallet, rnd: () => number = Math.random): { index: 
 };
 
 /** Buys one of today's offers (or an event item during its event). Returns an error message, or null on success. */
-export const buyCosmetic = (w: Wallet, id: string, key = todayKey(), season: Season | null = null): string | null => {
+/** 🛍️ The Collection: the Shop update's everyday items, sold every day (not the event ones) */
+export const collectionShop = (): Cosmetic[] => CATALOG.filter((x) => x.release === 'boutique' && !x.season);
+
+export const buyCosmetic = (w: Wallet, id: string, key = todayKey(), season: Season | null = null, collection = false): string | null => {
   const item = cosmetic(id);
   if (!item) return 'Article inconnu.';
   if (item.unlock)
@@ -583,7 +658,8 @@ export const buyCosmetic = (w: Wallet, id: string, key = todayKey(), season: Sea
               : 'Ce skin se gagne en montant de niveau.';
   const inEvent = seasonShop(season).some((x) => x.id === id);
   if (item.season && !inEvent) return item.calendarOnly ? 'Cet article est seulement dans le calendrier de l\'Avent.' : 'L\'événement est terminé.';
-  if (!inEvent && !dailyShop(key).some((x) => x.id === id)) return 'Cet article n\'est plus en boutique aujourd\'hui.';
+  const inCollection = collection && collectionShop().some((x) => x.id === id);
+  if (!inEvent && !inCollection && !dailyShop(key).some((x) => x.id === id)) return 'Cet article n\'est plus en boutique aujourd\'hui.';
   if (w.owned.includes(id)) return 'Vous l\'avez déjà.';
   const price = TIER_PRICE[item.tier];
   if (w.coins < price) return 'Pas assez de pièces.';
@@ -705,6 +781,45 @@ export const openEventBox = (w: Wallet, season: Season, rnd: () => number = Math
   let k = rnd() * total;
   let skin = pool[pool.length - 1];
   for (const x of pool) {
+    if ((k -= weights[x.tier]) <= 0) {
+      skin = x;
+      break;
+    }
+  }
+  if (w.owned.includes(skin.id)) {
+    const refund = Math.round(TIER_PRICE[skin.tier] * 0.6);
+    w.coins += refund;
+    return { kind: 'skin', skin: skin.id, refund, text: `${skin.name} (déjà possédé → +${refund} pièces)` };
+  }
+  w.owned.push(skin.id);
+  return { kind: 'skin', skin: skin.id, text: `${skin.name} — ${rarityLabel(skin)} !` };
+};
+
+// ---------------------------------------------------------------------------
+// 🎁 Festive boxes (Shop update): one per event, bought with coins any day
+// ---------------------------------------------------------------------------
+export const FEST_BOX_PRICE = 1500;
+export const FEST_BOX_SEASONS: Season[] = ['halloween', 'noel', 'valentin', 'paques', 'poisson', 'chevaliers'];
+/** what can come out of an event's box: its shop skins (not the advent calendar or earned ones) */
+export const festBoxPool = (season: Season) => CATALOG.filter((x) => x.season === season && !x.calendarOnly && !x.unlock && (x.slot !== 'room' || isPublic('chevaliers')));
+export const openFestBox = (w: Wallet, season: Season, rnd: () => number = Math.random): BoxResult | null => {
+  if (!FEST_BOX_SEASONS.includes(season) || w.coins < FEST_BOX_PRICE) return null;
+  const pool = festBoxPool(season);
+  if (!pool.length) return null;
+  w.coins -= FEST_BOX_PRICE;
+  if (rnd() < 0.08) {
+    const n = Math.round(600 + rnd() * 900);
+    w.coins += n;
+    return { kind: 'coins', coins: n, text: `${n} pièces` };
+  }
+  // you rarely get a skin you already have: the box prefers the ones you're missing
+  const weights: Record<Tier, number> = { petit: 34, moyen: 32, style: 22, exclusif: 12 };
+  const missing = pool.filter((x) => !w.owned.includes(x.id));
+  const from = missing.length && rnd() < 0.75 ? missing : pool;
+  const total = from.reduce((t, x) => t + weights[x.tier], 0);
+  let k = rnd() * total;
+  let skin = from[from.length - 1];
+  for (const x of from) {
     if ((k -= weights[x.tier]) <= 0) {
       skin = x;
       break;
