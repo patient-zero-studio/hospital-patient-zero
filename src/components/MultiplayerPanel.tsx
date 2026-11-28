@@ -4,6 +4,7 @@ import { Users, LogOut, Copy, Check, Loader2, X, Palette } from 'lucide-react';
 import { DIFFICULTIES, Difficulty } from '../game/Difficulty';
 import { LobbyStage, ownedEmotes } from './LobbyStage';
 import type { Appearance } from '../appearance';
+import { canSee } from '../releases';
 
 export type GameMode = 'coop' | 'versus' | 'race';
 
@@ -13,11 +14,13 @@ export interface MatchSettings {
   /** versus: which side plays the creature */
   monster: 'host' | 'guest';
   /** 1 = the hospital, 2 = the sewers, 4 = the forest, 5 = Site B (co-op only) */
-  chapter: 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  chapter: 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   /** 🫣 versus variant: hide-and-seek */
   hide?: boolean;
   /** 🔪 Imposteur (co-op, 4 to 8 players) */
   imp?: boolean;
+  /** 😈 Possédé (co-op, 4 to 8 players) */
+  poss?: boolean;
   /** 🌍 listed in the public games */
   pub?: boolean;
 }
@@ -30,7 +33,9 @@ const IMP_MAPS: { ch: 1 | 2 | 4; icon: string; name: string; sub: string; where:
 ];
 
 const roomLabel = (r: PublicRoom) =>
-  r.imp
+  r.poss
+    ? '😈 Possédé'
+    : r.imp
     ? `🔪 Imposteur · ${IMP_MAPS.find((m) => m.ch === r.chapter)?.name ?? 'Hôpital'}`
     : r.mode === 'versus'
       ? r.hide
@@ -42,6 +47,8 @@ const roomLabel = (r: PublicRoom) =>
           ? '🎪 La Nuit du Cirque'
           : r.chapter === 10
             ? '⚔️ Duel des Chevaliers'
+            : r.chapter === 11
+            ? '⛄ Bataille de boules de neige'
             : `🤝 Coop · chapitre ${r.chapter}`;
 
 /** 🌍 The open public games, refreshed every few seconds */
@@ -146,6 +153,8 @@ interface Props {
   ch8Unlocked?: boolean;
   /** 🔒 the Knights' duel (admins only until released) */
   duelOpen?: boolean;
+  /** ⛄ the snowball fight (during the Christmas event) */
+  snowOpen?: boolean;
   onStart: () => void;
   onLeave: () => void;
   onClose: () => void;
@@ -173,8 +182,8 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
 
   // 👥 Everyone in the room (co-op takes up to 8)
   const pl = p.lobby.players ?? [];
-  const max = p.lobby.mode === 'coop' && p.lobby.chapter !== 9 ? 8 : 2;
-  const impShort = !!p.lobby.imp && p.lobby.mode === 'coop' && pl.length < 4;
+  const max = p.lobby.mode === 'coop' && p.lobby.chapter !== 9 && p.lobby.chapter !== 11 ? 8 : 2;
+  const impShort = (!!p.lobby.imp || !!p.lobby.poss) && p.lobby.mode === 'coop' && pl.length < 4;
   const roster =
     pl.length > 0 && (max > 2 || pl.length > 2) ? (
       <div className="border border-zinc-800 bg-black/30 p-2 text-left">
@@ -189,7 +198,7 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
             </span>
           ))}
         </div>
-        {impShort && <div className="mt-1 text-[11px] text-amber-400">🔪 Imposteur : il faut au moins 4 joueurs ({pl.length}/4).</div>}
+        {impShort && <div className="mt-1 text-[11px] text-amber-400">{p.lobby.poss ? '😈 Possédé' : '🔪 Imposteur'} : il faut au moins 4 joueurs ({pl.length}/4).</div>}
         {pl.length > max && <div className="mt-1 text-[11px] text-amber-400">Ce mode se joue à 2 : passez en coop pour jouer à plusieurs.</div>}
       </div>
     ) : null;
@@ -337,17 +346,28 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
             disabled={readOnly}
             title="Mode spécial à 2 : survivre 3 nuits… et résister à la trahison"
             className={tab(value.chapter === 9)}
-            onClick={() => onChange({ chapter: 9, mode: 'coop', hide: false, imp: false })}
+            onClick={() => onChange({ chapter: 9, mode: 'coop', hide: false, imp: false, poss: false })}
           >
             🎪 La Nuit du Cirque
             <div className="text-[9px] normal-case tracking-normal text-zinc-500">survie & trahison</div>
           </button>
+          {(p.snowOpen || value.chapter === 11) && (
+            <button
+              disabled={readOnly}
+              title="À 2 dans la cour enneigée : le premier touché 5 fois a perdu… et le Patient Zéro peut débarquer"
+              className={tab(value.chapter === 11)}
+              onClick={() => onChange({ chapter: 11, mode: 'coop', hide: false, imp: false, poss: false })}
+            >
+              ⛄ Boules de neige
+              <div className="text-[9px] normal-case tracking-normal text-zinc-500">bataille à 2 (Noël)</div>
+            </button>
+          )}
           {(p.duelOpen || value.chapter === 10) && (
             <button
               disabled={readOnly}
               title="À 2 dans le Donjon : le plus de blasons (3 pts) et de parchemins (1 pt) gagne"
               className={tab(value.chapter === 10)}
-              onClick={() => onChange({ chapter: 10, mode: 'coop', hide: false, imp: false })}
+              onClick={() => onChange({ chapter: 10, mode: 'coop', hide: false, imp: false, poss: false })}
             >
               ⚔️ Duel des Chevaliers
               <div className="text-[9px] normal-case tracking-normal text-zinc-500">le Donjon à 2</div>
@@ -364,7 +384,7 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
           </button>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-1">
-          <button disabled={readOnly} className={tab(value.mode === 'coop' && !value.imp)} onClick={() => onChange({ mode: 'coop', hide: false, imp: false })}>
+          <button disabled={readOnly} className={tab(value.mode === 'coop' && !value.imp && !value.poss)} onClick={() => onChange({ mode: 'coop', hide: false, imp: false, poss: false })}>
             🤝 Coop
             <div className="text-[9px] normal-case tracking-normal text-zinc-500">ensemble contre les monstres</div>
           </button>
@@ -372,7 +392,7 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
             disabled={readOnly || value.chapter >= 4}
             title={value.chapter >= 4 ? 'Chapitres 4 et 5 : coop uniquement' : ''}
             className={tab(value.mode === 'versus' && !value.hide)}
-            onClick={() => onChange({ mode: 'versus', hide: false, imp: false })}
+            onClick={() => onChange({ mode: 'versus', hide: false, imp: false, poss: false })}
           >
             🧟 Chasse
             <div className="text-[9px] normal-case tracking-normal text-zinc-500">l'un est le monstre</div>
@@ -381,7 +401,7 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
             disabled={readOnly || value.chapter >= 4}
             title={value.chapter >= 4 ? 'Chapitres 1 et 2 uniquement' : ''}
             className={tab(value.mode === 'versus' && !!value.hide)}
-            onClick={() => onChange({ mode: 'versus', hide: true, imp: false })}
+            onClick={() => onChange({ mode: 'versus', hide: true, imp: false, poss: false })}
           >
             🫣 Cache-cache
             <div className="text-[9px] normal-case tracking-normal text-zinc-500">trouve-le en 3 min</div>
@@ -390,7 +410,7 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
             disabled={readOnly || value.chapter >= 4}
             title={value.chapter >= 4 ? 'Chapitres 4 et 5 : coop uniquement' : ''}
             className={tab(value.mode === 'race')}
-            onClick={() => onChange({ mode: 'race', hide: false, imp: false })}
+            onClick={() => onChange({ mode: 'race', hide: false, imp: false, poss: false })}
           >
             🏁 Course
             <div className="text-[9px] normal-case tracking-normal text-zinc-500">le premier sorti gagne</div>
@@ -399,12 +419,28 @@ export const MultiplayerPanel: React.FC<Props> = (p) => {
             disabled={readOnly}
             title="De 4 à 8 joueurs"
             className={tab(value.mode === 'coop' && !!value.imp)}
-            onClick={() => onChange({ mode: 'coop', hide: false, imp: true, chapter: value.chapter === 2 || value.chapter === 4 ? value.chapter : 1 })}
+            onClick={() => onChange({ mode: 'coop', hide: false, imp: true, poss: false, chapter: value.chapter === 2 || value.chapter === 4 ? value.chapter : 1 })}
           >
             🔪 Imposteur
             <div className="text-[9px] normal-case tracking-normal text-zinc-500">4 à 8 joueurs</div>
           </button>
+          {(canSee('folie') || !!value.poss) && (
+          <button
+            disabled={readOnly}
+            title="Coop de 4 à 8 joueurs : de temps en temps, l'un de vous est possédé par le Patient Zéro pendant 20 s"
+            className={tab(value.mode === 'coop' && !!value.poss)}
+            onClick={() => onChange({ mode: 'coop', hide: false, imp: false, poss: true })}
+          >
+            😈 Possédé
+            <div className="text-[9px] normal-case tracking-normal text-zinc-500">4 à 8 joueurs</div>
+          </button>
+          )}
         </div>
+        {value.mode === 'coop' && value.poss && (
+          <p className="text-[10px] font-mono text-zinc-500 leading-relaxed">
+            😈 Coop de 4 à 8 joueurs. Toutes les minutes environ, l'un de vous est possédé par le Patient Zéro pendant 20 secondes, en secret : il court plus vite et chaque joueur qu'il touche est mis à terre. Personne ne sait qui ce sera…
+          </p>
+        )}
         {value.mode === 'race' && (
           <p className="text-[10px] font-mono text-zinc-500 leading-relaxed">
             Chacun pour soi : inventaire et objectifs séparés, mêmes monstres. Le premier qui sort de l'hôpital gagne.

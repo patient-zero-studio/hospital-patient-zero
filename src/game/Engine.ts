@@ -20,6 +20,11 @@ import { BossArena } from './BossArena';
 import { DreamHouse, MEMORY_IDS } from './DreamHouse';
 import { CircusTent } from './CircusTent';
 import { Dungeon, BLASON_IDS, PARCH_IDS, duelPoints } from './Dungeon';
+import { XmasElf, ELF_REWARD } from './Elf';
+import { canSee } from '../releases';
+import { Hallucinations } from './Hallucinations';
+import { OldPhone } from './Phone';
+import { SnowFight } from './SnowFight';
 import { buildRoomDecor, roomShowKey, type RoomShow } from './RoomDecor';
 import { buildPet, PET_INFO } from './RoomExtras';
 import { GameState } from './GameState';
@@ -166,6 +171,23 @@ function segHitsRect(ax: number, az: number, bx: number, bz: number, x0: number,
 
 export type MapMarkKind = 'danger' | 'item' | 'hide';
 /** 🗺️ What the [M] map draws */
+/** 📼 The replay of a game, drawn from above at the end */
+export interface ReplayEvent {
+  t: number;
+  kind: 'chase' | 'close' | 'hide' | 'death' | 'escape';
+  x: number;
+  z: number;
+  y: number;
+}
+export interface ReplayData {
+  /** minX, minZ, maxX, maxZ, minY, maxY per wall / piece of furniture */
+  walls: Float32Array;
+  /** one frame every 0.25 s: time, me (x, z, y, hidden), the creatures [x, z, y, chasing] */
+  frames: { t: number; x: number; z: number; y: number; h: boolean; m: number[] }[];
+  events: ReplayEvent[];
+  duration: number;
+}
+
 export interface MapSnapshot {
   minX: number;
   minZ: number;
@@ -472,6 +494,7 @@ type InteractTarget =
   | { kind: 'pickup'; uid: number }
   | { kind: 'hobo' }
   | { kind: 'generator' }
+  | { kind: 'phone'; idx: number }
   | { kind: 'stairs'; dir: 'up' | 'down'; to: string };
 
 /** An item lying in the world (dropped, or left on a table). */
@@ -556,7 +579,7 @@ export class GameEngine {
   private forest: Forest | null = null;
   /** Chapter 5: Site B, the UV ramps and the final fight. */
   /** Chapter 5 (Site B) or chapter 6 (the roof): same kind of scripted level */
-  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | null = null;
+  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | null = null;
   /** Battery drain before the UV lamp multiplies it. */
   private baseDrain = 1;
   /** Co-op: the forest / lab layout seed shared by both players (null = random, solo). */
@@ -1069,6 +1092,44 @@ export class GameEngine {
     this.cb.onVersusEnd(won, text);
   }
 
+  /** ⛄ the snowball fight is over */
+  private snowDone = false;
+  private snowCheck(s: SnowFight) {
+    if (!s.result || this.snowDone) return;
+    this.snowDone = true;
+    if (this.net?.role === 'host') this.net.send({ k: 'snap', w: this.buildSnapshot() });
+    const me = this.mySide;
+    const partner = this.net?.partnerName ?? 'ton adversaire';
+    const mine = me === 'host' ? 0 : 1;
+    const [a, b] = mine === 0 ? s.score : [s.score[1], s.score[0]];
+    const won = s.result === me;
+    const text =
+      s.result === 'draw'
+        ? `Égalité ${a} — ${b} ! ${partner} et toi êtes trempés jusqu'aux os… Revanche ?`
+        : won
+          ? `${a} — ${b} ! Tu as enseveli ${partner} sous la neige. ⛄`
+          : `${a} — ${b}… ${partner} t'a transformé en bonhomme de neige.`;
+    this.finished = true;
+    this.running = false;
+    this.player.inputEnabled = false;
+    sound.setHeartbeat(60, false);
+    document.exitPointerLock?.();
+    this.cb.onVersusEnd(won, text);
+  }
+  /** ⛄ [Clic] / [E]: throw a snowball where you look */
+  private throwSnowball() {
+    const s = this.site;
+    if (!(s instanceof SnowFight) || s.phase !== 'fight' || !this.running || this.paused || this.finished) return;
+    const o = new THREE.Vector3();
+    const d = new THREE.Vector3();
+    this.camera.getWorldPosition(o);
+    this.camera.getWorldDirection(d);
+    if (this.net?.role === 'guest') {
+      const r = (v: number) => Math.round(v * 1000) / 1000;
+      this.net.send({ k: 'snowball', o: [r(o.x), r(o.y), r(o.z)], d: [r(d.x), r(d.y), r(d.z)] });
+      sound.playSnowball(false, 0);
+    } else s.throwBall('host', o, d);
+  }
   private circusCheck(s: CircusTent) {
     if (!s.result || this.circusDone) return;
     this.circusDone = true;
@@ -1324,9 +1385,11 @@ export class GameEngine {
     this.listen(window, 'pz-inv', ((e: CustomEvent<string>) => this.impInvestigate(String(e.detail))) as EventListener);
     this.mic.onPcm = (s, r) => this.voice.onMic(s, r);
     // Phones keep audio asleep until a touch
-    this.listen(window, 'pointerdown', (() => {
+    this.listen(window, 'pointerdown', ((e: PointerEvent) => {
       this.mic.resume();
       if (this.intro && this.running) this.skipIntro();
+      // ⛄ left click throws a snowball (mouse locked in the game)
+      else if (e.button === 0 && this.player.isLocked && this.site instanceof SnowFight) this.throwSnowball();
     }) as EventListener);
     this.listen(window, 'keyup', ((e: KeyboardEvent) => {
       this.photoKeys.delete(e.code);
@@ -1472,7 +1535,7 @@ export class GameEngine {
     const s = spawns[(this.monsters.length + 1) % spawns.length];
     if (!s) return;
     const m = new MonsterAI(s.pos.clone().add(new THREE.Vector3(-0.8, 0, 0.8)), this.map.navNodes, this.map.patrolRoute, this.map.doors, (door) => this.setDoorOpen(door, true, true), s.routeIdx);
-    m.setFixedLook({ skin: '#2a1e18', eyes: '#ff2a1a', gown: '#100a07', outfit: 'fouettard' }, 1.04);
+    m.setFixedLook({ skin: canSee('folie') ? '#8c8984' : '#2a1e18', eyes: '#ff2a1a', gown: '#100a07', outfit: 'fouettard' }, 1.04);
     m.bells = true;
     if (this.lowEndGpu) m.mesh.traverse((o) => (o.castShadow = false));
     this.monsters.push(m);
@@ -1787,6 +1850,15 @@ export class GameEngine {
     this.stairsBuilt = true;
     this.ventOpen = false;
     this.ductWarned = true;
+    if (this.chapter === 11) {
+      // ⛄ the snowball fight (2 players, Christmas)
+      this.site = new SnowFight(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
+      this.site.guest = this.net?.role === 'guest';
+      this.site.mySide = this.net?.role === 'guest' ? 1 : 0;
+      this.site.attachCamera(this.camera);
+      if (this.site.stalker) this.monsters.push(this.site.stalker);
+      return;
+    }
     if (this.chapter === 10) {
       this.site = new Dungeon(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
       this.site.onTrap = () => this.ach('king_herse');
@@ -1947,6 +2019,11 @@ export class GameEngine {
   }
 
   private destroyWorld() {
+    this.phones.forEach((p) => p.dispose());
+    this.phones = [];
+    this.creakKnown.clear();
+    this.hallu?.dispose();
+    this.hallu = null;
     this.maze?.dispose();
     this.maze = null;
     this.forest?.dispose();
@@ -2200,12 +2277,17 @@ export class GameEngine {
       const lv = (this.forest ?? this.site)!;
       // Co-op: the guest stands a little to the side
       const off = seat ? new THREE.Vector3(seat === 1 ? 1.4 : sx, 0, seat === 1 ? 0 : sz) : new THREE.Vector3();
-      this.player.reset(lv.start.clone().add(off), lv.startYaw);
+      if (lv instanceof SnowFight) this.player.reset((seat ? lv.guestStart : lv.start).clone(), seat ? Math.PI : 0);
+      else this.player.reset(lv.start.clone().add(off), lv.startYaw);
     } else this.player.reset(start, sewers ? this.map.sewer.startYaw : this.map.playerStartYaw);
     this.applyRoomDecor();
     this.applyPet();
     this.chapterToast = null;
-    if (this.site instanceof CircusTent)
+    if (this.site instanceof SnowFight)
+      this.queueChapterToast(
+        '⛄ BATAILLE DE BOULES DE NEIGE ! La cour enneigée de Saint-Aurore. [Clic] ou [E] pour lancer, accroupis-toi derrière les forts. Le premier touché 5 fois a perdu… et méfie-toi : le Patient Zéro aime bien la neige.'
+      );
+    else if (this.site instanceof CircusTent)
       this.queueChapterToast(
         '🎪 LA NUIT DU CIRQUE. Survivez ensemble à 3 nuits sous le chapiteau. Mais chaque matin, le Directeur écrit en secret à l\'un de vous : « Livre-moi ton ami… et tu sortiras libre. »'
       );
@@ -2296,6 +2378,7 @@ export class GameEngine {
     this.spectating = this.watchOnly;
     this.nurseWarned = false;
     this.circusDone = false;
+    this.snowDone = false;
     if (this.danceT >= 0) this.endDance();
     this.danceT = -1;
     this.partnerGone = false;
@@ -2365,7 +2448,12 @@ export class GameEngine {
     this.hemi.groundColor.copy(this.baseHemi.ground);
     this.hemi.intensity = this.baseHemi.intensity;
     // Sewers: no windows, no white paint… a bit more fill light so the torch reveals the bricks
-    if (this.chapter === 10) {
+    if (this.chapter === 11) {
+      // ⛄ a snowy night: cold blue moonlight bouncing off the snow
+      this.hemi.intensity = this.baseHemi.intensity * 5;
+      this.hemi.color.set(0x9ab0d8);
+      this.hemi.groundColor.set(0x6a7a90);
+    } else if (this.chapter === 10) {
       // The crypt: torchlight on old stones
       this.hemi.intensity = this.baseHemi.intensity * 3.2;
       this.hemi.color.set(0x9a7a5a);
@@ -4992,6 +5080,7 @@ export class GameEngine {
   /** 👀 Spectator: messages meant for the real guest are not for us */
   private static WATCH_IGNORE = new Set(['caught', 'coins', 'ach', 'used', 'stun', 'blind', 'pounce', 'raceEnd', 'vsEnd', 'toast', 'resync']);
   private onNetMsg(msg: GameMsg, from?: string) {
+    this.possFrom = from ?? null;
     const to = (msg as { to?: string }).to;
     // A personal message for another guest
     if (to && to !== '*' && to !== this.net?.selfName) return;
@@ -5013,6 +5102,19 @@ export class GameEngine {
     switch (msg.k) {
       case 'pact':
         if (host && this.site instanceof CircusTent) this.site.answer('guest', msg.yes);
+        break;
+      case 'poss':
+        if (!host) this.startPoss(msg.who, msg.t);
+        break;
+      case 'pgrab':
+        if (host && this.possWho && this.possWho === this.possFrom) this.possHit(msg.t, this.possWho);
+        break;
+      case 'phit':
+        if (!host) this.applyPossHit(msg.t, msg.by);
+        break;
+      case 'snowball':
+        if (host && this.site instanceof SnowFight)
+          this.site.throwBall('guest', new THREE.Vector3(msg.o[0], msg.o[1], msg.o[2]), new THREE.Vector3(msg.d[0], msg.d[1], msg.d[2]));
         break;
       case 'imps':
         if (!host && this.imp) this.imp.netApply(msg.s);
@@ -5355,6 +5457,19 @@ export class GameEngine {
   }
 
   public start() {
+    this.startReplay();
+    this.setupPhones();
+    this.possWho = null;
+    this.possT = 0;
+    this.possNext = 40;
+    this.possKnock = 0;
+    this.setPossOverlay(0);
+    // 🧠 hallucinations (solo / co-op, Normal and up, can be turned off in the options)
+    this.hallu?.dispose();
+    this.hallu =
+      canSee('folie') && this.settings.hallucinations !== false && this.difficulty >= 2 && !this.vsRole && !this.imp && !this.watchOnly && this.chapter !== 11
+        ? new Hallucinations(this.scene, this.map, (m) => this.state.showToast(m, 4500), () => this.whisper())
+        : null;
     this.running = true;
     this.paused = false;
     this.player.inputEnabled = true;
@@ -5830,6 +5945,10 @@ export class GameEngine {
     this.updateWounds(delta);
     this.updateHints(delta);
     this.updateMapExplore(delta);
+    this.recordReplay(delta);
+    this.updateHallu(delta);
+    this.updatePoss(delta);
+    this.updatePhones(delta);
     this.trackSeen(delta);
     this.trackRun(delta);
     if (p.inDuct && !this.ductWarned && this.crawler) {
@@ -5940,6 +6059,7 @@ export class GameEngine {
         }
         this.site.mirror(delta);
         if (this.site instanceof CircusTent) this.circusCheck(this.site);
+        if (this.site instanceof SnowFight) this.snowCheck(this.site);
         this.applyUvLamp();
         this.hemi.intensity = this.forestHemi + this.site.flash * 3;
       }
@@ -6027,6 +6147,7 @@ export class GameEngine {
       this.applyUvLamp();
       this.hemi.intensity = this.forestHemi + sb.flash * 3;
       if (sb instanceof CircusTent) this.circusCheck(sb);
+      if (sb instanceof SnowFight) this.snowCheck(sb);
       if (sb.ending && !dead) {
         const end = sb.ending;
         sb.ending = null;
@@ -6235,6 +6356,7 @@ export class GameEngine {
   private deathFxT = 0;
   private startDeath(killer: Killer) {
     if (this.dying) return;
+    this.replayEvent('death');
     this.deathBy = killer === this.crawler ? 'rampant' : killer instanceof MonsterAI ? this.beastId(killer) : 'patient0';
     this.deathFxT = 0;
     this.stat('deaths');
@@ -6484,7 +6606,7 @@ export class GameEngine {
   // -----------------------------------------------------------------------
   // Doors
   // -----------------------------------------------------------------------
-  private setDoorOpen(door: DoorObject, open: boolean, byMonster = false) {
+  private setDoorOpen(door: DoorObject, open: boolean, byMonster = false, how: 'normal' | 'soft' | 'creak' = 'normal') {
     if (door.isOpen === open) return;
     if (!open) {
       // Never close a door on somebody standing in the doorway
@@ -6500,12 +6622,13 @@ export class GameEngine {
     const dist = this.player.position.distanceTo(door.center);
     if (open) {
       if (byMonster) sound.playDoorSlam();
-      else sound.playDoorOpen();
+      else if (how === 'creak') sound.playDoorCreak();
+      else if (how !== 'soft') sound.playDoorOpen();
     } else {
       sound.playDoorSlam();
     }
     if (byMonster && dist < 8) this.player.shake = Math.max(this.player.shake, 0.3);
-    if (!byMonster) this.alertAll(door.center, open ? 7 : 10);
+    if (!byMonster) this.alertAll(door.center, !open ? 10 : how === 'creak' ? 18 : how === 'soft' ? 1.5 : 7);
   }
 
   private updateDoorLed(door: DoorObject) {
@@ -6542,6 +6665,7 @@ export class GameEngine {
       if (u.isPickup) return { kind: 'pickup', uid: u.uid };
       if (u.isHobo) return { kind: 'hobo' };
       if (u.isGenerator) return { kind: 'generator' };
+      if (u.isPhone) return { kind: 'phone', idx: u.phoneIdx };
       if (u.isCan) return { kind: 'can', mesh: o };
       o = o.parent;
     }
@@ -6569,6 +6693,7 @@ export class GameEngine {
         const d = t.door;
         if (d.isOpen) return `[E] Fermer — ${d.name}`;
         if (d.isLocked) return `[E] ${d.name} — verrouillée`;
+        if (this.creakKnown.has(d.id)) return `[E] Ouvrir — ${d.name} · elle grince ! [C] accroupi = en douceur`;
         return `[E] Ouvrir — ${d.name}`;
       }
       case 'container': {
@@ -6603,6 +6728,8 @@ export class GameEngine {
         return `[E] Tirer le lanceur du générateur (${this.genPulls}/3)`;
       case 'repair':
         return this.state.hasItem('item-planks') ? '[E] Réparer l\'escalier avec les planches' : 'Escalier effondré — il faut des planches';
+      case 'phone':
+        return this.phones[t.idx]?.ringing ? '[E] Décrocher le téléphone' : 'Un vieux téléphone (silencieux)';
     }
   }
 
@@ -6612,6 +6739,10 @@ export class GameEngine {
       return;
     }
     if (!this.running || this.paused || this.dying || this.finished || this.pendingEnding) return;
+    if (this.site instanceof SnowFight) {
+      this.throwSnowball();
+      return;
+    }
     const p = this.player;
     const gs = this.state;
 
@@ -6710,7 +6841,7 @@ export class GameEngine {
       else if (t.kind === 'can') {
         const idx = this.cans.indexOf(t.mesh);
         if (idx >= 0) req = { kind: 'can', idx };
-      } else if (t.kind !== 'generator') req = { kind: t.kind };
+      } else if (t.kind !== 'generator' && t.kind !== 'phone') req = { kind: t.kind };
       if (req) this.net.send({ k: 'act', req });
       return;
     }
@@ -7000,6 +7131,10 @@ export class GameEngine {
         this.interactDoor(t.door);
         break;
 
+      case 'phone':
+        this.answerPhone(t.idx);
+        break;
+
       case 'generator': {
         if (!this.outageOn || !this.gen) return;
         this.genPulls++;
@@ -7274,7 +7409,17 @@ export class GameEngine {
       }
     }
 
-    this.setDoorOpen(door, !door.isOpen);
+    if (!door.isOpen && this.isCreaky(door)) {
+      const soft = this.actor === 'remote' ? !!this.remote?.state?.cr : this.player.isCrouching;
+      this.setDoorOpen(door, true, false, soft ? 'soft' : 'creak');
+      if (!soft && this.actor === 'local') {
+        this.creakKnown.add(door.id);
+        if (!this.creakTold) {
+          this.creakTold = true;
+          this.state.showToast('🚪 CRIIIIC… Cette porte grince fort : ils l\'ont entendue ! Accroupis-toi [C] pour ouvrir ces portes en douceur.', 6500);
+        }
+      }
+    } else this.setDoorOpen(door, !door.isOpen);
     if (door.id === 'door-104' && door.isOpen) {
       gs.completeObjective('obj-room-104');
       gs.activateObjective('obj-pharmacy');
@@ -7303,6 +7448,7 @@ export class GameEngine {
 
   private triggerEnding(ending: GameEnding) {
     if (this.pendingEnding) return;
+    if (!this.hideSeek && !this.imp) this.replayEvent('escape');
     if (this.hideSeek) {
       this.state.showToast('🫣 Cache-cache : pas de sortie ! Restez caché jusqu\'à la fin du temps.');
       return;
@@ -7887,6 +8033,341 @@ export class GameEngine {
   private mapMarks: { x: number; z: number; kind: MapMarkKind }[] = [];
   private mapT = 0;
 
+  // -----------------------------------------------------------------------
+  // 📼 Replay: where you went, where the creatures went, the close calls
+  // -----------------------------------------------------------------------
+  // -----------------------------------------------------------------------
+  // 😈 Possédé: now and then, one player is secretly possessed for 20 s.
+  // He runs without tiring, and every friend he touches is knocked down.
+  // -----------------------------------------------------------------------
+  private possWho: string | null = null;
+  private possT = 0;
+  private possNext = 40;
+  private possGrabCd = 0;
+  private possKnock = 0;
+  private possFrom: string | null = null;
+  private possOverlay: HTMLDivElement | null = null;
+  private get possMode() {
+    return !!this.net?.poss && this.net.mode === 'coop';
+  }
+  private get myName() {
+    return this.net?.selfName ?? '';
+  }
+  private setPossOverlay(strength: number) {
+    if (!this.possOverlay) {
+      if (strength <= 0) return;
+      const d = document.createElement('div');
+      d.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;transition:opacity .25s;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(150,0,0,0.6) 100%)';
+      this.container.appendChild(d);
+      this.possOverlay = d;
+    }
+    this.possOverlay.style.opacity = String(Math.max(0, Math.min(1, strength)));
+  }
+  private startPoss(who: string, t: number) {
+    this.possWho = who;
+    this.possT = t;
+    this.possGrabCd = 1.5;
+    if (who === this.myName) {
+      this.setPossOverlay(1);
+      sound.playMonsterChaseRoar();
+      this.state.showToast('😈 TU ES POSSÉDÉ ! 20 secondes pour attraper tes amis… Ils ne savent pas que c\'est toi.', 6000);
+    } else {
+      sound.playHiss(1.2);
+      this.state.showToast('😈 Le Patient Zéro vient de posséder l\'un de vous… Méfiez-vous de vos amis !', 5000);
+    }
+  }
+  private endPoss() {
+    if (this.possWho === this.myName) {
+      this.setPossOverlay(0);
+      this.state.showToast('Le Patient Zéro te relâche… Personne n\'a rien vu ?', 4000);
+    }
+    this.possWho = null;
+  }
+  /** host: `by` (possessed) grabbed `t` — tell everyone */
+  private possHit(t: string, by: string) {
+    this.net?.send({ k: 'phit', t, by });
+    this.applyPossHit(t, by);
+  }
+  private applyPossHit(t: string, by: string) {
+    this.state.showToast(`😈 ${by} était possédé… et vient d'attraper ${t} !`, 5000);
+    if (t !== this.myName) return;
+    // knocked down: 4 seconds on the floor, the screen goes red
+    this.possKnock = 4;
+    this.player.inputEnabled = false;
+    sound.playJumpscareStinger();
+    this.setPossOverlay(1);
+  }
+  private updatePoss(delta: number) {
+    if (!this.possMode || !this.running || this.finished) return;
+    const me = this.myName;
+    // the host chooses who, and when
+    if (this.net?.role === 'host' && !this.possWho) {
+      this.possNext -= delta;
+      if (this.possNext <= 0) {
+        this.possNext = 50 + Math.random() * 25;
+        const alive = [...(this.dying ? [] : [me]), ...this.livePeers().filter((x) => !x.caught && !x.s.dead).map((x) => this.peers[x.i]?.name ?? '')].filter(Boolean);
+        if (alive.length >= 2) {
+          const who = alive[Math.floor(Math.random() * alive.length)];
+          this.net.send({ k: 'poss', who, t: 20 });
+          this.startPoss(who, 20);
+        }
+      }
+    }
+    if (this.possWho) {
+      this.possT -= delta;
+      if (this.possT <= 0) this.endPoss();
+      else if (this.possWho === me && !this.dying) {
+        // possessed: no fatigue, and grab whoever you touch
+        this.player.freeSprint = Math.max(this.player.freeSprint, 0.5);
+        this.possGrabCd -= delta;
+        if (this.possGrabCd <= 0) {
+          const p = this.player.position;
+          const prey = this.livePeers().find((x) => !x.caught && !x.s.dead && Math.hypot(x.s.x - p.x, x.s.z - p.z) < 1.2);
+          const name = prey ? this.peers[prey.i]?.name : null;
+          if (name) {
+            this.possGrabCd = 3;
+            if (this.net?.role === 'host') this.possHit(name, me);
+            else this.net?.send({ k: 'pgrab', t: name });
+          }
+        }
+      }
+    }
+    // knocked down by a possessed friend
+    if (this.possKnock > 0) {
+      this.possKnock -= delta;
+      this.setPossOverlay(Math.min(1, this.possKnock));
+      if (this.possKnock <= 0 && !this.dying) this.player.inputEnabled = !this.menuOpen;
+    }
+  }
+
+  // -----------------------------------------------------------------------
+  // 🚪 Creaky doors: about a third of the hospital doors creak loudly when
+  // opened standing up. Crouched [C], you push them open gently, in silence.
+  // -----------------------------------------------------------------------
+  private creakKnown = new Set<string>();
+  private creakTold = false;
+  private isCreaky(door: DoorObject) {
+    if (!canSee('folie')) return false;
+    if (this.maze || this.forest || this.site || this.vsRole === 'monster' || this.actorIsMonster()) return false;
+    if (door.statusLed || door.requiredKeyId || door.id === 'door-104' || door.id === 'door-exit' || door.id.startsWith('door-s-')) return false;
+    let h = 7;
+    for (let i = 0; i < door.id.length; i++) h = (h * 31 + door.id.charCodeAt(i)) % 1000003;
+    return h % 100 < 35;
+  }
+
+  // -----------------------------------------------------------------------
+  // 📞 The phone that rings: pick up, a voice gives you a tip… or lies.
+  // -----------------------------------------------------------------------
+  private phones: OldPhone[] = [];
+  private phoneCd = 0;
+  private phoneT = 0;
+  private phoneRingCd = 0;
+  private phoneTold = false;
+  private setupPhones() {
+    this.phones.forEach((p) => p.dispose());
+    this.phones = [];
+    this.phoneCd = 60 + Math.random() * 40;
+    if (!canSee('folie') || this.net || this.vsRole || this.imp || this.survival || this.watchOnly || this.xmasNight || this.hideSeek) return;
+    if (this.chapter !== 1 || this.maze || this.forest || this.site || this.difficulty < 2) return;
+    treatSpots(this.map, 3).forEach((pos, i) => {
+      const ph = new OldPhone(pos.clone().setY(Math.max(0, pos.y - 0.45)), Math.random() * Math.PI * 2, i);
+      this.map.sceneGroup.add(ph.group);
+      this.phones.push(ph);
+    });
+  }
+  private updatePhones(delta: number) {
+    if (!this.phones.length || !this.running || this.paused || this.dying || this.finished || this.intro) return;
+    this.phoneT += delta;
+    const p = this.player.position;
+    for (const ph of this.phones) ph.tick(this.phoneT);
+    const ringing = this.phones.find((ph) => ph.ringing > 0);
+    if (ringing) {
+      ringing.ringing -= delta;
+      this.phoneRingCd -= delta;
+      if (this.phoneRingCd <= 0) {
+        this.phoneRingCd = 3.3;
+        const g = ringing.group.position;
+        const dx = g.x - p.x;
+        const dz = g.z - p.z;
+        const yaw = this.player.yaw;
+        const side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+        sound.playPhoneRing(Math.hypot(dx, dz) + Math.abs(g.y - (p.y - 1.7)) * 6, side / Math.max(1, Math.hypot(dx, dz)));
+      }
+      if (ringing.ringing <= 0) this.phoneCd = 70 + Math.random() * 50;
+      return;
+    }
+    if (this.monsters.some((m) => m.state === 'CHASE')) return;
+    this.phoneCd -= delta;
+    if (this.phoneCd > 0) return;
+    // the closest phone on your floor (not right next to you)
+    let best: OldPhone | null = null;
+    let bd = Infinity;
+    for (const ph of this.phones) {
+      const g = ph.group.position;
+      if (Math.abs(g.y - (p.y - 1.7)) > 2) continue;
+      const d = Math.hypot(g.x - p.x, g.z - p.z);
+      if (d > 4 && d < 40 && d < bd) {
+        bd = d;
+        best = ph;
+      }
+    }
+    if (!best) {
+      this.phoneCd = 15;
+      return;
+    }
+    best.ringing = 16;
+    this.phoneRingCd = 0;
+    // the ringing carries: something might come and see who picks up
+    this.alertAll(best.group.position, 8);
+    if (!this.phoneTold) {
+      this.phoneTold = true;
+      this.state.showToast('📞 Un téléphone sonne quelque part… Quelqu\'un essaie de te joindre ?', 5000);
+    }
+  }
+  /** where the nearest creature is, said by a voice ("in front of you", "behind you"…) */
+  private phoneWhere(lie: boolean): string | null {
+    const p = this.player.position;
+    let m: MonsterAI | null = null;
+    let bd = Infinity;
+    for (const mo of this.monsters) {
+      if (!mo.mesh.visible) continue;
+      const d = mo.position.distanceTo(p);
+      if (d < bd) {
+        bd = d;
+        m = mo;
+      }
+    }
+    if (!m) return null;
+    const dy = m.position.y - (p.y - 1.7);
+    const meters = Math.max(5, Math.round(Math.hypot(m.position.x - p.x, m.position.z - p.z) / 5) * 5);
+    if (Math.abs(dy) > 2) return lie ? `Il est juste à côté de toi, à ${meters} mètres. Cache-toi, vite !` : `Il est ${dy > 0 ? "à l'étage au-dessus" : "à l'étage en dessous"}. Ici, tu es tranquille… pour l'instant.`;
+    const yaw = this.player.yaw;
+    let dx = m.position.x - p.x;
+    let dz = m.position.z - p.z;
+    if (lie) {
+      dx = -dx;
+      dz = -dz;
+    }
+    const fwd = -dx * Math.sin(yaw) - dz * Math.cos(yaw);
+    const side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const where = Math.abs(fwd) >= Math.abs(side) ? (fwd > 0 ? 'devant toi' : 'derrière toi') : side > 0 ? 'sur ta droite' : 'sur ta gauche';
+    return `Il est ${where}, à ${meters} mètres. Ne va pas par là.`;
+  }
+  private answerPhone(idx: number) {
+    const ph = this.phones[idx];
+    if (!ph || ph.ringing <= 0) return;
+    ph.ringing = 0;
+    this.phoneCd = 90 + Math.random() * 60;
+    sound.playStatic(0.7, 0.12);
+    const gs = this.state;
+    const cur = gs.objectives.find((o) => o.isCurrent && !o.completed);
+    const tip = cur ? GameEngine.HINTS[cur.id]?.[0] : null;
+    const say = (t: string) => setTimeout(() => !this.finished && gs.showToast(`📞 « ${t} »`, 8000), 700);
+    if (Math.random() < 0.6) {
+      // the truth
+      const where = this.phoneWhere(false);
+      say(tip && Math.random() < 0.5 ? tip : (where ?? tip ?? 'Tiens bon. Tu y es presque.'));
+      return;
+    }
+    // a lie: a wrong direction… or a voice that keeps you on the line while it comes
+    if (Math.random() < 0.5) {
+      say(this.phoneWhere(true) ?? 'Tu es seul. Personne ne te cherche.');
+      return;
+    }
+    say('Il est loin, tout là-haut. Tu as le temps… reste en ligne avec moi.');
+    const at = this.player.position.clone();
+    setTimeout(() => {
+      if (this.finished || this.dying) return;
+      sound.playHiss(1.5);
+      this.alertAll(at, 26);
+    }, 4000);
+  }
+
+  /** 🧠 the tricks your mind plays on you */
+  private hallu: Hallucinations | null = null;
+  private updateHallu(delta: number) {
+    if (!this.hallu || !this.running || this.paused || this.dying || this.finished || this.intro) return;
+    const p = this.player.position;
+    let nearest = Infinity;
+    for (const m of this.monsters) {
+      if (!m.mesh.visible || Math.abs(m.position.y - (p.y - 1.7)) > 3) continue;
+      nearest = Math.min(nearest, Math.hypot(m.position.x - p.x, m.position.z - p.z));
+    }
+    this.hallu.update(delta, { stress: this.stress, nearest, hidden: this.player.isHidden, cam: this.camera, lamp: this.player.flashlight });
+  }
+  private rec: ReplayData | null = null;
+  private recT = 0;
+  private recCloseCd = 0;
+  private recChasing = false;
+  private recHidden = false;
+  private startReplay() {
+    const boxes = this.map.collisionBoxes.filter((b) => !b.doorId && !b.disabled && b.max.y - b.min.y > 0.3 && b.max.x - b.min.x < 80 && b.max.z - b.min.z < 80);
+    const walls = new Float32Array(boxes.length * 6);
+    boxes.forEach((b, i) => walls.set([b.min.x, b.min.z, b.max.x, b.max.z, b.min.y, b.max.y], i * 6));
+    this.rec = { walls, frames: [], events: [], duration: 0 };
+    this.recT = 0;
+    this.recCloseCd = 0;
+    this.recChasing = false;
+    this.recHidden = false;
+  }
+  private replayEvent(kind: ReplayEvent['kind']) {
+    const r = this.rec;
+    if (!r || !this.player) return;
+    const p = this.player.position;
+    const last = r.events[r.events.length - 1];
+    if (last && last.kind === kind && r.duration - last.t < 1) return;
+    r.events.push({ t: r.duration, kind, x: p.x, z: p.z, y: p.y });
+    // the very last position, where it ended
+    if (kind === 'death' || kind === 'escape') this.pushReplayFrame();
+  }
+  private recordReplay(delta: number) {
+    const r = this.rec;
+    if (!r || !this.running || this.paused || this.vsRole === 'monster' || this.finished || this.dying) return;
+    r.duration += delta;
+    this.recCloseCd -= delta;
+    const p = this.player.position;
+    const hidden = this.player.isHidden;
+    // the hot moments
+    let nearest = Infinity;
+    let chasing = false;
+    for (const m of this.monsters) {
+      if (!m.mesh.visible || Math.abs(m.position.y - (p.y - 1.7)) > 2.5) continue;
+      const d = Math.hypot(m.position.x - p.x, m.position.z - p.z);
+      nearest = Math.min(nearest, d);
+      if (m.state === 'CHASE' && d < 25) chasing = true;
+    }
+    if (chasing && !this.recChasing) this.replayEvent('chase');
+    this.recChasing = chasing;
+    if (hidden && !this.recHidden) this.replayEvent('hide');
+    this.recHidden = hidden;
+    if (nearest < 2.3 && this.recCloseCd <= 0) {
+      this.replayEvent('close');
+      this.recCloseCd = 6;
+    }
+    this.recT -= delta;
+    if (this.recT > 0 || r.frames.length > 14400) return;
+    this.recT = 0.25;
+    this.pushReplayFrame();
+  }
+  private pushReplayFrame() {
+    const r = this.rec;
+    if (!r) return;
+    const p = this.player.position;
+    const hidden = this.player.isHidden;
+    const m: number[] = [];
+    for (const mo of this.monsters) {
+      if (!mo.mesh.visible) continue;
+      const d = Math.hypot(mo.position.x - p.x, mo.position.z - p.z);
+      if (d > 80) continue;
+      m.push(Math.round(mo.position.x * 10) / 10, Math.round(mo.position.z * 10) / 10, Math.round(mo.position.y * 10) / 10, mo.state === 'CHASE' ? 1 : 0);
+    }
+    r.frames.push({ t: Math.round(r.duration * 100) / 100, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, y: Math.round(p.y * 100) / 100, h: hidden, m });
+  }
+  /** 📼 the replay of the game that just ended (null if nothing recorded) */
+  public replayData(): ReplayData | null {
+    return this.rec && this.rec.frames.length > 4 ? this.rec : null;
+  }
+
   private setupMap() {
     const boxes = this.map.collisionBoxes.filter((b) => !b.doorId && b.max.y > 0.4 && b.min.y < 2 && b.max.x - b.min.x < 80 && b.max.z - b.min.z < 80);
     let minX = Infinity;
@@ -8087,7 +8568,11 @@ export class GameEngine {
   public runPresents = 0;
   private snow: THREE.Points | null = null;
   private treatDisposables: { dispose: () => void }[] = [];
+  /** 🧝 the prankster elf (Christmas) */
+  private elf: XmasElf | null = null;
   private clearTreats() {
+    this.elf?.dispose();
+    this.elf = null;
     for (const t of this.treats) t.mesh.removeFromParent();
     this.snow?.removeFromParent();
     this.snow = null;
@@ -8104,6 +8589,7 @@ export class GameEngine {
     this.runGold = 0;
     if (this.xmasNight && !this.maze && !this.forest && !this.site) this.setupXmasNight();
     else if (getActiveSeason() === 'noel' && !this.imp && this.vsRole !== 'monster') this.setupGoldGifts();
+    if (getActiveSeason() === 'noel' && canSee('noel') && !this.imp && !this.vsRole && !this.survival && this.chapter !== 11) this.spawnElf();
     this.survivalWave = 0;
     if (this.survival && !this.maze && !this.forest && !this.site) {
       this.survivalWave = 1;
@@ -8162,7 +8648,60 @@ export class GameEngine {
     this.state.showToast(`☠️ VAGUE ${this.survivalWave} — une créature de plus… elles savent où vous êtes.`);
   }
 
+  /** 🧝 A hiding place for the elf, away from the player */
+  private elfSpot(): THREE.Vector3 | null {
+    const lv = this.maze ?? this.forest ?? this.site;
+    const spots = lv ? lv.freeSpots(12) : treatSpots(this.map, 12).map((v) => v.setY(v.y - 0.45));
+    const p = this.player.position;
+    const far = spots.filter((v) => Math.hypot(v.x - p.x, v.z - p.z) > 14);
+    const pool = far.length ? far : spots;
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)].clone() : null;
+  }
+  private spawnElf() {
+    const at = this.elfSpot();
+    if (!at) return;
+    const STEALABLE = new Set(['battery', 'food', 'medkit', 'sedative']);
+    this.elf = new XmasElf(at, () => this.map.collisionBoxes, {
+      steal: () => {
+        const loot = this.state.inventory.filter((it) => STEALABLE.has(it.type));
+        const it = loot.length ? loot[Math.floor(Math.random() * loot.length)] : null;
+        if (it) {
+          this.state.removeItem(it.id);
+          this.pushHud();
+        }
+        this.state.showToast(
+          it ? `🧝 Un lutin farceur t'a volé : ${it.name} ! Rattrape-le avant qu'il disparaisse !` : "🧝 Un lutin farceur ! Il n'a rien trouvé dans tes poches… attrape-le quand même !",
+          5000
+        );
+        return it;
+      },
+      caught: (it) => {
+        sound.playItemPickup();
+        if (it) this.state.addItem(it);
+        if (this.treatSeason) this.runTreats += ELF_REWARD;
+        this.pushHud();
+        const info = this.treatSeason ? SEASON_INFO[this.treatSeason].treat : null;
+        this.state.showToast(`🧝 Attrapé ! ${it ? `Il te rend ${it.name} ` : ''}et lâche ${ELF_REWARD} ${info?.many ?? 'bonbons'} ${info?.emoji ?? ''}`.trim(), 5000);
+      },
+      escaped: (it, last) =>
+        this.state.showToast(
+          last
+            ? `🧝 Le lutin s'est volatilisé pour de bon${it ? ` avec ${it.name}` : ''}… Hi hi hi !`
+            : `🧝 Le lutin t'a semé${it ? ` avec ${it.name}` : ''} ! Il se cache ailleurs… écoute bien ses ricanements.`,
+          5000
+        ),
+      respot: () => this.elfSpot(),
+    });
+    this.scene.add(this.elf.group);
+  }
+  private updateElf(delta: number) {
+    if (!this.elf || !this.running || this.paused || this.dying || this.finished) return;
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    this.elf.update(delta, this.player.position, this.player.isHidden, { pos: this.camera.position, right });
+  }
+
   private updateTreats(delta: number) {
+    this.updateElf(delta);
     this.updateSurvival(delta);
     this.updateSnow(delta);
     if (!this.treats.length) return;

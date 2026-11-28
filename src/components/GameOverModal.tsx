@@ -11,6 +11,8 @@ interface GameOverModalProps {
   questMsg?: string | null;
   /** 💀 bestiary id of the creature that got you */
   killer?: string | null;
+  /** 📼 watch the game again, seen from above */
+  onReplay?: () => void;
 }
 
 const KILL_LINE: Record<string, string> = {
@@ -28,7 +30,7 @@ const KILL_LINE: Record<string, string> = {
   fouettard: 'Les clochettes se sont tues. Le Père Fouettard vous a eu.',
 };
 
-export const GameOverModal: React.FC<GameOverModalProps> = ({ onRestart, onMainMenu, online, questMsg, killer }) => {
+export const GameOverModal: React.FC<GameOverModalProps> = ({ onRestart, onMainMenu, online, questMsg, killer, onReplay }) => {
   const beast = killer ? BEASTS.find((b) => b.id === killer) : null;
   return (
     <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
@@ -66,6 +68,14 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ onRestart, onMainM
         {questMsg && <p className="mb-4 text-xs font-mono text-emerald-300">{questMsg}</p>}
         {/* Buttons */}
         <div className="w-full flex flex-col gap-3">
+          {onReplay && (
+            <button
+              onClick={onReplay}
+              className="w-full py-2.5 bg-zinc-900 hover:bg-zinc-800 border border-sky-800 text-sky-300 font-mono text-xs uppercase tracking-widest transition-colors"
+            >
+              📼 Revoir la partie
+            </button>
+          )}
           {onRestart ? (
             <button
               onClick={onRestart}

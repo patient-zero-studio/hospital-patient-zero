@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioSettings, Chapter, ControlSettings, GameEnding, GameItem } from './types';
 
 /** Chapters playable online (3 stays solo: the endless maze). */
-const toMpChapter = (c: unknown): 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 => (c === 2 || c === 4 || c === 5 || c === 6 || c === 7 || c === 8 || c === 9 || c === 10 ? c : 1);
+const toMpChapter = (c: unknown): 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 => (c === 2 || c === 4 || c === 5 || c === 6 || c === 7 || c === 8 || c === 9 || c === 10 || c === 11 ? c : 1);
 import { sound } from './audio/SoundSystem';
 import { CampaignCarry, GameEngine, HudSnapshot } from './game/Engine';
 import { CampaignCard } from './components/CampaignCard';
@@ -38,7 +38,8 @@ import { CHAT_PRESETS } from './net/NetClient';
 import { PlayerProfile } from './components/PlayerProfile';
 import { SecretRoom } from './components/SecretRoom';
 import { UpdateNotes } from './components/UpdateNotes';
-import { KNIGHTS_ACHS, KNIGHTS_PUBLIC, markUpdateSeen, updateSeen } from './updates';
+import { KNIGHTS_ACHS, markUpdateSeen, updateSeen, visibleUpdates } from './updates';
+import { canSee, onReleasesChange, setReleaseAdmin, setReleases } from './releases';
 import { PublicRoomBanner } from './components/PublicRoomBanner';
 import { ShopMenu } from './components/ShopMenu';
 import { HoboShop } from './components/HoboShop';
@@ -63,6 +64,8 @@ import { InventoryModal } from './components/InventoryModal';
 import { PauseSettingsModal } from './components/PauseSettingsModal';
 import { GameOverModal } from './components/GameOverModal';
 import { VictoryModal } from './components/VictoryModal';
+import { ReplayViewer } from './components/ReplayViewer';
+import type { ReplayData } from './game/Engine';
 import { StartScreen } from './components/StartScreen';
 import { ownedEmotes } from './components/LobbyStage';
 import { MapOverlay } from './components/MapOverlay';
@@ -223,6 +226,8 @@ export default function App() {
     hide?: boolean;
     /** 🎪 La Nuit du Cirque */
     circus?: boolean;
+    /** ⛄ the snowball fight */
+    snow?: boolean;
     /** 🔪 Imposteur */
     imp?: boolean;
     /** 👀 only watching a friend's game */
@@ -282,6 +287,7 @@ export default function App() {
         done = true;
         setWakingSince(null);
         setActiveSeason(s.season);
+        setReleases(s.releases);
         setBoost(s.boost);
         setOutage(s.outage);
         return;
@@ -302,6 +308,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (wallet && wallet.season !== undefined) setActiveSeason(wallet.season ?? null);
+    setReleaseAdmin(!!wallet?.admin);
     if (wallet && wallet.boost !== undefined) setBoost(wallet.boost ?? null);
   }, [wallet]);
   // 🎉 Level up: compare with the last level seen
@@ -318,6 +325,8 @@ export default function App() {
     lastLevel.current = lv;
   }, [wallet]);
   const [shopOpen, setShopOpen] = useState(false);
+  /** 📼 the replay being watched */
+  const [replay, setReplay] = useState<ReplayData | null>(null);
   /** Talking to the hobo in the warehouse */
   const [hoboOpen, setHoboOpen] = useState(false);
   /** VHS film of the Patient Zero experiment */
@@ -614,7 +623,7 @@ export default function App() {
     {
       const w = walletRef.current;
       const lk = lookRef.current;
-      if (w && lk && (KNIGHTS_PUBLIC || w.admin)) {
+      if (w && lk && canSee('chevaliers')) {
         const owned = w.wallet.owned.map((id) => cosmetic(id)).filter((c): c is NonNullable<typeof c> => !!c);
         const rank = (c: (typeof owned)[number]) => (isLegendary(c) ? 2 : c.tier === 'exclusif' ? 1 : 0);
         engine.roomShow = {
@@ -1149,7 +1158,7 @@ export default function App() {
   const docsFound = storyDocsFound(wallet?.gallery?.docs ?? []);
   const ch8Unlocked = docsFound >= STORY_DOC_IDS.length || !!wallet?.admin;
   /** 🔒 the Knights' update: admins only until it's released */
-  const knightsOpen = KNIGHTS_PUBLIC || !!wallet?.admin;
+  const knightsOpen = canSee('chevaliers') || !!wallet?.admin;
 
   const tokenOrThrow = () => {
     const s = sessionRef.current;
@@ -1194,6 +1203,18 @@ export default function App() {
   /** 📰 the latest update's notes: pop up once, then from the Nouveautés button */
   const [newsOpen, setNewsOpen] = useState(() => !updateSeen());
   const [newsSeen, setNewsSeen] = useState(() => updateSeen());
+  // 🚀 an admin switched an update on (or we just learned which ones are on): show its notes once
+  const [, setRelV] = useState(0);
+  useEffect(
+    () =>
+      onReleasesChange(() => {
+        setRelV((v) => v + 1);
+        const seen = updateSeen();
+        setNewsSeen(seen);
+        if (!seen) setNewsOpen(true);
+      }),
+    []
+  );
   const [friends, setFriends] = useState<FriendsView | null>(null);
   const refreshFriends = useCallback(async () => {
     const s = sessionRef.current;
@@ -1400,16 +1421,16 @@ export default function App() {
     const engine = engineRef.current;
     switch (e.t) {
       case 'created':
-        setLobby({ status: 'hosting', code: e.code, partner: null, players: sessionRef.current ? [sessionRef.current.username] : [], difficulty: e.difficulty as Difficulty, mode: e.mode, monster: e.monster, chapter: toMpChapter(e.chapter), hide: !!e.hide, imp: !!e.imp, pub: !!e.pub, error: null });
+        setLobby({ status: 'hosting', code: e.code, partner: null, players: sessionRef.current ? [sessionRef.current.username] : [], difficulty: e.difficulty as Difficulty, mode: e.mode, monster: e.monster, chapter: toMpChapter(e.chapter), hide: !!e.hide, imp: !!e.imp, poss: !!e.poss, pub: !!e.pub, error: null });
         break;
       case 'joined':
-        setLobby({ status: 'joined', code: e.code, partner: e.host, players: e.players ?? [e.host], difficulty: e.difficulty as Difficulty, mode: e.mode, monster: e.monster, chapter: toMpChapter(e.chapter), hide: !!e.hide, imp: !!e.imp, pub: !!e.pub, error: null });
+        setLobby({ status: 'joined', code: e.code, partner: e.host, players: e.players ?? [e.host], difficulty: e.difficulty as Difficulty, mode: e.mode, monster: e.monster, chapter: toMpChapter(e.chapter), hide: !!e.hide, imp: !!e.imp, poss: !!e.poss, pub: !!e.pub, error: null });
         break;
       case 'peer-joined':
         setLobby((l) => ({ ...l, partner: l.partner ?? e.username, players: e.players ?? l.players, error: null }));
         break;
       case 'settings':
-        setLobby((l) => ({ ...l, difficulty: e.difficulty as Difficulty, mode: e.mode, monster: e.monster, chapter: toMpChapter(e.chapter), hide: !!e.hide, imp: !!e.imp, pub: !!e.pub }));
+        setLobby((l) => ({ ...l, difficulty: e.difficulty as Difficulty, mode: e.mode, monster: e.monster, chapter: toMpChapter(e.chapter), hide: !!e.hide, imp: !!e.imp, poss: !!e.poss, pub: !!e.pub }));
         break;
       case 'peer-left':
         setLobby((l) => {
@@ -1491,6 +1512,7 @@ export default function App() {
           partnerName: (role === 'guest' ? e.players?.[0] : peers[0]) ?? l.partner ?? '???',
           peers: peers.length ? peers : undefined,
           imp: !!e.imp,
+          poss: !!e.poss,
           players: e.players,
           seat: me && e.players ? Math.max(0, e.players.indexOf(me)) : undefined,
           mode: e.mode,
@@ -1505,7 +1527,7 @@ export default function App() {
         engine.setNet(link);
         // Same forest / lab layout on both screens
         engine.levelSeed = typeof e.seed === 'number' ? e.seed : null;
-        setOnline({ role, partner: peers.length > 1 ? peers.join(', ') : link.partnerName, mode: e.mode, versusRole, hide: !!e.hide, circus: e.chapter === 9, imp: !!e.imp });
+        setOnline({ role, partner: peers.length > 1 ? peers.join(', ') : link.partnerName, mode: e.mode, versusRole, hide: !!e.hide, circus: e.chapter === 9, snow: e.chapter === 11, imp: !!e.imp });
         setVersusResult(null);
         setMpOpen(false);
         beginRun(true, e.difficulty as Difficulty, toMpChapter(e.chapter));
@@ -1670,7 +1692,7 @@ export default function App() {
           onClans={session ? () => setClansOpen(true) : undefined}
           clanTag={wallet?.clanTag ?? null}
           onMusic={() => setMusicOpen(true)}
-          onNews={knightsOpen ? () => setNewsOpen(true) : undefined}
+          onNews={visibleUpdates().length > 0 ? () => setNewsOpen(true) : undefined}
           donjonOpen={knightsOpen}
           achHidden={knightsOpen ? 0 : KNIGHTS_ACHS.length}
           sire={!!wallet?.sire}
@@ -1781,6 +1803,7 @@ export default function App() {
           ch7Unlocked={ch7Unlocked}
           ch8Unlocked={ch8Unlocked}
           duelOpen={knightsOpen}
+          snowOpen={(season === 'noel' && canSee('noel')) || !!wallet?.admin}
           onUpdateSettings={(s) => {
             setLobby((l) => ({ ...l, ...s }));
             netRef.current?.updateSettings(s);
@@ -2016,7 +2039,7 @@ export default function App() {
           onClose={() => setProfileOf(null)}
         />
       )}
-      {newsOpen && knightsOpen && !isPlaying && (
+      {newsOpen && visibleUpdates().length > 0 && !isPlaying && (
         <UpdateNotes
           onClose={() => {
             markUpdateSeen();
@@ -2179,13 +2202,14 @@ export default function App() {
         />
       )}
 
-      {versusResult && online && (online.versusRole || online.mode === 'race' || online.circus || online.imp) && (
+      {versusResult && online && (online.versusRole || online.mode === 'race' || online.circus || online.snow || online.imp) && (
         <VersusResultModal
           won={versusResult.won}
           text={versusResult.reason}
           role={online.versusRole ?? 'racer'}
           hide={!!online.hide}
           circus={!!online.circus}
+          snow={!!online.snow}
           imp={!!online.imp}
           note={lobby.error || undefined}
           players={online.imp ? lobby.players : undefined}
@@ -2217,6 +2241,7 @@ export default function App() {
           online={!!online}
           questMsg={questMsg}
           killer={engineRef.current?.deathBy ?? null}
+          onReplay={canSee('folie') && engineRef.current?.replayData() ? () => setReplay(engineRef.current?.replayData() ?? null) : undefined}
         />
       )}
 
@@ -2238,8 +2263,10 @@ export default function App() {
           onMainMenu={handleMainMenu}
           result={runResult}
           loggedIn={!!session}
+          onReplay={canSee('folie') && engine.replayData() ? () => setReplay(engine.replayData()) : undefined}
         />
       )}
+      {replay && <ReplayViewer data={replay} onClose={() => setReplay(null)} />}
     </div>
   );
 }

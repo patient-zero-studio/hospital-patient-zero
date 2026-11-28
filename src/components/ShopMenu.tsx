@@ -6,6 +6,7 @@ import { WheelSpin } from './WheelSpin';
 import { api, AdminUser, Boost, BoostKind, Outage, WalletView } from '../net/api';
 import { SEASON_INFO, Season, SeasonSetting } from '../seasons';
 import { AdminDashboard } from './AdminDashboard';
+import { RELEASES, ReleaseId, getReleases, onReleasesChange, setReleases } from '../releases';
 import { Preview } from './CustomizeMenu';
 import { Appearance, DEFAULT_APPEARANCE } from '../appearance';
 
@@ -19,7 +20,63 @@ const withItem = (look: Appearance, c: Cosmetic): Appearance => {
   return { human: h, monster: m };
 };
 
-/** Admin: start or stop an event (Christmas / Halloween) for every player. */
+/** 🚀 Admin: put an update online for everybody (or take it back), whenever you want. */
+const ReleaseSwitch: React.FC<{ token: string }> = ({ token }) => {
+  const [rel, setRel] = useState(getReleases());
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => onReleasesChange(() => setRel(getReleases())), []);
+  const toggle = async (id: ReleaseId, name: string) => {
+    const on = !rel[id];
+    if (on && !window.confirm(`Mettre en ligne « ${name} » pour TOUS les joueurs ?
+
+Ils verront la fenêtre « Nouvelle mise à jour » à leur prochaine visite.`)) return;
+    setBusy(id);
+    setMsg(null);
+    try {
+      const r = await api.adminRelease(token, id, on);
+      setReleases(r.releases);
+      setRel(getReleases());
+      setMsg({ ok: true, text: on ? `🚀 « ${name} » est en ligne pour tout le monde !` : `« ${name} » est retirée (seuls les admins la voient).` });
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="mb-5 p-3 border-2 border-emerald-800 bg-emerald-950/20">
+      <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-emerald-400 mb-1">🚀 Mises à jour</div>
+      <p className="text-[10px] font-mono text-zinc-500 mb-2">
+        Éteinte : seuls les admins la voient (pour l'essayer). Allumée : tout le monde l'a, avec la fenêtre « Nouvelle mise à jour ». Tu peux l'éteindre à nouveau quand tu veux.
+      </p>
+      <div className="space-y-1.5">
+        {RELEASES.map((r) => {
+          const on = !!rel[r.id];
+          return (
+            <div key={r.id} className={`flex items-center gap-2 p-2 border ${on ? 'border-emerald-600 bg-emerald-950/40' : 'border-zinc-800 bg-black/40'}`}>
+              <div className="text-2xl">{r.emoji}</div>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-mono font-bold text-zinc-100">{r.name}</div>
+                <div className="text-[10px] font-mono text-zinc-500 leading-snug">{r.what}</div>
+              </div>
+              <button
+                disabled={busy !== null}
+                onClick={() => toggle(r.id, r.name)}
+                className={`shrink-0 px-3 py-2 text-[11px] font-mono font-bold uppercase tracking-widest border ${on ? 'border-emerald-400 bg-emerald-700 text-white' : 'border-zinc-600 text-zinc-300 hover:border-emerald-400'}`}
+              >
+                {busy === r.id ? '…' : on ? '✅ En ligne' : '⏸️ Éteinte'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      {msg && <p className={`text-[11px] font-mono mt-2 ${msg.ok ? 'text-emerald-400' : 'text-red-400'}`}>{msg.text}</p>}
+    </div>
+  );
+};
+
+/** Admin: start or stop an event (Christmas / Halloween…) for every player. */
 const SeasonSwitch: React.FC<{ value: SeasonSetting; onSet: (s: SeasonSetting) => Promise<void> }> = ({ value, onSet }) => {
   const [busy, setBusy] = useState(false);
   const opts: [SeasonSetting, string][] = [
@@ -34,7 +91,7 @@ const SeasonSwitch: React.FC<{ value: SeasonSetting; onSet: (s: SeasonSetting) =
   ];
   return (
     <div className="mb-5 p-3 border border-zinc-800 bg-black/40">
-      <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-2">Événement pour tous les joueurs</div>
+      <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-2">🎉 Événement pour tous les joueurs (Noël, Halloween, Saint-Valentin…)</div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
         {opts.map(([v, label]) => (
           <button
@@ -881,6 +938,7 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
             )}
             {tab === 'admin' && wallet.admin && token && (
               <>
+                <ReleaseSwitch token={token} />
                 <AdminDashboard token={token} />
                 {onBoost && <BoostSwitch boost={wallet.boost} onBoost={onBoost} />}
                 <OutageSwitch token={token} />

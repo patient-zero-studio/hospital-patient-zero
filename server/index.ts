@@ -37,6 +37,7 @@ import {
   openEventBox,
 } from '../src/economy.ts';
 import { SEASONS, SEASON_INFO, SeasonSetting, adventDay, adventYear, isSeasonSetting, resolveSeason } from '../src/seasons.ts';
+import { getReleases, isReleaseId, setReleases } from '../src/releases.ts';
 import { AchDef, AchState, StatKey, applyAchReport, sanitizeAch } from '../src/achievements.ts';
 import { challengeMet, dailyChallenge } from '../src/challenges.ts';
 import { debouncedSaver, makeStore } from './storage.ts';
@@ -467,12 +468,14 @@ const settings: {
   lastPodium?: { username: string; xp: number; place: number }[];
   /** 🏅 last ranked season paid */
   rankPaid?: string;
+  /** 🚀 updates switched on by an admin (admin panel → Mises à jour) */
+  releases?: Record<string, boolean>;
 } = await (async () => {
   try {
     const raw = await store.load('settings');
     const s = raw ? JSON.parse(raw) : {};
     const boost = s.boost && BOOST_KINDS.includes(s.boost.kind) && Number(s.boost.until) > Date.now() ? { kind: s.boost.kind, until: Number(s.boost.until) } : undefined;
-    return { season: isSeasonSetting(s.season) ? s.season : 'auto', boost, notifiedSeason: s.notifiedSeason, weekPaid: s.weekPaid, lastPodium: Array.isArray(s.lastPodium) ? s.lastPodium : [], rankPaid: s.rankPaid };
+    return { season: isSeasonSetting(s.season) ? s.season : 'auto', boost, notifiedSeason: s.notifiedSeason, weekPaid: s.weekPaid, lastPodium: Array.isArray(s.lastPodium) ? s.lastPodium : [], rankPaid: s.rankPaid, releases: s.releases && typeof s.releases === 'object' ? s.releases : {} };
   } catch {
     return { season: 'auto' as SeasonSetting };
   }
@@ -488,6 +491,7 @@ const OUTAGE_WINDOW = 10 * 60000;
 const outageView = () => (settings.outage && settings.outage.at > Date.now() - OUTAGE_WINDOW ? settings.outage : null);
 const settingsSaver = debouncedSaver(store, 'settings', () => JSON.stringify(settings), 300);
 const currentSeason = () => resolveSeason(settings.season, eventNow());
+setReleases(settings.releases);
 const adventOf = (u: User) => {
   const year = adventYear(eventNow());
   if (!u.advent || u.advent.year !== year || !Array.isArray(u.advent.days)) u.advent = { year, days: [] };
@@ -498,7 +502,7 @@ const adventView = (u: User) =>
   currentSeason() === 'noel' ? { open: adventDay(eventNow()), claimed: adventOf(u).days } : undefined;
 
 app.get('/api/season', (_req, res) => {
-  res.json({ season: currentSeason(), boost: activeBoost() ?? null, outage: outageView(), now: Date.now() });
+  res.json({ season: currentSeason(), boost: activeBoost() ?? null, outage: outageView(), now: Date.now(), releases: getReleases() });
 });
 
 /** Adds XP (doubled during an XP surprise event): coins for every level reached, level skins, season pass. */
@@ -918,6 +922,20 @@ app.post('/api/admin/season', (req, res) => {
   settingsSaver.save();
   console.log(`[admin] ${user.username} règle l'événement sur « ${s} »`);
   res.json(walletView(user));
+});
+
+// 🚀 Admin: switch an update on / off for everybody (no code change, no new deploy)
+app.post('/api/admin/release', (req, res) => {
+  const user = authUser(req);
+  if (!user || !isAdmin(user)) return res.status(403).json({ error: 'Réservé aux admins.' });
+  const id = req.body?.id;
+  if (!isReleaseId(id)) return res.status(400).json({ error: 'Mise à jour inconnue.' });
+  const on = req.body?.on === true;
+  settings.releases = { ...(settings.releases ?? {}), [id]: on };
+  setReleases(settings.releases);
+  settingsSaver.save();
+  console.log(`[admin] ${user.username} ${on ? 'met en ligne' : 'retire'} la mise à jour « ${id} »`);
+  res.json({ releases: getReleases() });
 });
 
 // 🧟 Endless survival: best time per player
@@ -1753,7 +1771,7 @@ interface Room {
   /** versus: who plays the creature */
   monster: 'host' | 'guest';
   /** 1 = the hospital, 2 = the sewers, 4 = the forest, 5 = Site B (co-op only) */
-  chapter: 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  chapter: 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   started: boolean;
   /** same level layout for everyone (spectators too) */
   seed?: number;
@@ -1761,6 +1779,8 @@ interface Room {
   hide?: boolean;
   /** 🔪 co-op variant: Imposteur (4 to 8 players, hospital) */
   imp?: boolean;
+  /** 😈 co-op variant: Possédé (4 to 8 players) */
+  poss?: boolean;
   /** 🌍 listed in the public games: anyone can join */
   pub?: boolean;
   hideRound?: number;
@@ -1773,28 +1793,29 @@ const roomSettings = (r: Room) => {
   if (r.chapter >= 4 && r.mode !== 'coop') r.chapter = 1;
   if (r.mode !== 'versus') r.hide = false;
   if (r.mode !== 'coop') r.imp = false;
+  if (r.mode !== 'coop' || r.imp || r.chapter === 9 || r.chapter === 10 || r.chapter === 11) r.poss = false;
   // Imposteur: the hospital, the sewers or the forest, and no other monster than the impostor
   if (r.imp) {
     if (r.chapter !== 2 && r.chapter !== 4) r.chapter = 1;
     r.difficulty = 1;
   }
-  return { difficulty: r.difficulty, mode: r.mode, monster: r.monster, chapter: r.chapter, hide: !!r.hide, imp: !!r.imp, pub: !!r.pub };
+  return { difficulty: r.difficulty, mode: r.mode, monster: r.monster, chapter: r.chapter, hide: !!r.hide, imp: !!r.imp, poss: !!r.poss, pub: !!r.pub };
 };
-const parseChapter = (v: unknown): 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 => {
+const parseChapter = (v: unknown): 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 => {
   const n = Number(v);
-  return n === 2 || n === 4 || n === 5 || n === 6 || n === 7 || n === 8 || n === 9 || n === 10 ? n : 1;
+  return n === 2 || n === 4 || n === 5 || n === 6 || n === 7 || n === 8 || n === 9 || n === 10 || n === 11 ? n : 1;
 };
 const parseMode = (v: unknown): GameMode => (v === 'versus' || v === 'race' ? v : 'coop');
 const parseSide = (v: unknown): 'host' | 'guest' => (v === 'guest' ? 'guest' : 'host');
 
 const rooms = new Map<string, Room>();
 /** 👥 Co-op takes up to 8 players; the other modes (and the Circus) are 1 vs 1 */
-const roomMax = (r: Room) => (r.mode === 'coop' && r.chapter !== 9 && r.chapter !== 10 ? 8 : 2);
+const roomMax = (r: Room) => (r.mode === 'coop' && r.chapter !== 9 && r.chapter !== 10 && r.chapter !== 11 ? 8 : 2);
 const membersOf = (r: Room) => [r.host, ...r.guests];
 const namesOf = (r: Room) => membersOf(r).map((c) => c.username);
 const syncGuest = (r: Room) => (r.guest = r.guests[0] ?? null);
 /** 🔎 Players waiting for a random partner */
-const matchQueue: { client: Client; mode: GameMode; hide?: boolean; difficulty: number; chapter: 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 }[] = [];
+const matchQueue: { client: Client; mode: GameMode; hide?: boolean; difficulty: number; chapter: 1 | 2 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 }[] = [];
 const unqueue = (c: Client) => {
   for (let i = matchQueue.length - 1; i >= 0; i--) if (matchQueue[i].client === c) matchQueue.splice(i, 1);
 };
@@ -1915,6 +1936,7 @@ server.on('upgrade', (req, socket, head) => {
             started: false,
             hide: msg.hide === true,
             imp: msg.imp === true,
+            poss: msg.poss === true,
             pub: msg.pub === true,
           };
           rooms.set(room.code, room);
@@ -1948,6 +1970,7 @@ server.on('upgrade', (req, socket, head) => {
           if (msg.chapter !== undefined) room.chapter = parseChapter(msg.chapter);
           if (msg.hide !== undefined) room.hide = msg.hide === true;
           if (msg.imp !== undefined) room.imp = msg.imp === true;
+          if (msg.poss !== undefined) room.poss = msg.poss === true;
           if (msg.pub !== undefined) room.pub = msg.pub === true;
           if (msg.hide !== undefined || msg.mode !== undefined) room.hideRound = 0;
           const s = { t: 'settings', ...roomSettings(room) };
@@ -1966,6 +1989,7 @@ server.on('upgrade', (req, socket, head) => {
           if (!room.guest) return send(client, { t: 'error', error: 'Attendez que votre ami rejoigne la partie.' });
           if (1 + room.guests.length > roomMax(room)) return send(client, { t: 'error', error: 'Ce mode se joue à 2 seulement. Passez en coop pour jouer à plusieurs.' });
           if (room.imp && 1 + room.guests.length < 4) return send(client, { t: 'error', error: 'Imposteur : il faut au moins 4 joueurs.' });
+          if (room.poss && 1 + room.guests.length < 4) return send(client, { t: 'error', error: 'Possédé : il faut au moins 4 joueurs.' });
           startRoom(room);
           break;
         }

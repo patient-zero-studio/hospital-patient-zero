@@ -136,7 +136,7 @@ interface StartScreenProps {
   /** emotes owned (played when you click your character) */
   emotes?: string[];
   onCustomize?: () => void;
-  chapter?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  chapter?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   ch2Unlocked?: boolean;
   ch3Unlocked?: boolean;
   ch4Unlocked?: boolean;
@@ -159,7 +159,7 @@ interface StartScreenProps {
   onToggleRanked?: () => void;
   rankPoints?: number | null;
   onLeaderboard?: () => void;
-  onChangeChapter?: (c: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10) => void;
+  onChangeChapter?: (c: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11) => void;
   /** achievements unlocked (null = not logged in) */
   achCount?: number | null;
   onAchievements?: () => void;
@@ -794,9 +794,10 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                     ['performanceMode', 'Mode Performance 60+ FPS', 'Recommandé pour PC portables'],
                     ['hints', 'Indices quand je suis bloqué', 'Un conseil s\'affiche si tu n\'avances plus pendant 2 min'],
                     ['whispers', 'Le monstre chuchote mon pseudo', 'Rarement, quand il rôde près de toi…'],
+                    ['hallucinations', 'Hallucinations quand je suis stressé', 'Faux pas, ombres, portes qui claquent… on ne sait plus ce qui est vrai'],
                   ] as const
                 ).map(([key, label, sub]) => {
-                  const on = key === 'hints' || key === 'whispers' ? controlSettings[key] !== false : !!controlSettings[key];
+                  const on = key === 'hints' || key === 'whispers' || key === 'hallucinations' ? controlSettings[key] !== false : !!controlSettings[key];
                   return (
                     <button
                       key={key}

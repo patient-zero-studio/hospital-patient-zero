@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FxHandle, buildFx, buildPrestige } from './AnimatedFx';
 import { outfitRank } from '../economy';
 import { ProceduralTextures } from '../textures/ProceduralTextures';
-import { MONSTER_OUTFITS, buildMonsterAccessory, buildMonsterBodyExtra } from './Cosmetics';
+import { monsterOutfit, buildMonsterAccessory, buildMonsterBodyExtra } from './Cosmetics';
 import { MonsterState } from '../types';
 import { sound } from '../audio/SoundSystem';
 import { CollisionBox, DoorObject, NavNode } from './MapBuilder';
@@ -612,7 +612,7 @@ export class MonsterAI {
 
   public applyLook(look: { skin: string; eyes: string; gown: string; acc?: string; outfit?: string; fx?: string }) {
     if (this.lookLocked) return;
-    const o = look.outfit ? MONSTER_OUTFITS[look.outfit] : undefined;
+    const o = look.outfit ? monsterOutfit(look.outfit) : undefined;
     const skin = this.skinMat;
     skin.color.set(o?.skin ?? look.skin);
     this.gownMat.color.set(o?.gown ?? look.gown);

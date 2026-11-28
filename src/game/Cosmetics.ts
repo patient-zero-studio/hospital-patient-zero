@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { canSee } from '../releases';
 
 /**
  * Shop cosmetics: 3D accessories and outfits for the human and the creature.
@@ -50,7 +51,7 @@ export const HUMAN_OUTFITS: Record<string, HumanOutfit> = {
   santa: { gown: '#c8102e', hair: '#f4f4f4', accs: ['santahat', 'beard'], extras: ['santacoat', 'santabelt', 'sack'], fx: 'snow' },
   elf: { gown: '#15803d', accs: ['elfhat', 'elfears'], extras: ['santabelt', 'elfcollar'] },
   sweater: { gown: '#b91c1c', accs: [], extras: ['uglysweater'] },
-  fouettard: { gown: '#1a120c', hair: '#0a0a0a', accs: ['hood', 'bellcollar'], extras: ['belt', 'cape', 'birch', 'coalsack'], fx: 'smoke' },
+  fouettard: { gown: '#1a120c', hair: '#0a0a0a', accs: ['hood', 'fouetmask', 'bellcollar'], extras: ['belt', 'cape', 'birch', 'coalsack'], fx: 'smoke' },
   // 🎃 Halloween
   witch: { gown: '#1e1430', hair: '#7c3aed', accs: ['witchhat'] },
   vampire: { gown: '#0c0c0e', hair: '#0a0a0a', accs: ['fangs'], extras: ['cape'] },
@@ -86,7 +87,7 @@ if (!XMAS_V2)
     santa: { gown: '#c8102e', hair: '#f4f4f4', accs: ['santahat', 'beard'], extras: ['belt', 'cape'], fx: 'stars' },
     elf: { gown: '#15803d', accs: ['elfhat'], extras: ['belt'] },
     sweater: { gown: '#b91c1c', accs: [], extras: ['xmasbands'] },
-    fouettard: { gown: '#1a120c', hair: '#0a0a0a', accs: ['hood', 'bellcollar'], extras: ['belt', 'cape'], fx: 'smoke' },
+    fouettard: { gown: '#1a120c', hair: '#0a0a0a', accs: ['hood', 'fouetmask', 'bellcollar'], extras: ['belt', 'cape'], fx: 'smoke' },
   } satisfies Record<string, HumanOutfit>);
 
 /** Size of a head, so the event hats fit both the human and the creature. */
@@ -931,6 +932,43 @@ const buildFestive = (id: string, h: HeadSpec, track: Track, g: THREE.Group): bo
       tip.rotation.x = -0.6;
       return true;
     }
+    case 'fouetmask': {
+      // 🔔 Père Fouettard: an old carved wooden mask, cracked, with a long crooked
+      // nose, a wicked grin and two glowing eye holes (the face is never seen)
+      const wood = std(track, 0x8a7152, { roughness: 0.9, side: THREE.DoubleSide });
+      const dark = std(track, 0x0a0504, { roughness: 1 });
+      const glow = std(track, 0xff2a10, { emissive: 0xff2a10, emissiveIntensity: 2.2 });
+      const z0 = h.rz * 1.02;
+      const m = add(track, g, new THREE.SphereGeometry(h.rx * 1.1, 22, 16, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.16, Math.PI * 0.62), wood, 0, h.cy, 0);
+      m.scale.set(1, 1.28, h.rz / h.rx);
+      for (const side of [-1, 1]) {
+        // slanted eye holes, a red glow deep inside
+        const hole = add(track, g, new THREE.CircleGeometry(0.02 * s, 14), dark, side * 0.036 * s, h.cy + 0.03 * s, z0 + 0.012 * s);
+        hole.scale.set(1.5, 0.85, 1);
+        hole.rotation.z = side * 0.35;
+        add(track, g, new THREE.SphereGeometry(0.0075 * s, 8, 6), glow, side * 0.036 * s, h.cy + 0.03 * s, z0 + 0.014 * s);
+        // carved brows, angry
+        const brow = add(track, g, new THREE.BoxGeometry(0.05 * s, 0.009 * s, 0.012 * s), wood, side * 0.036 * s, h.cy + 0.058 * s, z0 + 0.012 * s);
+        brow.rotation.z = side * -0.45;
+      }
+      // a long crooked nose
+      const nose = add(track, g, new THREE.ConeGeometry(0.014 * s, 0.075 * s, 10), wood, 0.004 * s, h.cy - 0.002 * s, z0 + 0.045 * s);
+      nose.rotation.set(Math.PI / 2 + 0.35, 0, 0.15);
+      // a wide grin cut into the wood
+      const grin = add(track, g, new THREE.TorusGeometry(0.045 * s, 0.006 * s, 6, 20, Math.PI * 0.8), dark, 0, h.cy - 0.03 * s, z0 + 0.002 * s);
+      grin.rotation.z = Math.PI * 1.1;
+      grin.scale.y = 0.55;
+      for (let i = 0; i < 5; i++) {
+        const tooth = add(track, g, new THREE.ConeGeometry(0.0045 * s, 0.012 * s, 4), wood, (i - 2) * 0.016 * s, h.cy - 0.053 * s + Math.abs(i - 2) * 0.004 * s, z0 + 0.008 * s);
+        tooth.rotation.z = Math.PI;
+      }
+      // cracks in the old wood
+      for (const [x, y, r, l] of [[0.03, 0.075, 0.5, 0.04], [-0.05, -0.01, -0.3, 0.035], [0.055, -0.04, 0.9, 0.03]]) {
+        const c = add(track, g, new THREE.BoxGeometry(0.0025 * s, l * s, 0.003 * s), dark, x * s, h.cy + y * s, z0 + 0.006 * s);
+        c.rotation.z = r;
+      }
+      return true;
+    }
   }
   return false;
 };
@@ -1264,7 +1302,7 @@ export const MONSTER_OUTFITS: Record<string, MonsterOutfit> = {
   yeti: { skin: '#eef4ff', eyes: '#38bdf8', gown: '#c8d8ee', accs: ['yetifur'], skinFx: 'frost', body: ['yetimane'], fx: 'snow' },
   gingerbread: { skin: '#a0522d', eyes: '#ffffff', gown: '#f4f0e8', accs: ['icing'], body: ['gumdrops'] },
   krampus: { skin: '#3b2a1e', eyes: '#ff2010', gown: '#1a120c', accs: ['goathorns', 'tongue', 'chains'], body: ['furcoat', 'birch'], fx: 'smoke' },
-  fouettard: { skin: '#2a1e18', eyes: '#ff2a1a', gown: '#100a07', accs: ['hood', 'chains', 'bellcollar'], body: ['birch', 'coalsack'], fx: 'smoke' },
+  fouettard: { skin: '#8c8984', eyes: '#ff2a1a', gown: '#100a07', accs: ['hood', 'fouetmask', 'chains', 'bellcollar'], skinFx: 'bone', body: ['birch', 'coalsack'], fx: 'smoke' },
   // 🎃 Halloween
   mummy: { skin: '#d6cba8', eyes: '#ffd21a', gown: '#c8bc98', accs: ['bandages'] },
   pumpking: { skin: '#1a1208', eyes: '#ff9a00', gown: '#2a1a0a', accs: ['pumpkinhead'], skinFx: 'inferno' , fx: 'embers' },
@@ -1301,9 +1339,15 @@ if (!XMAS_V2)
     yeti: { skin: '#eef4ff', eyes: '#38bdf8', gown: '#c8d8ee', accs: [], skinFx: 'frost' },
     gingerbread: { skin: '#a0522d', eyes: '#ffffff', gown: '#f4f0e8', accs: [] },
     krampus: { skin: '#3b2a1e', eyes: '#ff2010', gown: '#1a120c', accs: ['horns', 'chains'], body: ['royalcape'], fx: 'smoke' },
-    fouettard: { skin: '#2a1e18', eyes: '#ff2a1a', gown: '#100a07', accs: ['hood', 'chains', 'bellcollar'], fx: 'smoke' },
+    fouettard: { skin: '#8c8984', eyes: '#ff2a1a', gown: '#100a07', accs: ['hood', 'fouetmask', 'chains', 'bellcollar'], skinFx: 'bone', fx: 'smoke' },
     evilsanta: { skin: '#d8cfc4', eyes: '#ff1a0a', gown: '#9a0c18', accs: ['santahat', 'beard'], body: ['royalcape'], fx: 'embers' },
   } satisfies Record<string, MonsterOutfit>);
+
+/** 🔔 the masked Père Fouettard comes with the "Folie" update (switched on by an admin) */
+const oldFouettard = <T extends { accs: string[] }>(id: string, o: T | undefined, extra: Partial<T>): T | undefined =>
+  o && id === 'fouettard' && !canSee('folie') ? { ...o, ...extra, accs: o.accs.filter((a) => a !== 'fouetmask') } : o;
+export const monsterOutfit = (id: string) => oldFouettard(id, MONSTER_OUTFITS[id], { skin: '#2a1e18', skinFx: undefined });
+export const humanOutfit = (id: string) => oldFouettard(id, HUMAN_OUTFITS[id], {});
 
 export const buildMonsterAccessory = (id: string, track: Track): THREE.Group => {
   const g = new THREE.Group();

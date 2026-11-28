@@ -136,6 +136,12 @@ export type GameMsg =
   | { k: 'resync' }
   /** 🎪 guest → host: answer to the Ringmaster's deal */
   | { k: 'pact'; yes: boolean }
+  /** 😈 Possédé: host → all (who is possessed, for how long), possessed guest → host (I grabbed t), host → all (t was grabbed by `by`) */
+  | { k: 'poss'; who: string; t: number }
+  | { k: 'pgrab'; t: string }
+  | { k: 'phit'; t: string; by: string }
+  /** ⛄ guest → host: a snowball thrown from o towards d */
+  | { k: 'snowball'; o: [number, number, number]; d: [number, number, number] }
   /** 🔪 Imposteur: host → all (state), impostor → host (kill), anyone → host (vote), host → victim */
   | { k: 'imps'; s: ImpNet }
   | { k: 'ikill'; t: string }
@@ -158,6 +164,8 @@ export interface GameLink {
   seat?: number;
   /** 🔪 Imposteur mode, with everyone in the room (host first) */
   imp?: boolean;
+  /** 😈 Possédé mode (co-op) */
+  poss?: boolean;
   players?: string[];
   /** coop = together vs the AI; versus = one of the two players is the creature; race = first one out wins */
   mode: 'coop' | 'versus' | 'race';

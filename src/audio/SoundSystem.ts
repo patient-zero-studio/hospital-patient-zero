@@ -2289,6 +2289,78 @@ class SoundSystem {
     osc.stop(t + 0.8);
   }
 
+  /** 🚪 a long, rusty creak that carries far */
+  public playDoorCreak() {
+    if (!this.ctx || !this.sfxGain) return;
+    const t = this.ctx.currentTime;
+    for (const [f0, f1, f2, v, d] of [
+      [380, 620, 290, 0.2, 1.3],
+      [760, 1180, 590, 0.07, 1.2],
+    ] as const) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const vib = this.ctx.createOscillator();
+      const vibG = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f0, t);
+      osc.frequency.linearRampToValueAtTime(f1, t + d * 0.45);
+      osc.frequency.linearRampToValueAtTime(f2, t + d);
+      // the hinge stutters
+      vib.type = 'square';
+      vib.frequency.setValueAtTime(14, t);
+      vib.frequency.linearRampToValueAtTime(7, t + d);
+      vibG.gain.value = v * 0.8;
+      gain.gain.setValueAtTime(v, t);
+      gain.gain.setValueAtTime(v, t + d * 0.8);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + d);
+      vib.connect(vibG);
+      vibG.connect(gain.gain);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      for (const o of [osc, vib]) {
+        o.start(t);
+        o.stop(t + d + 0.05);
+      }
+    }
+  }
+
+  /** 📞 an old phone ringing (two bursts) */
+  public playPhoneRing(distance = 3, pan = 0) {
+    if (!this.ctx || !this.sfxGain) return;
+    const t = this.ctx.currentTime;
+    const vol = Math.max(0.02, 0.26 / Math.max(1, distance * 0.3));
+    const out = this.ctx.createStereoPanner();
+    out.pan.value = Math.max(-1, Math.min(1, pan));
+    out.connect(this.sfxGain);
+    for (const start of [0, 0.55]) {
+      const osc = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const lfo = this.ctx.createOscillator();
+      const lfoG = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc2.type = 'triangle';
+      osc.frequency.value = 1180;
+      osc2.frequency.value = 1530;
+      lfo.type = 'square';
+      lfo.frequency.value = 20;
+      lfoG.gain.value = vol * 0.5;
+      gain.gain.setValueAtTime(0, t + start);
+      gain.gain.linearRampToValueAtTime(vol * 0.5, t + start + 0.02);
+      gain.gain.setValueAtTime(vol * 0.5, t + start + 0.4);
+      gain.gain.linearRampToValueAtTime(0, t + start + 0.45);
+      lfo.connect(lfoG);
+      lfoG.connect(gain.gain);
+      osc.connect(gain);
+      osc2.connect(gain);
+      gain.connect(out);
+      for (const o of [osc, osc2, lfo]) {
+        o.start(t + start);
+        o.stop(t + start + 0.47);
+      }
+    }
+  }
+
   public playDoorSlam() {
     if (!this.ctx || !this.sfxGain) return;
     const t = this.ctx.currentTime;
@@ -2485,6 +2557,77 @@ class SoundSystem {
         o.stop(at + 0.4);
       }
     }
+  }
+
+  /** 🧝 The prankster elf's little high-pitched giggle ("hi-hi-hi!") */
+  public playElfGiggle(distance = 4, pan = 0) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const vol = Math.min(0.2, 1.0 / (1 + distance * 0.3));
+    if (vol < 0.01) return;
+    const out = this.pannedOut(pan);
+    const n = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const at = t + i * 0.12;
+      const f = 1250 - i * 70 + Math.random() * 80;
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f * 1.15, at);
+      o.frequency.exponentialRampToValueAtTime(f * 0.85, at + 0.08);
+      // a little vibrato: "hi" not "beep"
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 32;
+      const lg = ctx.createGain();
+      lg.gain.value = f * 0.05;
+      lfo.connect(lg);
+      lg.connect(o.frequency);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 3;
+      bp.frequency.value = 2600;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+      o.connect(bp);
+      bp.connect(g);
+      g.connect(out);
+      o.start(at);
+      lfo.start(at);
+      o.stop(at + 0.1);
+      lfo.stop(at + 0.1);
+    }
+  }
+
+  /** ❄️ A snowball: the whoosh of the throw, or the soft "pof" of the impact */
+  public playSnowball(impact: boolean, distance = 0) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const vol = (impact ? 0.3 : 0.12) / (1 + distance * 0.25);
+    if (vol < 0.01) return;
+    const dur = impact ? 0.22 : 0.28;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const f = ctx.createBiquadFilter();
+    f.type = impact ? 'lowpass' : 'bandpass';
+    f.Q.value = impact ? 0.7 : 2;
+    f.frequency.setValueAtTime(impact ? 1400 : 600, t);
+    f.frequency.exponentialRampToValueAtTime(impact ? 300 : 2400, t + dur * 0.8);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + (impact ? 0.006 : 0.08));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(this.sfxGain);
+    src.start(t);
+    src.stop(t + dur);
   }
 
   /** 🐈‍⬛ A cat's meow (loud = startled, it carries far) */

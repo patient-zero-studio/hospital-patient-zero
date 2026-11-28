@@ -3,7 +3,7 @@
  * server (authoritative for accounts) and the client (display).
  */
 import { SEASONS, type Season } from './seasons';
-import { KNIGHTS_PUBLIC } from './updates';
+import { isPublic } from './releases';
 
 export type Tier = 'petit' | 'moyen' | 'style' | 'exclusif';
 export type Target = 'human' | 'monster';
@@ -253,11 +253,12 @@ export const CATALOG: Cosmetic[] = [
 
 export const cosmetic = (id: string) => CATALOG.find((x) => x.id === id);
 /** Everyday items (daily shop, boxes, free gift): no event items. */
-const REGULAR = CATALOG.filter((x) => !x.season && !x.unlock && (x.slot !== 'pet' || KNIGHTS_PUBLIC));
+/** 🐾 pets come with the Knights' update (switched on by an admin) */
+const regular = () => CATALOG.filter((x) => !x.season && !x.unlock && (x.slot !== 'pet' || isPublic('chevaliers')));
 
 /** Items sold in the event shop while the event is on. */
 /** 🔒 room decors come with the Knights' update (admins only until it's released) */
-const released = (x: Cosmetic) => x.slot !== 'room' || KNIGHTS_PUBLIC;
+const released = (x: Cosmetic) => x.slot !== 'room' || isPublic('chevaliers');
 export const seasonShop = (season: Season | null): Cosmetic[] => (season ? CATALOG.filter((x) => x.season === season && !x.calendarOnly && released(x)) : []);
 
 // ---------------------------------------------------------------------------
@@ -337,7 +338,7 @@ const pickN = <T,>(arr: T[], n: number, rnd: () => number) => {
 /** Today's offers: 3 small, 2 medium, 2 stylish, 1 exclusive. */
 export const dailyShop = (key = todayKey()): Cosmetic[] => {
   const rnd = seedRng('shop-' + key);
-  const of = (t: Tier) => REGULAR.filter((x) => x.tier === t);
+  const of = (t: Tier) => regular().filter((x) => x.tier === t);
   return [...pickN(of('petit'), 3, rnd), ...pickN(of('moyen'), 2, rnd), ...pickN(of('style'), 2, rnd), ...pickN(of('exclusif'), 1, rnd)];
 };
 
@@ -468,7 +469,7 @@ export const openBox = (w: Wallet, id: BoxId, rnd: () => number = Math.random): 
       .join(', ');
     return { kind: 'supplies', supplies: got, text: `Ressources : ${text} (à récupérer auprès du SDF)` };
   }
-  const pool = REGULAR.filter((x) => roll.tiers.includes(x.tier));
+  const pool = regular().filter((x) => roll.tiers.includes(x.tier));
   const skin = pool[Math.floor(rnd() * pool.length)];
   if (w.owned.includes(skin.id)) {
     const refund = Math.round(TIER_PRICE[skin.tier] * 0.6);
@@ -490,7 +491,7 @@ export const rollDailyGift = (w: Wallet, streak: number, rnd: () => number = Mat
   const r = rnd();
   // Day 7 in a row: always something special
   if (streak >= MAX_STREAK || r < 0.06) {
-    const pool = REGULAR.filter((x) => x.tier === 'petit' && !w.owned.includes(x.id));
+    const pool = regular().filter((x) => x.tier === 'petit' && !w.owned.includes(x.id));
     if (pool.length) {
       const skin = pool[Math.floor(rnd() * pool.length)];
       w.owned.push(skin.id);
@@ -541,7 +542,7 @@ export const spinWheel = (w: Wallet, rnd: () => number = Math.random): { index: 
   while (index < WHEEL.length - 1 && r >= WHEEL[index].w) r -= WHEEL[index++].w;
   const s = WHEEL[index];
   if (s.skin) {
-    const pool = REGULAR.filter((x) => (x.tier === 'petit' || x.tier === 'moyen') && !w.owned.includes(x.id));
+    const pool = regular().filter((x) => (x.tier === 'petit' || x.tier === 'moyen') && !w.owned.includes(x.id));
     if (pool.length) {
       const skin = pool[Math.floor(rnd() * pool.length)];
       w.owned.push(skin.id);

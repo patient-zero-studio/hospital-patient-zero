@@ -1,3 +1,4 @@
+import { canSee } from './releases';
 /**
  * 📖 Bestiary: the creatures met, the objects picked up (cassettes come from the gallery documents).
  * Shared with the server (ids are checked there).
@@ -57,7 +58,12 @@ export const BEASTS: BeastEntry[] = [
     name: 'Le Père Fouettard',
     emoji: '🔔',
     where: 'Chapitre 1 — en décembre seulement',
-    desc: 'Le compagnon noir de saint Nicolas, en version Saint-Aurore : un grand manteau, des chaînes… et des clochettes qui tintent à chaque pas.',
+    // the masked look comes with the "Folie" update (admin switch)
+    get desc() {
+      return canSee('folie')
+        ? 'Le croquemitaine des nuits de décembre : un vieux masque de bois qui ricane, un grand manteau, des chaînes… et des clochettes qui tintent à chaque pas.'
+        : 'Le compagnon noir de saint Nicolas, en version Saint-Aurore : un grand manteau, des chaînes… et des clochettes qui tintent à chaque pas.';
+    },
     tips: ['Les clochettes trahissent sa position : écoute d\'où elles viennent.', 'Il est un peu plus lent que les autres : en Normal, on le sème en marchant vite.'],
   },
   {

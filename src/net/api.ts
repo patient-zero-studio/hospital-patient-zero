@@ -386,14 +386,14 @@ export const api = {
   openEventBox: (token: string): Promise<WalletView & { result: BoxResult }> => post('/api/event/box', {}, token),
   claimAdvent: (token: string, day: number): Promise<WalletView & { result: BoxResult }> => post('/api/shop/advent', { day }, token),
   /** Event + surprise boost on for everyone (undefined = server unreachable). */
-  async status(): Promise<{ season: Season | null; boost: Boost | null; outage: Outage | null } | undefined> {
+  async status(): Promise<{ season: Season | null; boost: Boost | null; outage: Outage | null; releases: Record<string, boolean> } | undefined> {
     try {
       const res = await fetch('/api/season');
       if (!res.ok) return undefined;
       const d = await res.json();
       // ⚡ the server's clock may differ from ours: keep the delay, not the hour
       const outage = d.outage && typeof d.now === 'number' ? { id: d.outage.id, at: Date.now() + (d.outage.at - d.now) } : null;
-      return { season: d.season ?? null, boost: d.boost ?? null, outage };
+      return { season: d.season ?? null, boost: d.boost ?? null, outage, releases: d.releases ?? {} };
     } catch {
       return undefined;
     }
@@ -425,6 +425,8 @@ export const api = {
     }
   },
   adminSeason: (token: string, season: SeasonSetting): Promise<WalletView> => post('/api/admin/season', { season }, token),
+  /** 🚀 switch an update on / off for everybody */
+  adminRelease: (token: string, id: string, on: boolean): Promise<{ releases: Record<string, boolean> }> => post('/api/admin/release', { id, on }, token),
   buyCosmetic: (token: string, id: string): Promise<WalletView> => post('/api/shop/buy', { id }, token),
   openBox: (token: string, box: BoxId): Promise<WalletView & { result: BoxResult }> => post('/api/shop/box', { box }, token),
   buyGoods: (token: string, kind: string): Promise<WalletView> => post('/api/hobo/buy', { kind }, token),

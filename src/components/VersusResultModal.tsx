@@ -6,6 +6,7 @@ interface Props {
   hide?: boolean;
   /** 🎪 La Nuit du Cirque */
   circus?: boolean;
+  snow?: boolean;
   imp?: boolean;
   /** a message from the server (e.g. why the replay can't start) */
   note?: string;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 /** Versus ("Chasse") round result. */
-export const VersusResultModal: React.FC<Props> = ({ won, text, role, hide, circus, imp, note, players, code, onPlayAgain, onMainMenu }) => {
+export const VersusResultModal: React.FC<Props> = ({ won, text, role, hide, circus, snow, imp, note, players, code, onPlayAgain, onMainMenu }) => {
   const accent = won ? (role === 'monster' ? '#dc2626' : '#f59e0b') : '#71717a';
   return (
     <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
@@ -36,6 +37,8 @@ export const VersusResultModal: React.FC<Props> = ({ won, text, role, hide, circ
         <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-zinc-500 mb-1">
           {imp
             ? '🔪 Imposteur'
+            : snow
+            ? '⛄ Bataille de boules de neige'
             : circus
             ? '🎪 La Nuit du Cirque'
             : role === 'racer'
@@ -68,7 +71,7 @@ export const VersusResultModal: React.FC<Props> = ({ won, text, role, hide, circ
               onClick={onPlayAgain}
               className="w-full py-3 bg-red-700 hover:bg-red-600 text-white font-mono text-xs uppercase tracking-widest flex items-center justify-center gap-2 font-bold"
             >
-              <RotateCcw className="w-4 h-4" /> {hide ? 'Manche suivante (rôles échangés)' : circus ? 'Un nouveau spectacle' : imp ? 'Nouvelle partie (nouvel imposteur)' : 'Revanche'}
+              <RotateCcw className="w-4 h-4" /> {hide ? 'Manche suivante (rôles échangés)' : snow ? 'Revanche dans la neige' : circus ? 'Un nouveau spectacle' : imp ? 'Nouvelle partie (nouvel imposteur)' : 'Revanche'}
             </button>
           ) : (
             <div className="w-full py-3 border border-zinc-800 text-zinc-500 font-mono text-xs uppercase tracking-widest">

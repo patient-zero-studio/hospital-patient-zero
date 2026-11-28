@@ -13,6 +13,8 @@ interface VictoryModalProps {
   /** Undefined = waiting for the host (online guest). */
   onPlayAgain?: () => void;
   onMainMenu: () => void;
+  /** 📼 watch the game again, seen from above */
+  onReplay?: () => void;
   /** ⭐ numbers of the run + stars */
   result?: { stats: RunStats; stars: [boolean, boolean, boolean] | null; chapter: number; before: number; bonus: number } | null;
   loggedIn?: boolean;
@@ -27,6 +29,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
   difficultyLabel,
   onPlayAgain,
   onMainMenu,
+  onReplay,
   result = null,
   loggedIn = false,
 }) => {
@@ -155,6 +158,14 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
           </div>
         )}
 
+        {onReplay && (
+          <button
+            onClick={onReplay}
+            className="w-full mb-3 py-2.5 bg-zinc-900 hover:bg-zinc-800 border border-sky-800 text-sky-300 font-mono text-xs uppercase tracking-widest transition-colors"
+          >
+            📼 Revoir la partie
+          </button>
+        )}
         {/* Actions */}
         <div className="w-full flex gap-3">
           {onPlayAgain ? (

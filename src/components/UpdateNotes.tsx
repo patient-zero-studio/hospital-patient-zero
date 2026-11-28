@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { UPDATES } from '../updates';
+import { visibleUpdates } from '../updates';
 
 /** 📰 "Nouvelle mise à jour de …": what's new, what changed, what's gone. */
 export const UpdateNotes: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [i, setI] = useState(0);
+  const UPDATES = visibleUpdates();
   const u = UPDATES[i];
   const section = (title: string, color: string, items?: string[]) =>
     items && items.length > 0 ? (
@@ -21,6 +22,7 @@ export const UpdateNotes: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         </ul>
       </div>
     ) : null;
+  if (!u) return null;
   return (
     <div className="fixed inset-0 z-[90] bg-black/90 flex items-center justify-center p-3" onClick={onClose}>
       <div

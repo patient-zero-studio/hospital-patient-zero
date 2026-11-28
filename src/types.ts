@@ -82,6 +82,8 @@ export interface ControlSettings {
   hints?: boolean;
   /** 🩸 the creature sometimes whispers your name (on by default) */
   whispers?: boolean;
+  /** 🧠 hallucinations when you're stressed (on by default) */
+  hallucinations?: boolean;
   /** 📳 phone vibrates when hit / spotted / caught (on by default) */
   vibration?: boolean;
   /** 📱 size of the on-screen buttons and joystick (1, 1.25, 1.5) */
@@ -92,4 +94,4 @@ export type GraphicsQuality = 'auto' | 'low' | 'medium' | 'high' | 'ultra';
 
 export type GameEnding = 'SURVIVAL' | 'PURGE' | 'TRUTH' | 'SEWER' | 'MAZE' | 'RESCUE' | 'DESTROY' | 'LUCAS' | 'ROOFTOP' | 'MOREAU' | 'SECRET' | 'DONJON';
 /** 1 = the hospital, 2 = the sewers */
-export type Chapter = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type Chapter = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;

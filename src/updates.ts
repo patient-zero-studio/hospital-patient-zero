@@ -5,9 +5,13 @@
  * How to prepare the next one: add a new entry at the top while it's being
  * built, and only put it online when the whole update is finished.
  */
+import { canSee, type ReleaseId } from './releases';
+
 export interface GameUpdate {
   /** unique, never reused (used to remember who has seen it) */
   id: string;
+  /** 🚀 the admin switch that puts it online (admin panel → Mises à jour) */
+  release: ReleaseId;
   /** "Nouvelle mise à jour de …" */
   name: string;
   /** shown under the title, e.g. "25 novembre 2026" */
@@ -22,7 +26,32 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-folie',
+    release: 'folie',
+    name: 'Nouvelle mise à jour de la Folie',
+    date: 'Hiver 2026',
+    added: [
+      "📼 Revoir la partie : après une mort ou une victoire, revois toute ta partie vue de dessus — ton chemin, celui des créatures, et les moments chauds. Pause, accéléré x8, suivre ou vue entière.",
+      "🧠 Hallucinations : plus tu es stressé, plus le jeu te ment. Des pas derrière toi, une ombre au bout du couloir qui disparaît quand tu la regardes, une porte qui claque… (Normal et plus, désactivable dans les options).",
+      "😈 Mode Possédé (Multijoueur, 4 à 8 joueurs) : de temps en temps, l'un de vous est possédé par le Patient Zéro pendant 20 secondes, en secret. Il court plus vite et met à terre ceux qu'il touche…",
+      "🚪 Portes qui grincent : environ une porte sur trois grince fort quand tu l'ouvres debout — les monstres l'entendent de loin. Accroupi [C], elle s'ouvre en douceur.",
+      "📞 Le téléphone qui sonne (chapitre 1, Normal et plus) : de vieux téléphones sonnent dans l'hôpital. Décroche… la voix te donne un vrai conseil, ou te ment pour t'attirer dans un piège.",
+    ],
+    changed: ["🔔 Le Père Fouettard a un nouveau look : un vieux masque de bois qui ricane, et une peau grise de cendre."],
+  },
+  {
+    id: '2026-noel',
+    release: 'noel',
+    name: 'Nouvelle mise à jour de Noël',
+    date: 'Décembre 2026',
+    added: [
+      "🧝 Le lutin farceur : pendant Noël, un lutin se cache dans les niveaux. Il te vole des objets en ricanant… attrape-le pour récupérer ton butin et une récompense !",
+      "⛄ La bataille de boules de neige (Multijoueur) : une grande bataille dans la neige, seulement pendant Noël.",
+    ],
+  },
+  {
     id: '2026-chevaliers',
+    release: 'chevaliers',
     name: 'Nouvelle mise à jour des Chevaliers',
     date: 'Décembre 2026',
     added: [
@@ -42,27 +71,24 @@ export const UPDATES: GameUpdate[] = [
   },
 ];
 
-export const LATEST_UPDATE = UPDATES[0];
-
-/**
- * 🔒 The Knights' update is online but only admins see it (to try it first).
- * Set to true to release it to everybody.
- */
-export const KNIGHTS_PUBLIC = false;
+/** the updates this player can read (switched on, or everything for admins), newest first */
+export const visibleUpdates = () => UPDATES.filter((u) => canSee(u.release));
 /** its achievements, hidden from the others until then */
 export const KNIGHTS_ACHS = ['ch10_end', 'king_herse', 'king_hard', 'king_fast'];
 
 const SEEN_KEY = 'pz-update-seen';
 export const updateSeen = (): boolean => {
   try {
-    return localStorage.getItem(SEEN_KEY) === LATEST_UPDATE.id;
+    const latest = visibleUpdates()[0];
+    return !latest || localStorage.getItem(SEEN_KEY) === latest.id;
   } catch {
     return true;
   }
 };
 export const markUpdateSeen = () => {
   try {
-    localStorage.setItem(SEEN_KEY, LATEST_UPDATE.id);
+    const latest = visibleUpdates()[0];
+    if (latest) localStorage.setItem(SEEN_KEY, latest.id);
   } catch {
     /* private mode: it will show again, no big deal */
   }

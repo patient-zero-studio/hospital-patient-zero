@@ -4,7 +4,7 @@ import { outfitRank } from '../economy';
 import { lampOf } from '../lamps';
 import type { PlayerNetState } from '../net/protocol';
 import { ProceduralTextures } from '../textures/ProceduralTextures';
-import { HUMAN_OUTFITS, buildHumanAccessory, buildHumanBodyExtra } from './Cosmetics';
+import { humanOutfit, buildHumanAccessory, buildHumanBodyExtra } from './Cosmetics';
 import { CharacterDef, characterOf } from '../characters';
 
 type Limb = { root: THREE.Group; mid: THREE.Group; end?: THREE.Group };
@@ -915,7 +915,7 @@ export class RemotePlayer {
     const lamp = lampOf(look.lamp).color;
     this.light.color.setHex(lamp);
     this.torchLens.emissive.setHex(lamp);
-    const outfit = look.outfit ? HUMAN_OUTFITS[look.outfit] : undefined;
+    const outfit = look.outfit ? humanOutfit(look.outfit) : undefined;
     const gown = this.mats.gown;
     const hair = this.mats.hair;
     this.mats.skin.color.set(look.skin);
