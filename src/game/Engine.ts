@@ -22,6 +22,7 @@ import { CircusTent } from './CircusTent';
 import { Dungeon, BLASON_IDS, PARCH_IDS, duelPoints } from './Dungeon';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
+import { FestiveSpirit, SPIRIT_REWARD, type SpiritKind } from './Spirit';
 import { Hallucinations } from './Hallucinations';
 import { OldPhone } from './Phone';
 import { SnowFight } from './SnowFight';
@@ -8570,9 +8571,26 @@ export class GameEngine {
   private treatDisposables: { dispose: () => void }[] = [];
   /** 🧝 the prankster elf (Christmas) */
   private elf: XmasElf | null = null;
+  /** 🎃💘🐟 the festive spirit (Halloween, Valentine's day, April fools) */
+  private spirit: FestiveSpirit | null = null;
+  /** 🐟 paper fish in your back: seconds left, and your normal noise */
+  private fishBack = { t: 0, base: 1 };
+  /** 🙃 April fools: seconds of upside-down world */
+  private upsideT = 0;
+  /** 💞 seconds spent close to a teammate (Valentine's day) */
+  private soulT = 0;
   private clearTreats() {
     this.elf?.dispose();
     this.elf = null;
+    this.spirit?.dispose();
+    this.spirit = null;
+    this.upsideT = 0;
+    this.soulT = 0;
+    if (this.player) {
+      this.player.flipRoll = 0;
+      if (this.fishBack.t > 0) this.player.noiseMul = this.fishBack.base;
+    }
+    this.fishBack.t = 0;
     for (const t of this.treats) t.mesh.removeFromParent();
     this.snow?.removeFromParent();
     this.snow = null;
@@ -8590,6 +8608,9 @@ export class GameEngine {
     if (this.xmasNight && !this.maze && !this.forest && !this.site) this.setupXmasNight();
     else if (getActiveSeason() === 'noel' && !this.imp && this.vsRole !== 'monster') this.setupGoldGifts();
     if (getActiveSeason() === 'noel' && canSee('noel') && !this.imp && !this.vsRole && !this.survival && this.chapter !== 11) this.spawnElf();
+    const fest = this.festRelease();
+    if (fest && !this.imp && !this.vsRole && !this.survival && !this.watchOnly && this.chapter !== 11)
+      this.spawnSpirit(fest === 'halloween' ? 'pumpkin' : fest === 'valentin' ? 'cupid' : 'fish');
     this.survivalWave = 0;
     if (this.survival && !this.maze && !this.forest && !this.site) {
       this.survivalWave = 1;
@@ -8700,8 +8721,141 @@ export class GameEngine {
     this.elf.update(delta, this.player.position, this.player.isHidden, { pos: this.camera.position, right });
   }
 
+  /** The festive update that's on right now (its event is on, and its update is switched on) */
+  private festRelease(): 'halloween' | 'valentin' | 'poisson' | null {
+    const s = getActiveSeason();
+    return (s === 'halloween' || s === 'valentin' || s === 'poisson') && canSee(s) ? s : null;
+  }
+  private spawnSpirit(kind: SpiritKind) {
+    const at = this.elfSpot();
+    if (!at) return;
+    this.spirit = new FestiveSpirit(kind, at, () => this.map.collisionBoxes, {
+      spotted: () => this.spiritTrick(kind),
+      caught: () => {
+        sound.playItemPickup();
+        if (this.treatSeason) this.runTreats += SPIRIT_REWARD;
+        this.pushHud();
+        const info = this.treatSeason ? SEASON_INFO[this.treatSeason].treat : null;
+        const who = kind === 'pumpkin' ? '🎃 Citrouille éclatée !' : kind === 'cupid' ? '💘 Cupidon attrapé !' : '🐟 Poisson attrapé !';
+        this.state.showToast(`${who} +${SPIRIT_REWARD} ${info?.many ?? 'bonbons'} ${info?.emoji ?? ''}`.trim(), 5000);
+      },
+      left: () =>
+        this.state.showToast(
+          kind === 'pumpkin' ? '🎃 La citrouille a assez ri… elle quitte le niveau.' : kind === 'cupid' ? '💘 Cupidon a vidé son carquois… il quitte le niveau.' : '🐟 Le poisson farceur a fini ses blagues… il quitte le niveau.',
+          4000
+        ),
+      respot: () => this.elfSpot(),
+    });
+    this.scene.add(this.spirit.group);
+    this.queueChapterToast(
+      kind === 'pumpkin'
+        ? "🎃 Une citrouille flotte dans le niveau… Si elle te voit, elle hurle. Approche-la par derrière pour l'éclater !"
+        : kind === 'cupid'
+          ? '💘 Cupidon maudit rôde ici… Ses flèches font chavirer le cœur. Attrape-le par derrière !'
+          : '🐟 Un poisson farceur nage dans les airs… Ne le laisse pas te voir. Attrape-le par derrière !'
+    );
+  }
+  /** What the spirit does when it sees you */
+  private spiritTrick(kind: SpiritKind) {
+    const p = this.player;
+    sound.playSpiritCry(kind, 0.5, 0);
+    if (kind === 'pumpkin') {
+      this.alertAll(p.position.clone(), 30);
+      this.state.showToast("🎃 LA CITROUILLE T'A VU ! Elle hurle de toutes ses forces… les créatures savent où tu es !", 4500);
+    } else if (kind === 'cupid') {
+      p.limp = Math.max(p.limp, 7);
+      this.alertAll(p.position.clone(), 14);
+      this.state.showToast('💘 Une flèche de Cupidon ! Coup de foudre… tes jambes tremblent, impossible de courir pendant 7 secondes.', 4500);
+    } else {
+      if (this.fishBack.t <= 0) {
+        this.fishBack.base = p.noiseMul;
+        p.noiseMul = this.fishBack.base * 2.2;
+      }
+      this.fishBack.t = 25;
+      this.state.showToast("🐟 POISSON D'AVRIL ! Un poisson en papier est collé dans ton dos… tes pas font deux fois plus de bruit pendant 25 secondes.", 4500);
+    }
+  }
+  /** 🍬 Trick or treat: some treats are not what they seem */
+  private trickTreat(): boolean {
+    const s = this.festRelease();
+    if (!s || s !== this.treatSeason || Math.random() > (s === 'valentin' ? 0.1 : 0.14)) return false;
+    const p = this.player;
+    const r = Math.random();
+    let msg: string;
+    if (s === 'halloween') {
+      if (r < 0.35) {
+        p.flashlightOn = false;
+        sound.playFlashlightToggle(false);
+        this.runTreats++;
+        msg = "🎃 Un sort ! Ta lampe s'éteint toute seule… rallume-la [F].";
+      } else if (r < 0.65) {
+        sound.playSpiritCry('pumpkin', 1, 0);
+        this.alertAll(p.position.clone(), 20);
+        this.runTreats++;
+        msg = "🦇 Un sort ! Des chauves-souris s'envolent en criant… les créatures ont entendu.";
+      } else {
+        this.runTreats += 5;
+        msg = '🍬 Friandise ! Un sachet entier : +5 bonbons';
+      }
+    } else if (s === 'poisson') {
+      if (r < 0.35) msg = "🐟 Poisson d'avril ! Ce poisson était en plastique… +0";
+      else if (r < 0.7) {
+        this.upsideT = 5;
+        this.runTreats++;
+        msg = "🙃 Poisson d'avril ! Le monde est à l'envers…";
+      } else {
+        this.runTreats += 5;
+        msg = '🐠 Un banc de poissons : +5 poissons';
+      }
+    } else if (r < 0.5) {
+      p.flashlightBattery = 100;
+      this.runTreats++;
+      msg = '💌 Un mot doux : « Courage, tu vas y arriver. » Ta lampe est rechargée.';
+    } else {
+      this.runTreats += 5;
+      msg = '💝 Une boîte de chocolats en cœur : +5 cœurs';
+    }
+    sound.playItemPickup();
+    this.pushHud();
+    this.state.showToast(msg, 4500);
+    return true;
+  }
+  private updateSpirit(delta: number) {
+    if (!this.running || this.paused || this.dying || this.finished) return;
+    const p = this.player;
+    if (this.spirit) {
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion);
+      this.spirit.update(delta, p.position, p.isHidden, { pos: this.camera.position, right });
+    }
+    if (this.fishBack.t > 0) {
+      this.fishBack.t -= delta;
+      if (this.fishBack.t <= 0) {
+        p.noiseMul = this.fishBack.base;
+        this.state.showToast('🐟 Tu as enfin décollé le poisson de ton dos.');
+      }
+    }
+    if (this.upsideT > 0) this.upsideT = Math.max(0, this.upsideT - delta);
+    if (this.upsideT > 0 || p.flipRoll !== 0) {
+      p.flipRoll = THREE.MathUtils.damp(p.flipRoll, this.upsideT > 0 ? Math.PI : 0, 3, delta);
+      if (this.upsideT <= 0 && p.flipRoll < 0.01) p.flipRoll = 0;
+    }
+    // 💞 Soul mates: stay close to a teammate (co-op, Valentine's day)
+    if (this.net && this.festRelease() === 'valentin' && !this.imp && !this.vsRole && !this.spectating) {
+      const near = this.peers.some((q) => q.remote?.state && !q.remote.state.dead && q.remote.position.distanceTo(p.position) < 4);
+      if (near) this.soulT += delta;
+      if (this.soulT >= 30) {
+        this.soulT = 0;
+        this.runTreats += 5;
+        this.pushHud();
+        sound.playSpiritCry('cupid', 2, 0);
+        this.state.showToast('💞 Âmes sœurs ! 30 secondes côte à côte : +5 cœurs', 4000);
+      }
+    }
+  }
+
   private updateTreats(delta: number) {
     this.updateElf(delta);
+    this.updateSpirit(delta);
     this.updateSurvival(delta);
     this.updateSnow(delta);
     if (!this.treats.length) return;
@@ -8747,6 +8901,7 @@ export class GameEngine {
           this.state.showToast(`💎 COFFRE RARE ! +${TREATS_PER_CHEST} ${info.many} ${info.emoji}`);
           continue;
         }
+        if (this.trickTreat()) continue;
         this.runTreats++;
         this.state.showToast(`${info.emoji} ${this.runTreats} ${this.runTreats > 1 ? info.many : info.one} — gardés même si vous mourez`);
       }

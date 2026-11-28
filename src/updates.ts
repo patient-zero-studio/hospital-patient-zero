@@ -26,6 +26,38 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2027-halloween',
+    release: 'halloween',
+    name: "Nouvelle mise à jour d'Halloween",
+    date: 'Halloween',
+    added: [
+      "🎃 La citrouille qui hurle : pendant Halloween, une citrouille fantôme flotte dans les niveaux. Si elle te voit, elle hurle et toutes les créatures savent où tu es ! Approche-la par derrière pour l'éclater et gagner 15 bonbons.",
+      "🍬 Bonbon ou sort : certains bonbons sont ensorcelés… un sachet entier de bonbons, ou un sort (ta lampe s'éteint, des chauves-souris crient).",
+    ],
+  },
+  {
+    id: '2027-valentin',
+    release: 'valentin',
+    name: 'Nouvelle mise à jour de la Saint-Valentin',
+    date: 'Saint-Valentin',
+    added: [
+      "💘 Cupidon maudit : pendant la Saint-Valentin, un petit Cupidon aux yeux rouges vole dans les niveaux. Si sa flèche te touche, coup de foudre : impossible de courir pendant 7 secondes ! Attrape-le par derrière pour gagner 15 cœurs.",
+      "💌 Les mots doux : certains cœurs cachent un mot doux qui recharge ta lampe, ou une boîte de chocolats (+5 cœurs).",
+      "💞 Âmes sœurs (Multijoueur) : restez côte à côte avec un coéquipier, toutes les 30 secondes ensemble vous gagnez 5 cœurs.",
+    ],
+  },
+  {
+    id: '2027-poisson',
+    release: 'poisson',
+    name: "Nouvelle mise à jour du Poisson d'avril",
+    date: "Poisson d'avril",
+    added: [
+      "🐟 Le poisson farceur : un gros poisson en papier nage dans les airs. S'il te voit, il te colle un poisson dans le dos : tes pas font deux fois plus de bruit pendant 25 secondes ! Attrape-le par derrière pour gagner 15 poissons.",
+      "🙃 Le monde à l'envers : certains poissons retournent l'écran pendant 5 secondes…",
+      "🎣 Les faux poissons : attention, certains sont en plastique ! Mais d'autres sont un banc entier (+5).",
+    ],
+  },
+  {
     id: '2026-folie',
     release: 'folie',
     name: 'Nouvelle mise à jour de la Folie',

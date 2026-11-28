@@ -2600,6 +2600,40 @@ class SoundSystem {
     }
   }
 
+  /** 🎃💘🐟 A festive spirit: pumpkin cackle, cupid harp, or fish "blub" */
+  public playSpiritCry(kind: 'pumpkin' | 'cupid' | 'fish', distance = 4, pan = 0) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const vol = Math.min(0.22, 1.1 / (1 + distance * 0.3));
+    if (vol < 0.01) return;
+    const out = this.pannedOut(pan);
+    const note = (at: number, f0: number, f1: number, len: number, type: OscillatorType, v: number) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, at);
+      o.frequency.exponentialRampToValueAtTime(f1, at + len);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(v, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      o.connect(g);
+      g.connect(out);
+      o.start(at);
+      o.stop(at + len + 0.02);
+    };
+    if (kind === 'pumpkin') {
+      // a hoarse witchy "hé hé hé", going down
+      for (let i = 0; i < 5; i++) note(t + i * 0.16, 520 - i * 45, 300 - i * 30, 0.13, 'sawtooth', vol * 0.5);
+    } else if (kind === 'cupid') {
+      // a little harp arpeggio, slightly out of tune (it's cursed)
+      [523, 659, 784, 1046, 988].forEach((f, i) => note(t + i * 0.09, f * 1.01, f * 0.99, 0.5, 'triangle', vol * 0.6));
+    } else {
+      // blub blub
+      for (let i = 0; i < 3; i++) note(t + i * 0.13, 260 + i * 40, 720 + i * 90, 0.09, 'sine', vol);
+    }
+  }
+
   /** ❄️ A snowball: the whoosh of the throw, or the soft "pof" of the impact */
   public playSnowball(impact: boolean, distance = 0) {
     if (!this.ctx || !this.sfxGain) return;

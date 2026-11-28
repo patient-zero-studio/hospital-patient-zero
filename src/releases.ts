@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -31,6 +31,24 @@ export const RELEASES: ReleaseInfo[] = [
     emoji: '⚔️',
     name: 'Mise à jour des Chevaliers',
     what: 'Chapitre 10 le Donjon, chambre 104 en 3D, familiers, concours de chambres, quêtes du Roi',
+  },
+  {
+    id: 'halloween',
+    emoji: '🎃',
+    name: 'Mise à jour d’Halloween',
+    what: 'La citrouille qui hurle et les bonbons ou sorts (visibles seulement quand l’événement Halloween est allumé)',
+  },
+  {
+    id: 'valentin',
+    emoji: '💘',
+    name: 'Mise à jour de la Saint-Valentin',
+    what: 'Cupidon maudit, les mots doux et les âmes sœurs en multijoueur (visibles seulement quand l’événement Saint-Valentin est allumé)',
+  },
+  {
+    id: 'poisson',
+    emoji: '🐟',
+    name: 'Mise à jour du Poisson d’avril',
+    what: 'Le poisson farceur, le monde à l’envers et les faux poissons (visibles seulement quand l’événement Poisson d’avril est allumé)',
   },
 ];
 

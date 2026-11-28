@@ -110,6 +110,8 @@ export class PlayerController {
   private breathT = 0;
   private bobAmount = 0;
   private roll = 0;
+  /** 🐟 extra camera roll (April fools: the world upside down) */
+  public flipRoll = 0;
   private eyeHeight = STAND_H;
   /** Screen shake amount 0..1 (set from outside, decays here). */
   public shake = 0;
@@ -226,7 +228,7 @@ export class PlayerController {
   }
 
   private applyCameraRotation() {
-    this.camera.rotation.set(this.pitch, this.yaw, this.roll);
+    this.camera.rotation.set(this.pitch, this.yaw, this.roll + this.flipRoll);
   }
 
   /** 0..1 how easy the player is to spot. */
