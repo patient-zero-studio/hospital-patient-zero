@@ -168,6 +168,8 @@ interface User {
   xgifts?: { key: string; n: number; at: number };
   /** 📋 daily quests: progress of the day */
   quests?: { day: string; prog: Record<string, number>; done: string[]; bonus: boolean; at: number };
+  /** 🕹️ Arcade update: best score at « Couloir 0 », coins won today */
+  arcade?: { best: number; day: string; earned: number; last: number };
   /** 🏅 ranked season (month): points, best tier; past seasons */
   rank?: { season: string; points: number; best: number; wins: number; losses: number };
   rankHistory?: { season: string; tier: string; points: number }[];
@@ -1735,6 +1737,53 @@ app.post('/api/shop/festbox', (req, res) => {
   const newAch = reportAch(user, [], {}, { boxes: 1 });
   saveUsers();
   res.json({ result, newAch, ...walletView(user) });
+});
+
+// ---------------------------------------------------------------------------
+// 🕹️ Arcade: « Couloir 0 » scores (1 coin per 25 points, capped per day)
+// ---------------------------------------------------------------------------
+const ARCADE_CAP = 150;
+const arcadeBoard = () =>
+  [...users.values()]
+    .filter((u) => (u.arcade?.best ?? 0) > 0 && !u.banned)
+    .sort((a, b) => b.arcade!.best - a.arcade!.best)
+    .slice(0, 10)
+    .map((u) => ({ username: u.username, best: u.arcade!.best }));
+const arcadeToday = (u: User) => (u.arcade?.day === todayKey() ? u.arcade.earned : 0);
+
+app.get('/api/arcade', (req, res) => {
+  const user = authUser(req);
+  if (!user) return res.status(401).json({ error: 'Session expirée.' });
+  if (!isPublic('arcade') && !isAdmin(user)) return res.status(403).json({ error: 'Bientôt disponible.' });
+  res.json({ board: arcadeBoard(), best: user.arcade?.best ?? 0, today: arcadeToday(user), cap: ARCADE_CAP });
+});
+
+app.post('/api/arcade/score', (req, res) => {
+  const user = authUser(req);
+  if (!user) return res.status(401).json({ error: 'Session expirée.' });
+  if (!isPublic('arcade') && !isAdmin(user)) return res.status(403).json({ error: 'Bientôt disponible.' });
+  const score = Math.floor(Number(req.body?.score));
+  const time = Number(req.body?.time);
+  const now = Date.now();
+  const a = (user.arcade ??= { best: 0, day: todayKey(), earned: 0, last: 0 });
+  if (a.day !== todayKey()) {
+    a.day = todayKey();
+    a.earned = 0;
+  }
+  // a run can't be faster than the game allows (top speed ~26 m/s + pills), nor too close to the last one
+  const plausible = Number.isFinite(score) && Number.isFinite(time) && score >= 0 && time >= 1 && time <= 3600 && score <= time * 45 + 60;
+  if (!plausible || now - a.last < 4000)
+    return res.json({ gain: 0, best: a.best, record: false, today: a.earned, cap: ARCADE_CAP, board: arcadeBoard(), ...walletView(user) });
+  a.last = now;
+  const record = score > a.best;
+  if (record) a.best = score;
+  const gain = Math.max(0, Math.min(Math.floor(score / 25), ARCADE_CAP - a.earned));
+  if (gain > 0) {
+    walletOf(user).coins += gain;
+    a.earned += gain;
+  }
+  saveUsers();
+  res.json({ gain, best: a.best, record, today: a.earned, cap: ARCADE_CAP, board: arcadeBoard(), ...walletView(user) });
 });
 
 app.post('/api/hobo/buy', (req, res) => {

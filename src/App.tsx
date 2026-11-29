@@ -30,6 +30,7 @@ import { ClansPanel } from './components/ClansPanel';
 import { MusicMenu } from './components/MusicMenu';
 import { GalleryMenu } from './components/GalleryMenu';
 import { BestiaryMenu } from './components/BestiaryMenu';
+import { ArcadeMenu } from './components/ArcadeMenu';
 import { endingKey } from './gallery';
 import { STORY_DOC_IDS, storyDocsFound } from './galleryDocs';
 import { tierOf } from './ranked';
@@ -1256,6 +1257,7 @@ export default function App() {
   const [musicOpen, setMusicOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [bestiaryOpen, setBestiaryOpen] = useState(false);
+  const [arcadeOpen, setArcadeOpen] = useState(false);
   const [atelierOpen, setAtelierOpen] = useState(false);
   const [rankedOpen, setRankedOpen] = useState(false);
   /** 🖼️ Documents picked up (and the ending reached) go to the gallery */
@@ -1709,6 +1711,7 @@ export default function App() {
           newsUnseen={!newsSeen}
           onGallery={session ? () => setGalleryOpen(true) : undefined}
           onBestiary={session ? () => setBestiaryOpen(true) : undefined}
+          onArcade={session && canSee('arcade') ? () => setArcadeOpen(true) : undefined}
           onAtelier={session ? () => setAtelierOpen(true) : () => setMpOpen(true)}
           onQuests={session ? () => setQuestsOpen(true) : () => setMpOpen(true)}
           questsLeft={wallet?.quests ? wallet.quests.list.filter((q) => !q.done).length : 0}
@@ -1914,6 +1917,18 @@ export default function App() {
             setWallet(await api.upgrade(s.token, id));
           }}
           onClose={() => setAtelierOpen(false)}
+        />
+      )}
+      {arcadeOpen && session && !isPlaying && (
+        <ArcadeMenu
+          username={session.username}
+          loadBoard={() => api.arcadeBoard(session.token)}
+          submit={async (score, time) => {
+            const r = await api.arcadeScore(session.token, score, time);
+            setWallet(r);
+            return r;
+          }}
+          onClose={() => setArcadeOpen(false)}
         />
       )}
       {bestiaryOpen && session && !isPlaying && (

@@ -26,6 +26,19 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-arcade',
+    release: 'arcade',
+    name: "Nouvelle mise à jour de l'Arcade",
+    date: 'Hiver 2026',
+    added: [
+      "🕹️ La borne d'arcade : une vieille borne retrouvée dans la salle de repos du personnel. Bouton « Arcade » dans le menu, à droite.",
+      "🏃 Couloir 0 : un mini-jeu rétro. Fuis le Patient Zéro dans un couloir sans fin ! Change de couloir (← →), glisse sous les rideaux (↓), évite les brancards et les fauteuils roulants. Sur téléphone : balaie l'écran.",
+      "💊 Ramasse les pilules (+10 points) et les piles : ta lampe se vide, et dans le noir on ne voit plus rien venir…",
+      "😱 Chaque choc le laisse te rattraper. Deux chocs de suite… il t'a eu.",
+      "🏆 Un classement des 10 meilleurs scores, et des pièces : 1 pièce tous les 25 points, jusqu'à 150 pièces par jour.",
+    ],
+  },
+  {
     id: '2026-chaufferie',
     release: 'chaufferie',
     name: 'Nouvelle mise à jour de la Chaufferie',
