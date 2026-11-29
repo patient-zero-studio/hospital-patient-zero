@@ -31,6 +31,7 @@ import { MusicMenu } from './components/MusicMenu';
 import { GalleryMenu } from './components/GalleryMenu';
 import { BestiaryMenu } from './components/BestiaryMenu';
 import { ArcadeMenu } from './components/ArcadeMenu';
+import { ACHIEVEMENTS, achReleased } from './achievements';
 import { CardsMenu } from './components/CardsMenu';
 import { CARD_BY_ID } from './cards';
 import { endingKey } from './gallery';
@@ -1262,6 +1263,8 @@ export default function App() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [bestiaryOpen, setBestiaryOpen] = useState(false);
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  /** 🏆 achievements of content not switched on yet */
+  const hiddenAchs = ACHIEVEMENTS.filter((a) => !achReleased(a, canSee) || (!knightsOpen && KNIGHTS_ACHS.includes(a.id))).map((a) => a.id);
   const [cardsOpen, setCardsOpen] = useState(false);
   const [atelierOpen, setAtelierOpen] = useState(false);
   const [rankedOpen, setRankedOpen] = useState(false);
@@ -1710,7 +1713,7 @@ export default function App() {
           morgueOpen={canSee('morgue')}
           maternOpen={canSee('maternite')}
           boilerOpen={canSee('chaufferie')}
-          achHidden={knightsOpen ? 0 : KNIGHTS_ACHS.length}
+          achHidden={hiddenAchs.length}
           sire={!!wallet?.sire}
           onMyProfile={session ? () => setProfileOf(session.username) : undefined}
           newsUnseen={!newsSeen}
@@ -1925,7 +1928,7 @@ export default function App() {
           onClose={() => setAtelierOpen(false)}
         />
       )}
-      {cardsOpen && session && !isPlaying && <CardsMenu token={session.token} onWallet={setWallet} onClose={() => setCardsOpen(false)} />}
+      {cardsOpen && session && !isPlaying && <CardsMenu token={session.token} onWallet={(w) => (setWallet(w), showNewAch((w as { newAch?: string[] }).newAch))} onClose={() => setCardsOpen(false)} />}
       {arcadeOpen && session && !isPlaying && (
         <ArcadeMenu
           username={session.username}
@@ -1933,6 +1936,7 @@ export default function App() {
           submit={async (score, time) => {
             const r = await api.arcadeScore(session.token, score, time);
             setWallet(r);
+            showNewAch((r as { newAch?: string[] }).newAch);
             return r;
           }}
           chambres={
@@ -1942,6 +1946,7 @@ export default function App() {
                   submit: async (score, time) => {
                     const r = await api.arcade2Score(session.token, score, time);
                     setWallet(r);
+                    showNewAch((r as { newAch?: string[] }).newAch);
                     return r;
                   },
                 }
@@ -2098,7 +2103,7 @@ export default function App() {
           {runMsg}
         </div>
       )}
-      {achOpen && <AchievementsMenu ach={wallet?.ach ?? null} loggedIn={!!session} hide={knightsOpen ? [] : KNIGHTS_ACHS} onClose={() => setAchOpen(false)} />}
+      {achOpen && <AchievementsMenu ach={wallet?.ach ?? null} loggedIn={!!session} hide={hiddenAchs} onClose={() => setAchOpen(false)} />}
 
       {rewardMsg && (victory || versusResult || isGameOver) && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[90] px-5 py-2 border border-amber-500 bg-black/90 text-amber-300 font-mono text-sm shadow-[0_0_30px_rgba(250,180,0,0.4)]">

@@ -53,7 +53,7 @@ import { QUEST_BONUS, QuestStat, dailyQuests } from '../src/quests.ts';
 import { ENDING_KEYS, isEndingKey } from '../src/gallery.ts';
 import { GALLERY_DOCS, isDocId } from '../src/galleryDocs.ts';
 import { BEASTS, ITEM_ENTRIES, isBeastId, isItemEntryId } from '../src/bestiary.ts';
-import { grantServerAch, KING_QUESTS } from '../src/achievements.ts';
+import { ACH_BY_ID, achReleased, grantServerAch, KING_QUESTS } from '../src/achievements.ts';
 import { PushSub, isPushSub, pushPublicKey, pushTo, setupPush } from './push.ts';
 import { LEVEL_SKINS, PASS_TIERS, PASS_XP_PER_TIER, nextWeek, passEnds, passKey, passName, passReward, weekKey, weeklyChallenges } from '../src/progression.ts';
 import { BOXES, SUPPLY_NAMES, TIER_LABEL, TIER_PRICE, cosmetic as cosmeticById } from '../src/economy.ts';
@@ -396,7 +396,15 @@ const achOf = (u: User) => (u.ach = sanitizeAch(u.ach));
 const isSire = (u: User) => KING_QUESTS.every((id) => !!achOf(u).done[id]);
 /** Records achievements / counters and pays their coin rewards once. */
 const reportAch = (u: User, unlock: unknown, stats: unknown, trusted: Partial<Record<StatKey, number>> = {}) => {
+  // 🚀 achievements of content that isn't switched on yet can't be earned
+  if (Array.isArray(unlock)) unlock = unlock.filter((id) => {
+    const def = ACH_BY_ID.get(String(id));
+    return !def || achReleased(def, isPublic);
+  });
   const newly = applyAchReport(achOf(u), unlock, stats, trusted);
+  // 🕳️ the three underground chapters
+  const d = achOf(u).done;
+  if (d.ch12_end && d.ch13_end && d.ch14_end) newly.push(...grantServerAch(achOf(u), releasedIds(['underground'])));
   const coins = newly.reduce((s, a) => s + a.reward, 0);
   if (coins > 0) {
     walletOf(u).coins += coins;
@@ -447,8 +455,25 @@ function grantStorySkins(u: User) {
   }
 }
 /** Unlocks achievements only the server can check, and pays them. */
+/** only the achievements whose content is switched on */
+const releasedIds = (ids: string[]) => ids.filter((id) => {
+  const def = ACH_BY_ID.get(id);
+  return !!def && achReleased(def, isPublic);
+});
+/** 🃏 card achievements, from the album as it is now */
+function cardAchs(u: User) {
+  const col = sanitizeCollection(u.cards);
+  const ids: string[] = [];
+  const got = Object.keys(col.have).filter((k) => col.have[k] > 0);
+  if (got.length >= 1) ids.push('cards_first');
+  if (got.length >= 10) ids.push('cards_10');
+  if (got.some((k) => CARD_BY_ID.get(k)?.rarity === 'legendaire')) ids.push('cards_legend');
+  if (SETS.some((st) => { const p = setProgress(col, st.id); return p.got >= p.total; })) ids.push('cards_set');
+  if (got.length >= CARD_BY_ID.size) ids.push('cards_all');
+  return serverAch(u, ...ids);
+}
 const serverAch = (u: User, ...ids: string[]) => {
-  const newly = grantServerAch(achOf(u), ids);
+  const newly = grantServerAch(achOf(u), releasedIds(ids));
   const coins = newly.reduce((t, a) => t + a.reward, 0);
   if (coins > 0) {
     walletOf(u).coins += coins;
@@ -771,6 +796,7 @@ app.post('/api/run', (req, res) => {
     card = drawCard().id;
     col.have[card] = (col.have[card] ?? 0) + 1;
     user.cards = col;
+    cardAchs(user);
   }
   saveUsers();
   res.json({ record, rank: rank >= 0 ? rank + 1 : null, challengeWon, card, ...walletView(user) });
@@ -1788,8 +1814,10 @@ app.post('/api/cards/pack', (req, res) => {
   col.pack = todayKey();
   const cards = [drawCard(), drawCard(), drawCard()].map((cd) => cd.id);
   for (const id of cards) col.have[id] = (col.have[id] ?? 0) + 1;
+  user.cards = col;
+  const newAch = cardAchs(user);
   saveUsers();
-  res.json({ cards, ...cardsView(user) });
+  res.json({ cards, newAch, ...cardsView(user), ...walletView(user) });
 });
 
 app.post('/api/cards/recycle', (req, res) => {
@@ -1803,10 +1831,13 @@ app.post('/api/cards/recycle', (req, res) => {
 app.post('/api/cards/craft', (req, res) => {
   const user = cardsGate(req, res);
   if (!user) return;
-  const err = craftCard(cardsOf(user), String(req.body?.id ?? ''));
+  const col = cardsOf(user);
+  const err = craftCard(col, String(req.body?.id ?? ''));
   if (err) return res.status(400).json({ error: err });
+  user.cards = col;
+  const newAch = [...serverAch(user, 'cards_craft'), ...cardAchs(user)];
   saveUsers();
-  res.json(cardsView(user));
+  res.json({ newAch, ...cardsView(user), ...walletView(user) });
 });
 
 app.post('/api/cards/claim', (req, res) => {
@@ -1868,8 +1899,9 @@ app.post('/api/arcade/score', (req, res) => {
     walletOf(user).coins += gain;
     a.earned += gain;
   }
+  const newAch = serverAch(user, 'arc_play', ...(score >= 1000 ? ['arc_1000'] : []), ...(score >= 3000 ? ['arc_3000'] : []), ...(a.earned >= ARCADE_CAP ? ['arc_cap'] : []));
   saveUsers();
-  res.json({ gain, best: a.best, record, today: a.earned, cap: ARCADE_CAP, board: arcadeBoard(), ...walletView(user) });
+  res.json({ gain, best: a.best, record, today: a.earned, cap: ARCADE_CAP, board: arcadeBoard(), newAch, ...walletView(user) });
 });
 
 // 🚪 Arcade 2: « Chambres hantées » (its own leaderboard, the same daily coin cap)
@@ -1911,8 +1943,9 @@ app.post('/api/arcade/chambres/score', (req, res) => {
     walletOf(user).coins += gain;
     a.earned += gain;
   }
+  const newAch = serverAch(user, 'arc_play', ...(score >= 1000 ? ['ch_1000'] : []), ...(score >= 3000 ? ['ch_3000'] : []), ...(a.earned >= ARCADE_CAP ? ['arc_cap'] : []));
   saveUsers();
-  res.json({ gain, record, ...view() });
+  res.json({ gain, record, newAch, ...view() });
 });
 
 app.post('/api/hobo/buy', (req, res) => {

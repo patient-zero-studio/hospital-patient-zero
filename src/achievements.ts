@@ -2,6 +2,8 @@
  * Achievements: shared by the game (detects them) and the server (stores them
  * with the account and pays the coin reward once).
  */
+import type { ReleaseId } from './releases';
+
 export type AchTier = 'bronze' | 'argent' | 'or' | 'platine';
 
 /** 👑 The King's quests: finish the Dungeon and all three to be called « Sire » */
@@ -21,7 +23,12 @@ export interface AchDef {
   secret?: boolean;
   /** only the server can grant it (the game can't report it) */
   server?: boolean;
+  /** 🚀 hidden (and not granted) until these updates are switched on */
+  release?: ReleaseId[];
 }
+
+/** Is this achievement's content switched on? (`on` = canSee on the client, isPublic on the server) */
+export const achReleased = (a: AchDef, on: (r: ReleaseId) => boolean) => !a.release || a.release.every(on);
 
 /** 🔪 impGames: Imposteur games played · impAsImp: as the impostor · impWins: won as the impostor
  *  · crewWins: won with the survivors · impCaught: unmasked by the vote */
@@ -111,12 +118,27 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'imp_10', name: 'Maître du masque', desc: "Gagner 10 parties d'Imposteur (en imposteur ou en survivant). Récompense : skin « Masque de l'imposteur ».", icon: '🎭', tier: 'or', reward: 200, stat: 'impWon', goal: 10 },
   // --- ⚔️ Chapter 10 ---
   { id: 'ch10_end', name: 'Chevalier de Saint-Aurore', desc: 'Sortir du Donjon par le pont-levis (Chapitre 10). Pendant le Tournoi des Chevaliers : skins Chevalier Noir et Patient Zéro Chevalier (édition limitée).', icon: '🏰', tier: 'platine', reward: 400 },
+  // --- 🏆 Mise à jour des Succès ---
+  { id: 'underground', name: 'Les profondeurs', desc: 'Finir la Morgue, la Maternité et la Chaufferie (chapitres 12, 13 et 14).', icon: '🕳️', tier: 'platine', reward: 600, server: true, release: ['succes', 'morgue', 'maternite', 'chaufferie'] },
+  { id: 'spirit_1', name: "Chasseur d'esprits", desc: 'Attraper un esprit de fête par derrière.', icon: '👻', tier: 'argent', reward: 75, release: ['succes'] },
+  { id: 'cards_first', name: 'Premier tirage', desc: 'Obtenir ta première carte Patient Zéro.', icon: '🃏', tier: 'bronze', reward: 25, server: true, release: ['succes', 'cartes'] },
+  { id: 'cards_craft', name: 'Alchimiste', desc: 'Fabriquer une carte avec de la poussière.', icon: '✨', tier: 'bronze', reward: 50, server: true, release: ['succes', 'cartes'] },
+  { id: 'cards_10', name: 'Classeur bien rempli', desc: 'Avoir 10 cartes différentes.', icon: '📒', tier: 'argent', reward: 75, server: true, release: ['succes', 'cartes'] },
+  { id: 'cards_legend', name: 'Main en or', desc: 'Obtenir une carte Légendaire.', icon: '🌟', tier: 'or', reward: 150, server: true, release: ['succes', 'cartes'] },
+  { id: 'cards_set', name: 'Série complète', desc: 'Compléter une série de cartes.', icon: '🏅', tier: 'or', reward: 150, server: true, release: ['succes', 'cartes'] },
+  { id: 'cards_all', name: 'Album complet', desc: 'Avoir les 48 cartes Patient Zéro.', icon: '📚', tier: 'platine', reward: 500, server: true, release: ['succes', 'cartes'] },
+  { id: 'arc_play', name: 'Insérer une pièce', desc: "Finir une partie sur la borne d'arcade.", icon: '🕹️', tier: 'bronze', reward: 25, server: true, release: ['succes', 'arcade'] },
+  { id: 'arc_1000', name: 'Sprinteur', desc: 'Faire 1 000 points à Couloir 0.', icon: '🏃', tier: 'argent', reward: 75, server: true, release: ['succes', 'arcade'] },
+  { id: 'arc_3000', name: "Il ne m'aura pas", desc: 'Faire 3 000 points à Couloir 0.', icon: '💨', tier: 'or', reward: 200, server: true, release: ['succes', 'arcade'] },
+  { id: 'arc_cap', name: 'Accro à la borne', desc: "Gagner les 150 pièces d'arcade d'une journée.", icon: '🪙', tier: 'argent', reward: 75, server: true, release: ['succes', 'arcade'] },
+  { id: 'ch_1000', name: 'Garde de nuit', desc: 'Faire 1 000 points à Chambres hantées.', icon: '🚪', tier: 'argent', reward: 75, server: true, release: ['succes', 'arcade', 'arcade2'] },
+  { id: 'ch_3000', name: 'Personne ne sort', desc: 'Faire 3 000 points à Chambres hantées.', icon: '🔒', tier: 'or', reward: 200, server: true, release: ['succes', 'arcade', 'arcade2'] },
   // --- 🔥 Chapter 14 ---
-  { id: 'ch14_end', name: 'Gaz coupé', desc: 'Fermer les 4 vannes et sortir de la Chaufferie (Chapitre 14).', icon: '🔥', tier: 'platine', reward: 500 },
+  { id: 'ch14_end', name: 'Gaz coupé', desc: 'Fermer les 4 vannes et sortir de la Chaufferie (Chapitre 14).', icon: '🔥', tier: 'platine', reward: 500, release: ['chaufferie'] },
   // --- 🍼 Chapter 13 ---
-  { id: 'ch13_end', name: 'Berceuse interrompue', desc: 'Sortir de la Maternité avec les 4 bracelets (Chapitre 13).', icon: '🍼', tier: 'platine', reward: 450 },
+  { id: 'ch13_end', name: 'Berceuse interrompue', desc: 'Sortir de la Maternité avec les 4 bracelets (Chapitre 13).', icon: '🍼', tier: 'platine', reward: 450, release: ['maternite'] },
   // --- 🧊 Chapter 12 ---
-  { id: 'ch12_end', name: 'Ronde de nuit', desc: 'Sortir de la Morgue par le monte-charge (Chapitre 12).', icon: '🧊', tier: 'platine', reward: 400 },
+  { id: 'ch12_end', name: 'Ronde de nuit', desc: 'Sortir de la Morgue par le monte-charge (Chapitre 12).', icon: '🧊', tier: 'platine', reward: 400, release: ['morgue'] },
   // --- 👑 Quêtes du Roi (all of them + the Dungeon = the title « Sire ») ---
   { id: 'king_herse', name: '👑 Quête du Roi : la herse', desc: 'Faire tomber une herse sur le Chevalier dans le Donjon.', icon: '⛓️', tier: 'or', reward: 150 },
   { id: 'king_hard', name: '👑 Quête du Roi : le brave', desc: 'Sortir du Donjon en Difficile ou plus.', icon: '🛡️', tier: 'or', reward: 200 },

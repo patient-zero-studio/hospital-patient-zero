@@ -103,6 +103,7 @@ export const CardsMenu: React.FC<Props> = ({ token, onWallet, onClose }) => {
       () => api.cardsPack(token),
       (r) => {
         setPack(r.cards);
+        onWallet(r);
         sound.playChestOpen(Math.max(...r.cards.map((id) => ['commune', 'rare', 'epique', 'legendaire'].indexOf(CARD_BY_ID.get(id)!.rarity))));
       }
     );
@@ -204,7 +205,7 @@ export const CardsMenu: React.FC<Props> = ({ token, onWallet, onClose }) => {
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                run(() => api.cardsCraft(token, zoomDef.id), () => sound.playPowerUp());
+                run(() => api.cardsCraft(token, zoomDef.id), (r) => (sound.playPowerUp(), onWallet(r)));
               }}
               disabled={busy || col.dust < RARITY[zoomDef.rarity].craft}
               className={`font-mono text-xs px-4 py-2 border ${col.dust >= RARITY[zoomDef.rarity].craft ? 'border-amber-500 text-amber-200 hover:bg-amber-950/40' : 'border-zinc-800 text-zinc-500'}`}

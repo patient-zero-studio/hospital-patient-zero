@@ -445,9 +445,9 @@ export const api = {
     if (!res.ok) throw new Error(j.error ?? 'Erreur');
     return j;
   },
-  cardsPack: (token: string): Promise<CardsView & { cards: string[] }> => post('/api/cards/pack', {}, token),
+  cardsPack: (token: string): Promise<CardsView & WalletView & { cards: string[]; newAch?: string[] }> => post('/api/cards/pack', {}, token),
   cardsRecycle: (token: string): Promise<CardsView & { gained: number }> => post('/api/cards/recycle', {}, token),
-  cardsCraft: (token: string, id: string): Promise<CardsView> => post('/api/cards/craft', { id }, token),
+  cardsCraft: (token: string, id: string): Promise<CardsView & WalletView & { newAch?: string[] }> => post('/api/cards/craft', { id }, token),
   cardsClaim: (token: string, set: string): Promise<CardsView & WalletView & { gain: number }> => post('/api/cards/claim', { set }, token),
   /** 🕹️ Arcade update */
   async arcadeBoard(token: string): Promise<{ board: { username: string; best: number }[]; best: number; today: number; cap: number }> {

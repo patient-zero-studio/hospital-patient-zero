@@ -8875,6 +8875,7 @@ export class GameEngine {
         this.pushHud();
         const info = this.treatSeason ? SEASON_INFO[this.treatSeason].treat : null;
         const who = SPIRIT_TEXT[kind].caught;
+        if (canSee('succes')) this.ach('spirit_1');
         this.state.showToast(`${who} +${SPIRIT_REWARD} ${info?.many ?? 'bonbons'} ${info?.emoji ?? ''}`.trim(), 5000);
       },
       left: () =>

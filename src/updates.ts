@@ -26,6 +26,19 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-succes',
+    release: 'succes',
+    name: 'Nouvelle mise à jour des Succès',
+    date: 'Hiver 2026',
+    added: [
+      "🏆 14 nouveaux succès, avec plus de 2 000 pièces à gagner en tout !",
+      "🃏 Cartes : « Premier tirage », « Alchimiste », « Classeur bien rempli », « Main en or », « Série complète »… et « Album complet » pour les 48 cartes (500 pièces).",
+      "🕹️ Arcade : « Insérer une pièce », « Sprinteur » et « Il ne m'aura pas » à Couloir 0, « Garde de nuit » et « Personne ne sort » à Chambres hantées, et « Accro à la borne ».",
+      "👻 « Chasseur d'esprits » : attrape un esprit de fête par derrière.",
+      "🕳️ « Les profondeurs » : finis la Morgue, la Maternité et la Chaufferie (600 pièces).",
+    ],
+  },
+  {
     id: '2026-arcade2',
     release: 'arcade2',
     name: 'Nouvelle mise à jour Arcade 2',
