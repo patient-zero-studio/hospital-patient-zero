@@ -7,9 +7,9 @@ import type { GameEnding, GameItem } from '../types';
 import { canSee } from '../releases';
 
 /** 🧊 the Morgue's ending shows once its update is switched on */
-const shownEndings = () => ENDING_KEYS.filter((k) => (k !== 'MORGUE' || canSee('morgue')) && (k !== 'MATERNITE' || canSee('maternite')));
+const shownEndings = () => ENDING_KEYS.filter((k) => (k !== 'MORGUE' || canSee('morgue')) && (k !== 'MATERNITE' || canSee('maternite')) && (k !== 'CHAUFFERIE' || canSee('chaufferie')));
 
-const CH_NAME = ['', 'L\'Hôpital', 'Les Égouts', 'Le Dédale', 'La Forêt', 'Le Site B', 'Le Toit', 'Le Cœur', 'Le Rêve de Lucas (secret)', 'Salles cachées', 'Le Donjon', 'La Nuit de neige', 'La Morgue', 'La Maternité'];
+const CH_NAME = ['', 'L\'Hôpital', 'Les Égouts', 'Le Dédale', 'La Forêt', 'Le Site B', 'Le Toit', 'Le Cœur', 'Le Rêve de Lucas (secret)', 'Salles cachées', 'Le Donjon', 'La Nuit de neige', 'La Morgue', 'La Maternité', 'La Chaufferie'];
 
 /** Title + text of an ending (the "+" version needs the documents) */
 const endingText = (key: EndingKey) => {

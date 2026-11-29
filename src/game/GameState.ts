@@ -171,6 +171,14 @@ export class GameState {
           '« Lucas. » Le mot tombe dans le silence de la salle. La créature tressaille. Sous la peau grise, quelque chose bouge : un regard d\'enfant, perdu depuis des années. Les rampes UV s\'éteignent une à une. Il se recroqueville contre le fauteuil de contention et murmure, d\'une voix qui n\'est plus la sienne depuis longtemps : « …je veux rentrer. » Vous lui tendez la main. Pour la première fois, le Patient Zéro a un nom.',
       };
     }
+    if (endingType === 'CHAUFFERIE') {
+      return {
+        ending: 'CHAUFFERIE',
+        title: 'CHAPITRE 14 : LE RAMONEUR',
+        narrative:
+          'Vous poussez la trappe et l\'air froid de la nuit vous frappe au visage. Derrière vous, les chaudières se taisent une à une : le gaz est coupé, l\'hôpital ne brûlera pas. Les preuves de Moreau sont toujours là, en bas. Au moment de refermer la trappe, une main noire de suie se tend hors d\'une grille… et pose sur l\'échelle une page pliée en quatre. La page que Marcel avait sauvée en 1987. Une liste de noms. Le premier est barré, remplacé par un chiffre : 0. Dans les tuyaux, les coups s\'éloignent. Pour la première fois depuis trente ans, quelqu\'un l\'a écouté.',
+      };
+    }
     if (endingType === 'MATERNITE') {
       return {
         ending: 'MATERNITE',

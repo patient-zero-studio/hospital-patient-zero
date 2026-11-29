@@ -22,6 +22,7 @@ import { CircusTent } from './CircusTent';
 import { Dungeon, BLASON_IDS, PARCH_IDS, duelPoints } from './Dungeon';
 import { Morgue, TAG_IDS } from './Morgue';
 import { Maternity, BRACELET_IDS } from './Maternity';
+import { BoilerRoom } from './BoilerRoom';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
 import { FestiveSpirit, SPIRIT_REWARD, type SpiritKind } from './Spirit';
@@ -582,7 +583,7 @@ export class GameEngine {
   private forest: Forest | null = null;
   /** Chapter 5: Site B, the UV ramps and the final fight. */
   /** Chapter 5 (Site B) or chapter 6 (the roof): same kind of scripted level */
-  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | Morgue | Maternity | null = null;
+  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | Morgue | Maternity | BoilerRoom | null = null;
   /** Battery drain before the UV lamp multiplies it. */
   private baseDrain = 1;
   /** Co-op: the forest / lab layout seed shared by both players (null = random, solo). */
@@ -1862,6 +1863,13 @@ export class GameEngine {
       if (this.site.stalker) this.monsters.push(this.site.stalker);
       return;
     }
+    if (this.chapter === 14) {
+      // 🔥 the boiler room
+      this.site = new BoilerRoom(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
+      this.site.guest = this.net?.role === 'guest';
+      if (this.site.stalker) this.monsters.push(this.site.stalker);
+      return;
+    }
     if (this.chapter === 13) {
       // 🍼 the maternity ward
       this.site = new Maternity(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
@@ -2308,6 +2316,12 @@ export class GameEngine {
       this.queueChapterToast(
         '🎪 LA NUIT DU CIRQUE. Survivez ensemble à 3 nuits sous le chapiteau. Mais chaque matin, le Directeur écrit en secret à l\'un de vous : « Livre-moi ton ami… et tu sortiras libre. »'
       );
+    else if (this.site instanceof BoilerRoom)
+      this.queueChapterToast(
+        this.difficulty >= 2
+          ? "🔥 CHAPITRE 14 — LA CHAUFFERIE. Moreau a ouvert le gaz avant de fuir : tout va sauter, et les preuves avec. Fermez les 4 vannes de gaz, puis grimpez à l'échelle de service. Quelque chose vit dans les conduits… Écoutez les tuyaux."
+          : "🔥 CHAPITRE 14 — LA CHAUFFERIE (Exploration). Fermez les 4 vannes de gaz, puis grimpez à l'échelle de service."
+      );
     else if (this.site instanceof Maternity)
       this.queueChapterToast(
         this.difficulty >= 2
@@ -2477,7 +2491,12 @@ export class GameEngine {
     this.hemi.groundColor.copy(this.baseHemi.ground);
     this.hemi.intensity = this.baseHemi.intensity;
     // Sewers: no windows, no white paint… a bit more fill light so the torch reveals the bricks
-    if (this.chapter === 13) {
+    if (this.chapter === 14) {
+      // 🔥 the boiler room: orange glow, soot
+      this.hemi.intensity = this.baseHemi.intensity * 1.6;
+      this.hemi.color.set(0xd09060);
+      this.hemi.groundColor.set(0x180c06);
+    } else if (this.chapter === 13) {
       // 🍼 the maternity: dim warm night-lights
       this.hemi.intensity = this.baseHemi.intensity * 1.5;
       this.hemi.color.set(0xd8b0a0);
@@ -3063,7 +3082,9 @@ export class GameEngine {
     this.stat('escapes');
     this.stat('coinsFound', this.state.runCoins);
     this.ach('first_escape');
-    if (ending === 'MATERNITE') {
+    if (ending === 'CHAUFFERIE') {
+      this.ach('ch14_end');
+    } else if (ending === 'MATERNITE') {
       this.ach('ch13_end');
     } else if (ending === 'MORGUE') {
       this.ach('ch12_end');

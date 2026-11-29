@@ -111,6 +111,8 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'imp_10', name: 'Maître du masque', desc: "Gagner 10 parties d'Imposteur (en imposteur ou en survivant). Récompense : skin « Masque de l'imposteur ».", icon: '🎭', tier: 'or', reward: 200, stat: 'impWon', goal: 10 },
   // --- ⚔️ Chapter 10 ---
   { id: 'ch10_end', name: 'Chevalier de Saint-Aurore', desc: 'Sortir du Donjon par le pont-levis (Chapitre 10). Pendant le Tournoi des Chevaliers : skins Chevalier Noir et Patient Zéro Chevalier (édition limitée).', icon: '🏰', tier: 'platine', reward: 400 },
+  // --- 🔥 Chapter 14 ---
+  { id: 'ch14_end', name: 'Gaz coupé', desc: 'Fermer les 4 vannes et sortir de la Chaufferie (Chapitre 14).', icon: '🔥', tier: 'platine', reward: 500 },
   // --- 🍼 Chapter 13 ---
   { id: 'ch13_end', name: 'Berceuse interrompue', desc: 'Sortir de la Maternité avec les 4 bracelets (Chapitre 13).', icon: '🍼', tier: 'platine', reward: 450 },
   // --- 🧊 Chapter 12 ---

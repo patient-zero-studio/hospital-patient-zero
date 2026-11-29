@@ -26,6 +26,20 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-chaufferie',
+    release: 'chaufferie',
+    name: 'Nouvelle mise à jour de la Chaufferie',
+    date: 'Hiver 2026',
+    added: [
+      "🔥 Chapitre 14 — La Chaufferie : tout au fond du sous-sol, les chaudières de l'hôpital. Moreau a ouvert le gaz avant de fuir pour tout faire sauter, preuves comprises. Ferme les 4 vannes de gaz et grimpe à l'échelle de service.",
+      "🕳️ Le Ramoneur : une nouvelle créature qui vit dans les conduits. Tu l'entends ramper dans les tuyaux (toc… toc…), de plus en plus fort quand il approche. Il suit le bruit… et surgit de la grille la plus proche !",
+      "🔧 Les vannes grincent : chaque vanne fermée résonne dans tous les tuyaux. Il sait où tu es. Ferme-la, puis file.",
+      "💨 La vapeur : les chaudières crachent de la vapeur de temps en temps. Dans le nuage, il ne peut pas te voir… et il ne sort pas de sa grille.",
+      "🚨 À la dernière vanne, il sort pour de bon, et il est rapide. Cours jusqu'à l'échelle !",
+      "📜 Une nouvelle fin, « Le Ramoneur », 3 nouveaux documents, et le succès « Gaz coupé » (500 pièces).",
+    ],
+  },
+  {
     id: '2026-maternite',
     release: 'maternite',
     name: 'Nouvelle mise à jour de la Maternité',
