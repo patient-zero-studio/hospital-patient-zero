@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo' | 'robots2';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,12 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'robots2',
+    emoji: '🎨',
+    name: 'Robots 2 : la peinture de R0-B1',
+    what: "L'atelier de R0-B1 dans le menu : 6 peintures à acheter pour ton robot (il faut aussi les Robots allumés)",
+  },
   {
     id: 'labo',
     emoji: '🧪',

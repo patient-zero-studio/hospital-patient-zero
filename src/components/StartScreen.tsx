@@ -18,7 +18,7 @@ const DAILY_LINES = [
 ];
 
 import { RANK_TIERS, tierOf } from '../ranked';
-import { Award, Bell, BellOff, BookOpen, Gamepad2, Layers, FlaskConical, Coins, Crown, Flag, GraduationCap, HelpCircle, Image as ImageIcon, ListOrdered, Lock, Medal, Newspaper, Star, Wrench, ClipboardList, Music, Plus, Settings, Shield, Shirt, ShoppingBag, Skull, Swords, Target, Ticket, User, Users, VolumeX, X, Zap } from 'lucide-react';
+import { Award, Bell, BellOff, BookOpen, Gamepad2, Layers, FlaskConical, Bot, Coins, Crown, Flag, GraduationCap, HelpCircle, Image as ImageIcon, ListOrdered, Lock, Medal, Newspaper, Star, Wrench, ClipboardList, Music, Plus, Settings, Shield, Shirt, ShoppingBag, Skull, Swords, Target, Ticket, User, Users, VolumeX, X, Zap } from 'lucide-react';
 import type { ChallengeDef } from '../challenges';
 import { ACHIEVEMENTS } from '../achievements';
 import { AudioSettings, ControlSettings } from '../types';
@@ -126,6 +126,8 @@ interface StartScreenProps {
   onCards?: () => void;
   /** 🧪 Labo update */
   onLabo?: () => void;
+  /** 🎨 Robots 2 */
+  onRobot?: () => void;
   /** 🔧 L'Atelier (permanent upgrades) */
   onAtelier?: () => void;
   /** 📋 daily quests (number still to do) */
@@ -274,6 +276,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onArcade,
   onCards,
   onLabo,
+  onRobot,
   onAtelier,
   onQuests,
   questsLeft = 0,
@@ -383,6 +386,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   );
   const rightButtons = (
     <>
+      {onRobot && <Sq icon={<Bot />} label="Robot" color={C.bone} onClick={onRobot} title="L'atelier de R0-B1 : sa peinture" />}
       {onLabo && <Sq icon={<FlaskConical />} label="Labo" color={C.bone} onClick={onLabo} title="Le Labo de Moreau : les potions" />}
       {onCards && <Sq icon={<Layers />} label="Cartes" color={C.bone} onClick={onCards} title="L'album de cartes Patient Zéro" />}
       {onArcade && <Sq icon={<Gamepad2 />} label="Arcade" color={C.bruise} onClick={onArcade} badge={'!'} title="La borne d'arcade : Couloir 0" />}

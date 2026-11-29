@@ -58,6 +58,7 @@ import { PushSub, isPushSub, pushPublicKey, pushTo, setupPush } from './push.ts'
 import { LEVEL_SKINS, PASS_TIERS, PASS_XP_PER_TIER, nextWeek, passEnds, passKey, passName, passReward, weekKey, weeklyChallenges } from '../src/progression.ts';
 import { BOXES, SUPPLY_NAMES, TIER_LABEL, TIER_PRICE, cosmetic as cosmeticById } from '../src/economy.ts';
 import { CATALOG, GIFT_SKINS, STORY_SKINS, isLegendary } from '../src/economy.ts';
+import { PAINT_BY_ID, isPaintId, sanitizeRobot } from '../src/robotPaints.ts';
 import { MAX_POTION, POTION_BY_KIND, POTION_CARRY, isPotionKind, sanitizeLabo } from '../src/potions.ts';
 import { CARD_BY_ID, SETS, craftCard, drawCard, recycleDupes, sanitizeCollection, setProgress, type CardSet } from '../src/cards.ts';
 
@@ -177,6 +178,8 @@ interface User {
   cards?: unknown;
   /** 🧪 Labo update: potions brewed, and the ones taken into the next game */
   labo?: unknown;
+  /** 🎨 Robots 2: R0-B1's paints */
+  robot?: unknown;
   /** 👑 the wallet before being named admin (given back when the admin is removed) */
   adminBackup?: { coins: number; treats: unknown; owned: string[] };
   /** 🕹️ Arcade update: best score at « Couloir 0 », coins won today */
@@ -1828,6 +1831,55 @@ app.post('/api/shop/festbox', (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// 🎨 Robots 2: paints for R0-B1
+const robotGate = (req: express.Request, res: express.Response) => {
+  const user = authUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Session expirée.' });
+    return null;
+  }
+  if (!(isPublic('robots') && isPublic('robots2')) && !isAdmin(user)) {
+    res.status(403).json({ error: 'Bientôt disponible.' });
+    return null;
+  }
+  return user;
+};
+app.get('/api/robot', (req, res) => {
+  const user = robotGate(req, res);
+  if (user) res.json({ robot: sanitizeRobot(user.robot) });
+});
+app.post('/api/robot/buy', (req, res) => {
+  const user = robotGate(req, res);
+  if (!user) return;
+  const id = req.body?.id;
+  if (!isPaintId(id)) return res.status(400).json({ error: 'Peinture inconnue.' });
+  const robot = sanitizeRobot(user.robot);
+  if (!robot.owned.includes(id)) {
+    const price = PAINT_BY_ID[id].price;
+    const w = walletOf(user);
+    if (!isAdmin(user)) {
+      if (w.coins < price) return res.status(400).json({ error: `Il te manque ${price - w.coins} pièces.` });
+      w.coins -= price;
+    }
+    robot.owned.push(id);
+  }
+  robot.paint = id;
+  user.robot = robot;
+  saveUsers();
+  res.json({ robot, ...walletView(user) });
+});
+app.post('/api/robot/paint', (req, res) => {
+  const user = robotGate(req, res);
+  if (!user) return;
+  const id = req.body?.id;
+  const robot = sanitizeRobot(user.robot);
+  if (!isPaintId(id) || !robot.owned.includes(id)) return res.status(400).json({ error: "Tu n'as pas cette peinture." });
+  robot.paint = id;
+  user.robot = robot;
+  saveUsers();
+  res.json({ robot });
+});
+
 // 🧪 Labo: brew potions with coins, choose 2 to take, they go into the next solo game
 const laboGate = (req: express.Request, res: express.Response) => {
   const user = authUser(req);

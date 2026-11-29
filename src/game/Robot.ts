@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINT_BY_ID, type PaintId } from '../robotPaints';
 
 /**
  * 🤖 R0-B1, the little helper robot (Robots update).
@@ -16,11 +17,15 @@ export class RobotBuddy {
   private lastLevel = 0;
   private disposables: { dispose: () => void }[] = [];
 
-  constructor(private scene: THREE.Scene) {
-    const body = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.6, roughness: 0.35 });
+  private eyeCol: THREE.Color;
+  constructor(private scene: THREE.Scene, public paint: PaintId = 'classique') {
+    // 🎨 Robots 2: its paint
+    const pd = PAINT_BY_ID[paint] ?? PAINT_BY_ID.classique;
+    this.eyeCol = new THREE.Color(pd.eye);
+    const body = new THREE.MeshStandardMaterial({ color: pd.body, metalness: pd.metal, roughness: 0.35, transparent: !!pd.opacity, opacity: pd.opacity ?? 1 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x23272e, metalness: 0.4, roughness: 0.6 });
     this.ledMat = new THREE.MeshBasicMaterial({ color: 0x33ff77 });
-    this.eyeMat = new THREE.MeshBasicMaterial({ color: 0x66e0ff });
+    this.eyeMat = new THREE.MeshBasicMaterial({ color: this.eyeCol });
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.22), body);
     const visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.02), dark);
     visor.position.set(0, 0.01, 0.115);
@@ -77,7 +82,8 @@ export class RobotBuddy {
     const col = level === 2 ? 0xff2a1a : level === 1 ? 0xffa020 : 0x33ff77;
     this.ledMat.color.setHex(col);
     this.light.color.setHex(col);
-    this.eyeMat.color.setHex(level === 2 ? 0xff6a5a : 0x66e0ff);
+    if (level === 2) this.eyeMat.color.setHex(0xff6a5a);
+    else this.eyeMat.color.copy(this.eyeCol);
     const blink = level ? 0.5 + 0.5 * Math.sin(this.t * (level === 2 ? 18 : 8)) : 1;
     this.light.intensity = 0.25 + 0.5 * blink;
     // shakes a little when scared

@@ -26,6 +26,17 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-robots2',
+    release: 'robots2',
+    name: 'Nouvelle mise à jour Robots 2',
+    date: 'Hiver 2026',
+    added: [
+      "🎨 L'atelier de R0-B1 : un nouveau bouton « Robot » dans le menu pour changer la peinture de ton petit robot.",
+      "🟤 Rouille · 🩷 Bonbon · 🟩 Néon · 🟡 Or massif · ⚫ Chrome noir · 👻 Fantôme (à moitié transparent !). Chaque peinture change aussi la couleur de ses yeux.",
+      "🤖 Ta peinture se voit dans toutes tes parties. Tu gardes pour toujours les peintures achetées.",
+    ],
+  },
+  {
     id: '2026-labo',
     release: 'labo',
     name: 'Nouvelle mise à jour du Labo',

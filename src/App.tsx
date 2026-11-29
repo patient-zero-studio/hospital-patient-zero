@@ -34,6 +34,7 @@ import { ArcadeMenu } from './components/ArcadeMenu';
 import { ACHIEVEMENTS, achReleased } from './achievements';
 import { CardsMenu } from './components/CardsMenu';
 import { LaboMenu } from './components/LaboMenu';
+import { RobotMenu } from './components/RobotMenu';
 import { CARD_BY_ID } from './cards';
 import { endingKey } from './gallery';
 import { STORY_DOC_IDS, storyDocsFound } from './galleryDocs';
@@ -690,6 +691,14 @@ export default function App() {
     afterReset?.();
     setQuestMsg(null);
     engine.start();
+    // 🎨 R0-B1's paint
+    if (canSee('robots') && canSee('robots2')) {
+      try {
+        api.robot(tokenOrThrow()).then((r) => (engine.robotPaint = r.robot.paint)).catch(() => {});
+      } catch {
+        /* not signed in */
+      }
+    }
     // 🧪 the potions chosen in the lab go into a solo game
     if (canSee('labo') && !onlineRef.current) {
       try {
@@ -1276,6 +1285,7 @@ export default function App() {
   const hiddenAchs = ACHIEVEMENTS.filter((a) => !achReleased(a, canSee) || (!knightsOpen && KNIGHTS_ACHS.includes(a.id))).map((a) => a.id);
   const [cardsOpen, setCardsOpen] = useState(false);
   const [laboOpen, setLaboOpen] = useState(false);
+  const [robotOpen, setRobotOpen] = useState(false);
   const [atelierOpen, setAtelierOpen] = useState(false);
   const [rankedOpen, setRankedOpen] = useState(false);
   /** 🖼️ Documents picked up (and the ending reached) go to the gallery */
@@ -1733,6 +1743,7 @@ export default function App() {
           onArcade={session && canSee('arcade') ? () => setArcadeOpen(true) : undefined}
           onCards={session && canSee('cartes') ? () => setCardsOpen(true) : undefined}
           onLabo={session && canSee('labo') ? () => setLaboOpen(true) : undefined}
+          onRobot={session && canSee('robots') && canSee('robots2') ? () => setRobotOpen(true) : undefined}
           onAtelier={session ? () => setAtelierOpen(true) : () => setMpOpen(true)}
           onQuests={session ? () => setQuestsOpen(true) : () => setMpOpen(true)}
           questsLeft={wallet?.quests ? wallet.quests.list.filter((q) => !q.done).length : 0}
@@ -1939,6 +1950,9 @@ export default function App() {
           }}
           onClose={() => setAtelierOpen(false)}
         />
+      )}
+      {robotOpen && session && !isPlaying && (
+        <RobotMenu token={session.token} onWallet={setWallet} onPaint={(p) => engineRef.current && (engineRef.current.robotPaint = p)} onClose={() => setRobotOpen(false)} />
       )}
       {laboOpen && session && !isPlaying && <LaboMenu token={session.token} onWallet={setWallet} onClose={() => setLaboOpen(false)} />}
       {cardsOpen && session && !isPlaying && <CardsMenu token={session.token} onWallet={(w) => (setWallet(w), showNewAch((w as { newAch?: string[] }).newAch))} onClose={() => setCardsOpen(false)} />}

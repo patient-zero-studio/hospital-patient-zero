@@ -27,6 +27,7 @@ import { Emergency, FORM_IDS } from './Emergency';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
 import { RobotBuddy } from './Robot';
+import type { PaintId } from '../robotPaints';
 import { POTION_BY_KIND, isPotionKind, type PotionKind } from '../potions';
 import { FestiveSpirit, SPIRIT_REWARD, type SpiritKind } from './Spirit';
 import { Hallucinations } from './Hallucinations';
@@ -9427,17 +9428,19 @@ export class GameEngine {
 
   // 🤖 R0-B1, the helper robot (Robots update)
   private robot: RobotBuddy | null = null;
+  /** 🎨 Robots 2: the paint R0-B1 wears (set by the menu) */
+  public robotPaint: PaintId = 'classique';
   private robotWarned = false;
   private updateRobot(delta: number) {
     const p = this.player;
     const want = canSee('robots') && !this.vsRole && !this.watchOnly && !this.spectating && !this.dying && !this.imp;
-    if (this.robot && (!want || this.robot.group.parent !== this.scene)) {
+    if (this.robot && (!want || this.robot.group.parent !== this.scene || this.robot.paint !== (canSee('robots2') ? this.robotPaint : 'classique'))) {
       this.robot.dispose();
       this.robot = null;
     }
     if (!want) return;
     if (!this.robot) {
-      this.robot = new RobotBuddy(this.scene);
+      this.robot = new RobotBuddy(this.scene, canSee('robots2') ? this.robotPaint : 'classique');
       this.robot.snap(p.position, p.yaw);
       this.robotWarned = false;
     }
