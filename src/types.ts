@@ -24,6 +24,8 @@ export type ItemType =
   | 'talkie'
   /** coins found during a run (banked when you get out) */
   | 'coins'
+  /** 🔧 a weapon that stuns the creatures (Weapons update) */
+  | 'weapon'
   | 'special';
 
 export interface GameItem {
@@ -35,6 +37,8 @@ export interface GameItem {
   icon: string; // lucide icon identifier
   usableOn?: string; // target ID, e.g., 'door-surgery', 'breaker-box'
   quantity?: number;
+  /** 🔧 which weapon (type 'weapon'); `quantity` = uses left */
+  weapon?: import('./game/Weapons').WeaponKind;
 }
 
 export type MonsterState =

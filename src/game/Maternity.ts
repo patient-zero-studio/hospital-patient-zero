@@ -609,7 +609,7 @@ export class Maternity {
     const target = this.path[0] ?? (this.mode === 'chase' ? this.goal : null);
     if (target) s.driveToward(target, sp, delta, [], listener, this.mode === 'chase');
     pls.forEach((x, i) => {
-      if (!x.dead && dist(x) < 1.15) onCatch(i);
+      if (!x.dead && s.state !== 'STUNNED' && dist(x) < 1.15) onCatch(i);
     });
   }
 

@@ -26,6 +26,21 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-armes',
+    release: 'armes',
+    name: 'Nouvelle mise à jour des Armes',
+    date: 'Hiver 2026',
+    added: [
+      "🔧 Des armes ! 2 armes t'attendent au hasard dans chaque partie. Elles ne tuent pas les créatures… mais elles les assomment le temps de fuir.",
+      "🔧 Le Pied-de-biche : un grand coup de près, la créature est sonnée 4 s. Il se tord après 3 coups.",
+      "🧯 L'Extincteur : un jet en éventail qui aveugle toutes les créatures devant toi pendant 3 s, et un nuage qui te cache. 2 utilisations.",
+      "🎯 Le Lance-pierre : vise bien, une bille sonne la créature jusqu'à 15 m. Ratée, elle fait du bruit plus loin : une diversion ! 5 billes.",
+      "⚡ Le Défibrillateur : une seule décharge, à bout portant… mais la créature reste à terre 9 s.",
+      "📸 L'Appareil photo à flash : il éblouit toutes les créatures devant toi pendant 3 s. 3 flashs.",
+      "💡 Sélectionne l'arme dans tes mains et utilise-la comme un objet (clic ou touche d'utilisation). Les murs arrêtent tout : la créature doit être en vue.",
+    ],
+  },
+  {
     id: '2026-succes',
     release: 'succes',
     name: 'Nouvelle mise à jour des Succès',

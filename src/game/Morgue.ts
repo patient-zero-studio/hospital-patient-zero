@@ -543,7 +543,7 @@ export class Morgue {
     while (this.path.length > 1 && Math.hypot(this.path[0].x - s.position.x, this.path[0].z - s.position.z) < 0.5) this.path.shift();
     s.driveToward(this.path[0] ?? pl.pos, sp, delta, [], listener, false);
     pls.forEach((x, i) => {
-      if (!x.dead && dist(x) < 1.1) onCatch(i);
+      if (!x.dead && s.state !== 'STUNNED' && dist(x) < 1.1) onCatch(i);
     });
   }
 

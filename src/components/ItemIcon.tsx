@@ -1,5 +1,5 @@
 import React from 'react';
-import { Key, KeyRound, CreditCard, Zap, BatteryCharging, HeartPulse, FileText, Disc, FileCheck, Flashlight, Package, CupSoda, Syringe, Hammer, Cookie, AlarmClock, Wrench, CloudFog, Cog, Radio, Bandage } from 'lucide-react';
+import { Key, KeyRound, CreditCard, Zap, BatteryCharging, HeartPulse, FileText, Disc, FileCheck, Flashlight, Package, CupSoda, Syringe, Hammer, Cookie, AlarmClock, Wrench, CloudFog, Cog, Radio, Bandage, FireExtinguisher, Camera, Crosshair } from 'lucide-react';
 
 /** Icon for an inventory item, shared by the hotbar and the inventory screen. */
 export const ItemIcon: React.FC<{ icon: string; className?: string }> = ({ icon, className = 'w-6 h-6' }) => {
@@ -34,6 +34,12 @@ export const ItemIcon: React.FC<{ icon: string; className?: string }> = ({ icon,
       return <CloudFog className={`${className} text-slate-300`} />;
     case 'FlashlightUv':
       return <Flashlight className={`${className} text-violet-400`} />;
+    case 'FireExtinguisher':
+      return <FireExtinguisher className={`${className} text-red-500`} />;
+    case 'Camera':
+      return <Camera className={`${className} text-sky-300`} />;
+    case 'Crosshair':
+      return <Crosshair className={`${className} text-amber-500`} />;
     case 'Bandage':
       return <Bandage className={`${className} text-rose-200`} />;
     case 'Radio':

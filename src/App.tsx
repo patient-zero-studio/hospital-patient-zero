@@ -685,7 +685,7 @@ export default function App() {
     if (engine.challenge !== wantChallenge) fresh = true;
     engine.challenge = wantChallenge;
     setRunMsg(null);
-    if (fresh || engine.builtDifficulty !== diff || engine.builtChapter !== ch || engine.builtSeason !== getActiveSeason()) engine.reset();
+    if (fresh || engine.builtDifficulty !== diff || engine.builtChapter !== ch || engine.builtSeason !== getActiveSeason() || engine.builtArmes !== canSee('armes')) engine.reset();
     afterReset?.();
     setQuestMsg(null);
     engine.start();

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GameItem } from '../types';
+import { buildWeaponModel } from './Weapons';
 
 /**
  * Realistic little 3D models of the items, used when an item lies in the
@@ -42,6 +43,10 @@ export const buildItemModel = (item: GameItem, track: Track): THREE.Group => {
   const g = new THREE.Group();
   const kind = item.type;
   switch (kind) {
+    case 'weapon': {
+      buildWeaponModel(item.weapon ?? 'crowbar', track, g);
+      break;
+    }
     case 'battery': {
       // D-cell lying on its side: black body, copper top, + terminal
       const body = new THREE.Group();

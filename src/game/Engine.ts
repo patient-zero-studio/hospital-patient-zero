@@ -53,6 +53,7 @@ import { GALLERY_DOCS } from '../galleryDocs';
 import { NoiseMarkers } from './NoiseMarkers';
 import { VentCrawler, CRAWLER_STATES, CrawlerHuman } from './VentCrawler';
 import { buildItemModel } from './ItemModels';
+import { WEAPONS, blockedBetween, makeWeapon, randomWeapon } from './Weapons';
 import { GamepadInput } from './Gamepad';
 import type { SupplyKind } from '../economy';
 import { SEASON_INFO, Season, getActiveSeason } from '../seasons';
@@ -1601,6 +1602,8 @@ export class GameEngine {
   /** 🔔 December: the Père Fouettard roams the hospital (chapter 1, Normal and up, solo) */
   /** event that was on when the world was built (Père Fouettard, golden gifts…) */
   public builtSeason: string | null = null;
+  /** 🔧 were the weapons on when this world was built? */
+  public builtArmes = false;
   private spawnFouettard() {
     if (getActiveSeason() !== 'noel' || this.chapter !== 1 || this.difficulty < 2) return;
     if (this.survival || this.xmasNight || this.imp || this.vsRole || (this.net && this.net.mode !== 'coop')) return;
@@ -5515,6 +5518,10 @@ export class GameEngine {
       this.state.removeItem(item.id);
       const fwd = new THREE.Vector3(-Math.sin(s.yaw), 0, -Math.cos(s.yaw));
       this.cans.throw(this.remoteEye().addScaledVector(fwd, 0.3).add(new THREE.Vector3(0, -0.15, 0)), s.yaw, s.pitch);
+    } else if (item.type === 'weapon') {
+      const s = this.remote?.state;
+      if (!s) return;
+      this.asRemote(() => this.useWeapon(item, this.remoteEye(), s.yaw, s.pitch));
     } else if (item.type === 'sedative') {
       // Inject from the guest's position, as the guest
       const s = this.remote?.state;
@@ -6995,6 +7002,78 @@ export class GameEngine {
    * Inject whatever creature is right in front of `from` (≤ 3 m).
    * Host / solo only (a guest asks the host). Returns true if one was hit.
    */
+  /** 🔧 A weapon: stuns the creature(s) in front of you, uses one charge. */
+  private useWeapon(item: GameItem, from: THREE.Vector3, yaw: number, pitch: number) {
+    const kind = item.weapon ?? 'crowbar';
+    const w = WEAPONS[kind];
+    const gs = this.state;
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const boxes = this.map.collisionBoxes;
+    const targets = this.monsters
+      .filter((m) => m.mesh.visible)
+      .map((m) => {
+        const to = new THREE.Vector3(m.position.x - from.x, 0, m.position.z - from.z);
+        const d = to.length();
+        return { m, d, dot: d > 0.01 ? to.normalize().dot(fwd) : 1 };
+      })
+      .filter((t) => t.d < w.range && (t.d < 0.9 || t.dot > w.cone) && !blockedBetween(from, t.m.position, boxes))
+      .sort((a, b) => a.d - b.d);
+    const hit = w.area ? targets : targets.slice(0, 1);
+    const spend = () => {
+      const left = (item.quantity ?? w.charges) - 1;
+      if (left <= 0) {
+        gs.removeItem(item.id);
+        return 0;
+      }
+      item.quantity = left;
+      return left;
+    };
+    // the special effects
+    if (kind === 'extinguisher') {
+      const at = from.clone().addScaledVector(fwd, 2.5);
+      this.lightSmoke(at.x, at.z);
+      sound.playHiss(1.6);
+    } else if (kind === 'camera') {
+      sound.playFlashlightToggle(true);
+      this.player.shake = Math.max(this.player.shake, 0.1);
+    } else if (kind === 'slingshot') {
+      sound.playChalk();
+    }
+    if (!hit.length) {
+      if (kind === 'slingshot') {
+        // missed: the marble clatters further away (a little diversion)
+        const land = from.clone().addScaledVector(fwd, 10).setY(0);
+        this.alertAll(land, 14);
+        sound.playCanClank(0.6, 0.25);
+        const left = spend();
+        gs.showToast(`🎯 Raté ! La bille rebondit plus loin… ça fait diversion. (${left} bille${left > 1 ? 's' : ''})`);
+      } else if (kind === 'extinguisher' || kind === 'camera') {
+        const left = spend();
+        gs.showToast(kind === 'camera' ? `📸 Flash dans le vide… (${left} flash${left > 1 ? 's' : ''})` : `🧯 Le nuage blanc vous cache un moment. (${left} utilisation${left > 1 ? 's' : ''})`);
+      } else gs.showToast(`${w.name} : approchez-vous de la créature (moins de ${Math.floor(w.range)} m, face à elle).`);
+      this.pushHud();
+      return;
+    }
+    for (const t of hit) t.m.stun(w.stun);
+    if (kind === 'defib') {
+      sound.playStatic(0.6, 0.3);
+      sound.playSedative();
+    } else if (kind === 'crowbar') sound.playCanClank(1.4);
+    sound.playMonsterGrowl(Math.max(1, hit[0].d), 0);
+    const left = spend();
+    const n = hit.length;
+    const who = n > 1 ? `${n} créatures sont` : 'La créature est';
+    const msg: Record<string, string> = {
+      crowbar: `🔧 BAM ! ${who} sonnée${n > 1 ? 's' : ''} pendant 4 secondes. Fuyez !`,
+      extinguisher: `🧯 PSCHHH ! ${who} aveuglée${n > 1 ? 's' : ''} 3 secondes, et le nuage vous cache.`,
+      slingshot: `🎯 En plein dans le mille ! ${who} sonnée${n > 1 ? 's' : ''} 2 secondes et demie.`,
+      defib: `⚡ CLEAR ! ${who} à terre pendant 9 secondes !`,
+      camera: `📸 FLASH ! ${who} éblouie${n > 1 ? 's' : ''} pendant 3 secondes.`,
+    };
+    gs.showToast(msg[kind] + (left > 0 ? ` (encore ${left})` : ' (vide)'), 3500);
+    this.pushHud();
+  }
+
   private applySedative(from: THREE.Vector3, yaw: number): boolean {
     const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const inReach = (pos: THREE.Vector3) => {
@@ -7627,7 +7706,7 @@ export class GameEngine {
       this.startBandage(item);
     } else if (
       this.net?.role === 'guest' &&
-      (item.type === 'battery' || item.type === 'medkit' || item.type === 'throwable' || item.type === 'sedative' || item.type === 'smoke')
+      (item.type === 'battery' || item.type === 'medkit' || item.type === 'throwable' || item.type === 'sedative' || item.type === 'smoke' || item.type === 'weapon')
     ) {
       // Team inventory lives on the host: ask it to use the item for us
       const idx = gs.inventory.findIndex((i) => i.id === item.id);
@@ -7643,6 +7722,8 @@ export class GameEngine {
       gs.removeItem(item.id);
       sound.playItemPickup();
       gs.showToast('💉 Adrénaline ! Endurance au maximum + 6 s de sprint illimité.');
+    } else if (item.type === 'weapon') {
+      this.useWeapon(item, this.camera.position.clone(), p.yaw, p.pitch);
     } else if (item.type === 'sedative') {
       if (this.applySedative(this.camera.position, p.yaw)) {
         gs.removeItem(item.id);
@@ -8612,6 +8693,7 @@ export class GameEngine {
   }
 
   private spawnGadgets() {
+    this.builtArmes = canSee('armes');
     if (this.net?.role === 'guest' || this.vsRole === 'monster' || this.xmasNight) return;
     const lv = this.maze ?? this.forest ?? this.site;
     const spots = lv ? lv.freeSpots(3) : treatSpots(this.map, 3).map((p) => p.setY(p.y - 0.45));
@@ -8627,6 +8709,14 @@ export class GameEngine {
     if (!this.imp) extra.push(BANDAGE_ITEM);
     if (!lv && !this.imp) extra.push(BANDAGE_ITEM);
     if (this.net?.mode === 'coop') extra.push(TALKIE_ITEM);
+    // 🔧 Weapons update: two random weapons lying around (their own spots, far from the rest)
+    if (canSee('armes') && !this.imp && !this.vsRole && !this.survival) {
+      const ws = lv ? lv.freeSpots(2) : [...treatSpots(this.map, 1), ...treatSpots(this.map, 1)].map((p) => p.setY(p.y - 0.45));
+      ws.forEach((pos, i) => {
+        const item: GameItem = { id: `weapon-${i}-${Math.floor(Math.random() * 1e6)}`, ...makeWeapon(randomWeapon()) };
+        this.spawnWorldItem(item, pos.setY(Math.max(0, pos.y)), Math.random() * Math.PI * 2, false);
+      });
+    }
     if (!extra.length) return;
     const xs = lv ? lv.freeSpots(extra.length) : treatSpots(this.map, extra.length).map((p) => p.setY(p.y - 0.45));
     extra.forEach((d, i) => {

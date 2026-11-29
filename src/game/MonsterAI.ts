@@ -711,6 +711,8 @@ export class MonsterAI {
   private noiseFromHiding = false;
 
   /** Sedative syringe: knocked out for `seconds`. */
+  /** a level keeps it down itself (SiteB, the Dungeon) */
+  public holdStun = false;
   public stun(seconds: number) {
     this.state = 'STUNNED';
     this.stateTimer = seconds;
@@ -1241,8 +1243,15 @@ export class MonsterAI {
     this.animTime += delta;
     this.growlTimer -= delta;
     this.footstepTimer -= delta;
-    // Sedated: slumped on its knees (the caller decides when it wakes up)
+    // Sedated: slumped on its knees. It wakes up on its own when the time is up
+    // (the levels that drive it themselves can also wake it earlier or later)
     if (this.state === 'STUNNED') {
+      this.stateTimer -= delta;
+      if (this.stateTimer <= -0.05 && !this.holdStun) {
+        this.state = 'SEARCH';
+        this.stateTimer = 4;
+        return;
+      }
       this.speedNow = 0;
       this.animate(delta);
       this.head.getWorldPosition(this.headWorld);
