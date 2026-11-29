@@ -113,6 +113,8 @@ interface StartScreenProps {
   maternOpen?: boolean;
   /** 🔥 chapter 14 (Boiler room update) */
   boilerOpen?: boolean;
+  /** 🚑 chapter 15 (Emergency update) */
+  urgencesOpen?: boolean;
   /** achievements not shown yet (count) */
   achHidden?: number;
   newsUnseen?: boolean;
@@ -146,7 +148,7 @@ interface StartScreenProps {
   /** emotes owned (played when you click your character) */
   emotes?: string[];
   onCustomize?: () => void;
-  chapter?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
+  chapter?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
   ch2Unlocked?: boolean;
   ch3Unlocked?: boolean;
   ch4Unlocked?: boolean;
@@ -169,7 +171,7 @@ interface StartScreenProps {
   onToggleRanked?: () => void;
   rankPoints?: number | null;
   onLeaderboard?: () => void;
-  onChangeChapter?: (c: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14) => void;
+  onChangeChapter?: (c: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15) => void;
   /** achievements unlocked (null = not logged in) */
   achCount?: number | null;
   onAchievements?: () => void;
@@ -179,7 +181,7 @@ interface StartScreenProps {
   onUpdateControls: (newControls: Partial<ControlSettings>) => void;
 }
 
-type ChapterN = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12 | 13 | 14;
+type ChapterN = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12 | 13 | 14 | 15;
 
 /** Dark "horror" palette for the chunky buttons */
 const C = {
@@ -262,6 +264,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   morgueOpen = false,
   maternOpen = false,
   boilerOpen = false,
+  urgencesOpen = false,
   achHidden = 0,
   newsUnseen,
   onGallery,
@@ -328,9 +331,10 @@ export const StartScreen: React.FC<StartScreenProps> = ({
     ...(morgueOpen ? [{ n: 12 as ChapterN, icon: '🧊', name: 'La Morgue', sub: 'Nouveau ! Un des corps respire.', color: '#0c1618' }] : []),
     ...(maternOpen ? [{ n: 13 as ChapterN, icon: '🍼', name: 'La Maternité', sub: 'Nouveau ! Écoute la berceuse.', color: '#1e1216' }] : []),
     ...(boilerOpen ? [{ n: 14 as ChapterN, icon: '🔥', name: 'La Chaufferie', sub: 'Nouveau ! Écoute les tuyaux.', color: '#22120a' }] : []),
+    ...(urgencesOpen ? [{ n: 15 as ChapterN, icon: '🚑', name: 'Les Urgences', sub: 'Nouveau ! Gare à la sirène.', color: '#0a1424' }] : []),
   ];
   // (9 = the circus, multiplayer only; 10 = the Dungeon, open to everyone)
-  const unlocked = [true, ch2Unlocked, ch3Unlocked, ch4Unlocked, ch5Unlocked, ch6Unlocked, ch7Unlocked, ch8Unlocked, false, donjonOpen, false, morgueOpen, maternOpen, boilerOpen];
+  const unlocked = [true, ch2Unlocked, ch3Unlocked, ch4Unlocked, ch5Unlocked, ch6Unlocked, ch7Unlocked, ch8Unlocked, false, donjonOpen, false, morgueOpen, maternOpen, boilerOpen, urgencesOpen];
   let eff: number = chapter;
   while (eff > 1 && !unlocked[eff - 1]) eff--;
   const cur = CHAPTERS.find((c) => c.n === eff) ?? CHAPTERS[0];

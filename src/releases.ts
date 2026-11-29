@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,12 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'urgences',
+    emoji: '🚑',
+    name: 'Mise à jour des Urgences',
+    what: "Chapitre 15 : les Urgences et « l'Ambulancier » qui charge en ligne droite dans les couloirs",
+  },
   {
     id: 'armurerie',
     emoji: '🔫',

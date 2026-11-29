@@ -133,6 +133,8 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'arc_cap', name: 'Accro à la borne', desc: "Gagner les 150 pièces d'arcade d'une journée.", icon: '🪙', tier: 'argent', reward: 75, server: true, release: ['succes', 'arcade'] },
   { id: 'ch_1000', name: 'Garde de nuit', desc: 'Faire 1 000 points à Chambres hantées.', icon: '🚪', tier: 'argent', reward: 75, server: true, release: ['succes', 'arcade', 'arcade2'] },
   { id: 'ch_3000', name: 'Personne ne sort', desc: 'Faire 3 000 points à Chambres hantées.', icon: '🔒', tier: 'or', reward: 200, server: true, release: ['succes', 'arcade', 'arcade2'] },
+  // --- 🚑 Chapter 15 ---
+  { id: 'ch15_end', name: 'Code rouge', desc: "Sortir des Urgences par le quai des ambulances (Chapitre 15).", icon: '🚑', tier: 'platine', reward: 500, release: ['urgences'] },
   // --- 🔥 Chapter 14 ---
   { id: 'ch14_end', name: 'Gaz coupé', desc: 'Fermer les 4 vannes et sortir de la Chaufferie (Chapitre 14).', icon: '🔥', tier: 'platine', reward: 500, release: ['chaufferie'] },
   // --- 🍼 Chapter 13 ---

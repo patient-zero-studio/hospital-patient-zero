@@ -26,6 +26,19 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-urgences',
+    release: 'urgences',
+    name: 'Nouvelle mise à jour des Urgences',
+    date: 'Hiver 2026',
+    added: [
+      "🚑 Chapitre 15 — Les Urgences : trois longs couloirs croisés, des salles d'examen sur les côtés, des fauteuils roulants abandonnés… Retrouve les 4 fiches d'admission et fuis par le quai des ambulances.",
+      "🛏️ L'Ambulancier : une nouvelle créature qui pousse un brancard. Il rôde lentement… mais s'il te voit dans le même couloir, la sirène hurle, les gyrophares tournent au rouge, et il CHARGE en ligne droite !",
+      "↪️ Plonge dans une salle sur le côté pour l'éviter. S'il percute un mur, il reste sonné quelques secondes : c'est le moment de filer.",
+      "🚨 Avec la 4e fiche, toutes les sirènes se déclenchent et il charge encore plus vite.",
+      "📜 Une nouvelle fin, « L'Ambulancier », et le succès « Code rouge » (500 pièces).",
+    ],
+  },
+  {
     id: '2026-armurerie',
     release: 'armurerie',
     name: "Nouvelle mise à jour de l'Armurerie",

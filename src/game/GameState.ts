@@ -171,6 +171,14 @@ export class GameState {
           '« Lucas. » Le mot tombe dans le silence de la salle. La créature tressaille. Sous la peau grise, quelque chose bouge : un regard d\'enfant, perdu depuis des années. Les rampes UV s\'éteignent une à une. Il se recroqueville contre le fauteuil de contention et murmure, d\'une voix qui n\'est plus la sienne depuis longtemps : « …je veux rentrer. » Vous lui tendez la main. Pour la première fois, le Patient Zéro a un nom.',
       };
     }
+    if (endingType === 'URGENCES') {
+      return {
+        ending: 'URGENCES',
+        title: "CHAPITRE 15 : L'AMBULANCIER",
+        narrative:
+          "Le rideau du quai se lève dans un grincement et l'air de la nuit s'engouffre. Une ambulance attend, portes ouvertes, moteur éteint depuis trente ans. Derrière vous, les roues du brancard s'arrêtent net. Plus de sirène. L'Ambulancier reste au bout du couloir, immobile, les mains sur le brancard vide. Pour la première fois, il ne charge pas. Il vous regarde partir… comme s'il attendait seulement que quelqu'un sorte enfin de ce service. Dans votre poche, quatre fiches d'admission. Quatre prénoms d'enfants. La preuve que Moreau savait. Il savait tout, et depuis le début.",
+      };
+    }
     if (endingType === 'CHAUFFERIE') {
       return {
         ending: 'CHAUFFERIE',

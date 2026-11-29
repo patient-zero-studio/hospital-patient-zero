@@ -2684,6 +2684,33 @@ class SoundSystem {
     });
   }
 
+  /** 🚑 An ambulance siren: a two-tone wail */
+  public playSiren(distance = 6, pan = 0) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const vol = Math.min(0.22, 1.4 / (1 + distance * 0.2));
+    const out = this.pannedOut(pan);
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    for (let i = 0; i < 4; i++) {
+      o.frequency.setValueAtTime(i % 2 ? 660 : 880, t + i * 0.35);
+    }
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2200;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.05);
+    g.gain.setValueAtTime(vol, t + 1.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+    o.connect(lp);
+    lp.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + 1.5);
+  }
+
   /** 😢 A baby crying in its crib: wavering wails */
   public playBabyCry(distance = 2, pan = 0) {
     if (!this.ctx || !this.sfxGain) return;
