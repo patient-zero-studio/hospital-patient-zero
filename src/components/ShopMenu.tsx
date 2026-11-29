@@ -368,6 +368,9 @@ export const CosmeticBadge: React.FC<{ c: Cosmetic; size?: number }> = ({ c, siz
     diver: '🤿', propkid: '🌀', chick: '🐣', spring: '🌷', nutcracker: '💂', fool: '🃏',
     illusion: '🎩', berserker: '🪓', alien: '👽', shadowninja: '🥷', cook: '🔪', giantbat: '🦇', brokenheart: '💔', fishman: '🐟',
     badegg: '🥚', evilsnowman: '⛄', kingsfool: '🃏',
+    candlecrown: '🕯️', spiderhat: '🕷️', starhat: '⭐', snowglobe: '🔮', angelhalo: '😇', arrowhead: '🏹', nesthat: '🪺', bunnybeanie: '🐰', fishbowl: '🐠',
+    candlewitch: '🕯️', spiderqueen: '🕷️', spiderbeast: '🕷️', xmastree: '🎄', globekid: '🔮', treebeast: '🌲', archangel: '😇', lovestruck: '😍', cupidbeast: '💘',
+    nestkid: '🪺', bunnyknit: '🐰', eggbeast: '🥚', fishbowlkid: '🐠', prankster: '🏹', aquabeast: '🐠',
   };
   return (
     <div

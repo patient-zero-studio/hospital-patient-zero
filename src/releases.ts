@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,36 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'halloween28',
+    emoji: '🎃',
+    name: 'Halloween 2028',
+    what: 'Les nouveaux skins d’Halloween 2028 (en plus des anciens), visibles quand l’événement Halloween est allumé',
+  },
+  {
+    id: 'noel28',
+    emoji: '🎄',
+    name: 'Noël 2028',
+    what: 'Les nouveaux skins de Noël 2028 (en plus des anciens), visibles quand l’événement Noël est allumé',
+  },
+  {
+    id: 'valentin28',
+    emoji: '💘',
+    name: 'Saint-Valentin 2028',
+    what: 'Les nouveaux skins de la Saint-Valentin 2028 (en plus des anciens), visibles quand l’événement Saint-Valentin est allumé',
+  },
+  {
+    id: 'paques28',
+    emoji: '🐰',
+    name: 'Pâques 2028',
+    what: 'Les nouveaux skins de Pâques 2028 (en plus des anciens), visibles quand l’événement Pâques est allumé',
+  },
+  {
+    id: 'poisson28',
+    emoji: '🐟',
+    name: "Poisson d'avril 2028",
+    what: 'Les nouveaux skins du Poisson d’avril 2028 (en plus des anciens), visibles quand l’événement Poisson d’avril est allumé',
+  },
   {
     id: 'cartes',
     emoji: '🃏',

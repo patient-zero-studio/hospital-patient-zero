@@ -26,6 +26,66 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2028-halloween',
+    release: 'halloween28',
+    name: "Nouvelle mise à jour d'Halloween 2028",
+    date: 'Halloween 2028',
+    added: [
+      "🕯️ Nouveaux skins d'Halloween ! « Sorcière aux bougies » (une couronne de bougies qui fondent, et des braises) et « Reine des araignées ».",
+      "🕷️ Pour la créature : la « Bête-araignée », avec une énorme araignée sur la tête et une nuée de chauves-souris.",
+      "🎩 Nouveaux chapeaux : la Couronne de bougies et l'Araignée géante. Et 2 nouvelles couleurs.",
+      "🎁 Tous les anciens skins d'Halloween sont toujours là : les nouveaux s'ajoutent à la boutique de l'événement et à la boîte d'Halloween.",
+    ],
+  },
+  {
+    id: '2028-noel',
+    release: 'noel28',
+    name: 'Nouvelle mise à jour de Noël 2028',
+    date: 'Noël 2028',
+    added: [
+      "🎄 Nouveaux skins de Noël ! « Sapin de Noël » (avec son étoile dorée et ses boules) et « Enfant de la boule à neige », la tête dans une boule à neige.",
+      "🌲 Pour la créature : le « Sapin maudit », couvert de bonbons, sous la neige.",
+      "⭐ Nouveaux chapeaux : l'Étoile du sapin et la Boule à neige. Et 2 nouvelles couleurs.",
+      "🎁 Tous les anciens skins de Noël sont toujours là : les nouveaux s'ajoutent à la boutique de l'événement et à la boîte de Noël.",
+    ],
+  },
+  {
+    id: '2028-valentin',
+    release: 'valentin28',
+    name: 'Nouvelle mise à jour de la Saint-Valentin 2028',
+    date: 'Saint-Valentin 2028',
+    added: [
+      "😇 Nouveaux skins de la Saint-Valentin ! « Archange » (auréole dorée et ailes) et « Fou amoureux ».",
+      "💘 Pour la créature : la « Bête de Cupidon », avec son auréole et sa cape.",
+      "✨ Nouveau chapeau : l'Auréole d'ange. Et 2 nouvelles couleurs.",
+      "🎁 Tous les anciens skins de la Saint-Valentin sont toujours là : les nouveaux s'ajoutent à la boutique de l'événement et à la boîte de la Saint-Valentin.",
+    ],
+  },
+  {
+    id: '2028-paques',
+    release: 'paques28',
+    name: 'Nouvelle mise à jour de Pâques 2028',
+    date: 'Pâques 2028',
+    added: [
+      "🐰 Nouveaux skins de Pâques ! « Lapin tricoté » (un bonnet à longues oreilles) et « Gardien du nid ».",
+      "🥚 Pour la créature : la « Bête des œufs », avec un nid d'œufs peints sur la tête.",
+      "🪺 Nouveaux chapeaux : le Nid d'œufs et le Bonnet lapin. Et 2 nouvelles couleurs.",
+      "🎁 Tous les anciens skins de Pâques sont toujours là : les nouveaux s'ajoutent à la boutique de l'événement et à la boîte de Pâques.",
+    ],
+  },
+  {
+    id: '2028-poisson',
+    release: 'poisson28',
+    name: "Nouvelle mise à jour du Poisson d'avril 2028",
+    date: "Poisson d'avril 2028",
+    added: [
+      "🐠 Nouveaux skins du Poisson d'avril ! « Tête dans le bocal » (avec un vrai poisson rouge) et « Farceur », une flèche à travers la tête.",
+      "🫧 Pour la créature : la « Bête-aquarium », la tête dans un bocal.",
+      "🏹 Nouveaux chapeaux : le Bocal à poisson et la Flèche dans la tête. Et 2 nouvelles couleurs.",
+      "🎁 Tous les anciens skins du Poisson d'avril sont toujours là : les nouveaux s'ajoutent à la boutique de l'événement et à la boîte du Poisson d'avril.",
+    ],
+  },
+  {
     id: '2026-cartes',
     release: 'cartes',
     name: 'Nouvelle mise à jour des Cartes',

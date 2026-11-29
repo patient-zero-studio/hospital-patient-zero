@@ -47,6 +47,55 @@ const ev = (season: Season, id: string, name: string, target: Target, slot: Slot
 
 /** 🛍️ « Mise à jour de la Boutique »: the new collection (also sold all year in the Collection tab) */
 const nb = (x: Cosmetic): Cosmetic => ({ ...x, release: 'boutique' });
+/** 🎉 « Fêtes 2028 »: new event skins, added NEXT TO the old ones, each event with its own switch */
+const f28 = (release: ReleaseId, x: Cosmetic): Cosmetic => ({ ...x, release });
+const FEST_2028: Cosmetic[] = [
+  // 🎃 Halloween 2028
+  f28('halloween28', ev('halloween', 'x28-hw-out-candle', 'Sorcière aux bougies', 'human', 'outfit', 'candlewitch', 'exclusif')),
+  f28('halloween28', ev('halloween', 'x28-hw-out-spider', 'Reine des araignées', 'human', 'outfit', 'spiderqueen', 'style')),
+  f28('halloween28', ev('halloween', 'x28-hw-mout-spider', 'Bête-araignée', 'monster', 'outfit', 'spiderbeast', 'exclusif')),
+  f28('halloween28', ev('halloween', 'x28-hw-acc-candle', 'Couronne de bougies', 'human', 'acc', 'candlecrown', 'moyen')),
+  f28('halloween28', ev('halloween', 'x28-hw-acc-spider', 'Araignée géante', 'human', 'acc', 'spiderhat', 'moyen')),
+  f28('halloween28', ev('halloween', 'x28-hw-macc-spider', 'Araignée géante', 'monster', 'acc', 'spiderhat', 'moyen')),
+  f28('halloween28', ev('halloween', 'x28-hw-gown-blood', 'Blouse lune de sang', 'human', 'gown', '#7a0a1a', 'petit')),
+  f28('halloween28', ev('halloween', 'x28-hw-eyes-ember', 'Yeux de braise', 'monster', 'eyes', '#ff6a00', 'petit')),
+  // 🎄 Noël 2028
+  f28('noel28', ev('noel', 'x28-nl-out-tree', 'Sapin de Noël', 'human', 'outfit', 'xmastree', 'exclusif')),
+  f28('noel28', ev('noel', 'x28-nl-out-globe', 'Enfant de la boule à neige', 'human', 'outfit', 'globekid', 'style')),
+  f28('noel28', ev('noel', 'x28-nl-mout-tree', 'Sapin maudit', 'monster', 'outfit', 'treebeast', 'exclusif')),
+  f28('noel28', ev('noel', 'x28-nl-acc-star', 'Étoile du sapin', 'human', 'acc', 'starhat', 'moyen')),
+  f28('noel28', ev('noel', 'x28-nl-acc-globe', 'Boule à neige', 'human', 'acc', 'snowglobe', 'moyen')),
+  f28('noel28', ev('noel', 'x28-nl-macc-star', 'Étoile du sapin', 'monster', 'acc', 'starhat', 'moyen')),
+  f28('noel28', ev('noel', 'x28-nl-hair-frost', 'Cheveux givrés', 'human', 'hair', '#cfe8ff', 'petit')),
+  f28('noel28', ev('noel', 'x28-nl-skin-holly', 'Peau de houx', 'monster', 'skin', '#1f5a2a', 'petit')),
+  // 💘 Saint-Valentin 2028
+  f28('valentin28', ev('valentin', 'x28-vl-out-angel', 'Archange', 'human', 'outfit', 'archangel', 'exclusif')),
+  f28('valentin28', ev('valentin', 'x28-vl-out-love', 'Fou amoureux', 'human', 'outfit', 'lovestruck', 'style')),
+  f28('valentin28', ev('valentin', 'x28-vl-mout-cupid', 'Bête de Cupidon', 'monster', 'outfit', 'cupidbeast', 'exclusif')),
+  f28('valentin28', ev('valentin', 'x28-vl-acc-halo', "Auréole d'ange", 'human', 'acc', 'angelhalo', 'moyen')),
+  f28('valentin28', ev('valentin', 'x28-vl-macc-halo', "Auréole d'ange", 'monster', 'acc', 'angelhalo', 'moyen')),
+  f28('valentin28', ev('valentin', 'x28-vl-gown-rose', 'Blouse rose poudré', 'human', 'gown', '#f4b8c8', 'petit')),
+  f28('valentin28', ev('valentin', 'x28-vl-eyes-heart', 'Yeux cœur', 'monster', 'eyes', '#ff2a7a', 'petit')),
+  // 🐰 Pâques 2028
+  f28('paques28', ev('paques', 'x28-pq-out-bunny', 'Lapin tricoté', 'human', 'outfit', 'bunnyknit', 'exclusif')),
+  f28('paques28', ev('paques', 'x28-pq-out-nest', 'Gardien du nid', 'human', 'outfit', 'nestkid', 'style')),
+  f28('paques28', ev('paques', 'x28-pq-mout-egg', 'Bête des œufs', 'monster', 'outfit', 'eggbeast', 'exclusif')),
+  f28('paques28', ev('paques', 'x28-pq-acc-nest', "Nid d'œufs", 'human', 'acc', 'nesthat', 'moyen')),
+  f28('paques28', ev('paques', 'x28-pq-acc-bunny', 'Bonnet lapin', 'human', 'acc', 'bunnybeanie', 'moyen')),
+  f28('paques28', ev('paques', 'x28-pq-macc-nest', "Nid d'œufs", 'monster', 'acc', 'nesthat', 'moyen')),
+  f28('paques28', ev('paques', 'x28-pq-gown-lilac', 'Blouse lilas', 'human', 'gown', '#c8a8f0', 'petit')),
+  f28('paques28', ev('paques', 'x28-pq-skin-pastel', 'Peau pastel', 'monster', 'skin', '#a8e0d0', 'petit')),
+  // 🐟 Poisson d'avril 2028
+  f28('poisson28', ev('poisson', 'x28-pa-out-bowl', 'Tête dans le bocal', 'human', 'outfit', 'fishbowlkid', 'exclusif')),
+  f28('poisson28', ev('poisson', 'x28-pa-out-prank', 'Farceur', 'human', 'outfit', 'prankster', 'style')),
+  f28('poisson28', ev('poisson', 'x28-pa-mout-aqua', 'Bête-aquarium', 'monster', 'outfit', 'aquabeast', 'exclusif')),
+  f28('poisson28', ev('poisson', 'x28-pa-acc-bowl', 'Bocal à poisson', 'human', 'acc', 'fishbowl', 'moyen')),
+  f28('poisson28', ev('poisson', 'x28-pa-acc-arrow', 'Flèche dans la tête', 'human', 'acc', 'arrowhead', 'moyen')),
+  f28('poisson28', ev('poisson', 'x28-pa-macc-arrow', 'Flèche dans la tête', 'monster', 'acc', 'arrowhead', 'moyen')),
+  f28('poisson28', ev('poisson', 'x28-pa-hair-teal', 'Cheveux turquoise', 'human', 'hair', '#2ae8c8', 'petit')),
+  f28('poisson28', ev('poisson', 'x28-pa-eyes-fish', 'Yeux de poisson', 'monster', 'eyes', '#ffd21a', 'petit')),
+];
+
 const SHOP_UPDATE: Cosmetic[] = [
   // couleurs
   nb(c('h-gown-mint', 'Blouse menthe', 'human', 'gown', '#7ee0b8', 'petit')),
@@ -319,6 +368,7 @@ export const CATALOG: Cosmetic[] = [
   c('l-pink', 'Néon rose', 'human', 'lamp', 'lpink', 'style'),
   c('l-gold', 'Lampe dorée', 'human', 'lamp', 'lgold', 'exclusif'),
   ...SHOP_UPDATE,
+  ...FEST_2028,
 ];
 
 export const cosmetic = (id: string) => CATALOG.find((x) => x.id === id);
@@ -802,7 +852,7 @@ export const openEventBox = (w: Wallet, season: Season, rnd: () => number = Math
 export const FEST_BOX_PRICE = 1500;
 export const FEST_BOX_SEASONS: Season[] = ['halloween', 'noel', 'valentin', 'paques', 'poisson', 'chevaliers'];
 /** what can come out of an event's box: its shop skins (not the advent calendar or earned ones) */
-export const festBoxPool = (season: Season) => CATALOG.filter((x) => x.season === season && !x.calendarOnly && !x.unlock && (x.slot !== 'room' || isPublic('chevaliers')));
+export const festBoxPool = (season: Season) => CATALOG.filter((x) => x.season === season && !x.calendarOnly && !x.unlock && (x.slot !== 'room' || isPublic('chevaliers')) && (!x.release || isPublic(x.release)));
 export const openFestBox = (w: Wallet, season: Season, rnd: () => number = Math.random): BoxResult | null => {
   if (!FEST_BOX_SEASONS.includes(season) || w.coins < FEST_BOX_PRICE) return null;
   const pool = festBoxPool(season);

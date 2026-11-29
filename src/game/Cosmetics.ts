@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { canSee } from '../releases';
 import { buildShopHat } from './ShopHats';
+import { buildFestHat28 } from './FestHats28';
 
 /**
  * Shop cosmetics: 3D accessories and outfits for the human and the creature.
@@ -98,6 +99,17 @@ export const HUMAN_OUTFITS: Record<string, HumanOutfit> = {
   spring: { gown: '#9ad8a0', hair: '#d8b860', accs: ['flowercrown'], fx: 'petals' },
   nutcracker: { gown: '#b01020', hair: '#f4f4f4', accs: ['tophat'], gownFx: 'gold', extras: ['medal', 'belt'], fx: 'snow' },
   fool: { gown: '#3a3f55', hair: '#d4a840', accs: ['jesterhat'], extras: ['belt', 'medal'], fx: 'stars' },
+  // 🎉 Fêtes 2028 (each one comes with its own update switch)
+  candlewitch: { gown: '#2a1a3a', hair: '#e8e0d0', accs: ['candlecrown'], extras: ['cape'], fx: 'embers' },
+  spiderqueen: { gown: '#101014', hair: '#5a0a2a', accs: ['spiderhat'], extras: ['cape', 'belt'], fx: 'smoke' },
+  xmastree: { gown: '#1f6b2a', hair: '#f5c400', accs: ['starhat'], extras: ['xmasbands'], fx: 'snow' },
+  globekid: { gown: '#c8d8ee', hair: '#f4f4f4', accs: ['snowglobe'], gownFx: 'white', extras: ['belt'], fx: 'snow' },
+  archangel: { gown: '#fbf6ee', hair: '#f5d06a', accs: ['angelhalo'], gownFx: 'white', extras: ['wings'], fx: 'hearts' },
+  lovestruck: { gown: '#c8204a', hair: '#3a1a0a', accs: ['rosecrown'], extras: ['belt', 'medal'], fx: 'hearts' },
+  nestkid: { gown: '#9ad8f0', hair: '#c8a060', accs: ['nesthat'], extras: ['belt'], fx: 'petals' },
+  bunnyknit: { gown: '#f4e6f0', hair: '#e8a0c0', accs: ['bunnybeanie'], extras: ['stripes'], fx: 'petals' },
+  fishbowlkid: { gown: '#2a7ae8', hair: '#f5c400', accs: ['fishbowl'], extras: ['belt'], fx: 'bubbles' },
+  prankster: { gown: '#f5c400', hair: '#2ac86a', accs: ['arrowhead'], extras: ['stripes'], fx: 'rainbow' },
 };
 
 if (!XMAS_V2)
@@ -996,6 +1008,7 @@ export const buildHumanAccessory = (id: string, track: Track): THREE.Group => {
   if (!XMAS_V2 && XMAS_FESTIVE.has(id) && buildFestiveOld(id, HUMAN_HEAD, track, g)) return g;
   if (buildFestive(id, HUMAN_HEAD, track, g)) return g;
   if (buildShopHat(id, HUMAN_HEAD, track, g)) return g;
+  if (buildFestHat28(id, HUMAN_HEAD, track, g)) return g;
   switch (id) {
     case 'cap': {
       const fabric = std(track, 0x1d3f8a, { roughness: 0.9 });
@@ -1364,6 +1377,12 @@ export const MONSTER_OUTFITS: Record<string, MonsterOutfit> = {
   badegg: { skin: '#f4e8c8', eyes: '#ff2a10', gown: '#c8b890', accs: ['eggshell'], skinFx: 'bone', fx: 'petals' },
   evilsnowman: { skin: '#f4f8ff', eyes: '#1a1a1a', gown: '#c8d8ee', accs: ['tophat'], skinFx: 'frost', fx: 'snow' },
   kingsfool: { skin: '#6a4a32', eyes: '#ffd21a', gown: '#7a1a8a', accs: ['jesterhat', 'chains'], fx: 'sparks' },
+  // 🎉 Fêtes 2028
+  spiderbeast: { skin: '#1a1418', eyes: '#ff2a2a', gown: '#0a080a', accs: ['spiderhat'], skinFx: 'shadow', fx: 'bats' },
+  treebeast: { skin: '#2f5a2a', eyes: '#ffd21a', gown: '#14301a', accs: ['starhat'], body: ['gumdrops'], fx: 'snow' },
+  cupidbeast: { skin: '#f4a0c0', eyes: '#ff1a6a', gown: '#9d174d', accs: ['angelhalo'], body: ['royalcape'], fx: 'hearts' },
+  eggbeast: { skin: '#9ad8ff', eyes: '#ff6ab0', gown: '#c8a8f0', accs: ['nesthat'], fx: 'petals' },
+  aquabeast: { skin: '#2ac8a8', eyes: '#fff08a', gown: '#0a3a5a', accs: ['fishbowl'], fx: 'bubbles' },
 };
 
 if (!XMAS_V2)
@@ -1386,6 +1405,7 @@ export const buildMonsterAccessory = (id: string, track: Track): THREE.Group => 
   if (!XMAS_V2 && XMAS_FESTIVE.has(id) && buildFestiveOld(id, MONSTER_HEAD, track, g)) return g;
   if (buildFestive(id, MONSTER_HEAD, track, g)) return g;
   if (buildShopHat(id, MONSTER_HEAD, track, g)) return g;
+  if (buildFestHat28(id, MONSTER_HEAD, track, g)) return g;
   switch (id) {
     case 'horns': {
       const horn = std(track, 0x2a1a10, { roughness: 0.4 });
