@@ -96,6 +96,37 @@ const FEST_2028: Cosmetic[] = [
   f28('poisson28', ev('poisson', 'x28-pa-eyes-fish', 'Yeux de poisson', 'monster', 'eyes', '#ffd21a', 'petit')),
 ];
 
+/** 🎭🎸🏖️ The new events: their skins (sold only during the event, once its update is switched on) */
+const NEW_EVENTS: Cosmetic[] = [
+  // 🎭 Carnaval
+  f28('carnaval', ev('carnaval', 'ev-cn-out-harlequin', 'Arlequin', 'human', 'outfit', 'harlequin', 'style')),
+  f28('carnaval', ev('carnaval', 'ev-cn-out-queen', 'Reine du carnaval', 'human', 'outfit', 'carnivalqueen', 'exclusif')),
+  f28('carnaval', ev('carnaval', 'ev-cn-mout-beast', 'Bête du carnaval', 'monster', 'outfit', 'carnivalbeast', 'exclusif')),
+  f28('carnaval', ev('carnaval', 'ev-cn-acc-mask', 'Masque vénitien', 'human', 'acc', 'venetianmask', 'moyen')),
+  f28('carnaval', ev('carnaval', 'ev-cn-acc-plume', 'Coiffe à plumes', 'human', 'acc', 'plumehat', 'moyen')),
+  f28('carnaval', ev('carnaval', 'ev-cn-macc-mask', 'Masque vénitien', 'monster', 'acc', 'venetianmask', 'moyen')),
+  f28('carnaval', ev('carnaval', 'ev-cn-gown-confetti', 'Blouse confettis', 'human', 'gown', '#e879f9', 'petit')),
+  f28('carnaval', ev('carnaval', 'ev-cn-skin-gold', 'Peau de masque doré', 'monster', 'skin', '#e8c040', 'petit')),
+  // 🎸 Fête de la musique
+  f28('musique', ev('musique', 'ev-mu-out-dj', 'DJ', 'human', 'outfit', 'dj', 'exclusif')),
+  f28('musique', ev('musique', 'ev-mu-out-rocker', 'Rockeur', 'human', 'outfit', 'rocker', 'style')),
+  f28('musique', ev('musique', 'ev-mu-mout-rock', 'Bête du rock', 'monster', 'outfit', 'rockbeast', 'exclusif')),
+  f28('musique', ev('musique', 'ev-mu-acc-dj', 'Casque de DJ', 'human', 'acc', 'djheadset', 'moyen')),
+  f28('musique', ev('musique', 'ev-mu-acc-star', 'Lunettes de rock star', 'human', 'acc', 'starshades', 'moyen')),
+  f28('musique', ev('musique', 'ev-mu-macc-dj', 'Casque de DJ', 'monster', 'acc', 'djheadset', 'moyen')),
+  f28('musique', ev('musique', 'ev-mu-hair-neon', 'Cheveux néon', 'human', 'hair', '#22d3ee', 'petit')),
+  f28('musique', ev('musique', 'ev-mu-eyes-laser', 'Yeux laser', 'monster', 'eyes', '#ff2a6a', 'petit')),
+  // 🏖️ Vacances d'été
+  f28('ete', ev('ete', 'ev-et-out-tourist', 'Touriste', 'human', 'outfit', 'tourist', 'style')),
+  f28('ete', ev('ete', 'ev-et-out-snorkel', 'Plongeur en apnée', 'human', 'outfit', 'snorkeler', 'exclusif')),
+  f28('ete', ev('ete', 'ev-et-mout-sun', 'Monstre coup de soleil', 'monster', 'outfit', 'sunburnt', 'exclusif')),
+  f28('ete', ev('ete', 'ev-et-acc-straw', 'Chapeau de paille', 'human', 'acc', 'strawhat', 'moyen')),
+  f28('ete', ev('ete', 'ev-et-acc-snorkel', 'Masque de plongée', 'human', 'acc', 'snorkelmask', 'moyen')),
+  f28('ete', ev('ete', 'ev-et-macc-straw', 'Chapeau de paille', 'monster', 'acc', 'strawhat', 'moyen')),
+  f28('ete', ev('ete', 'ev-et-gown-tropic', 'Blouse tropicale', 'human', 'gown', '#2ad8a8', 'petit')),
+  f28('ete', ev('ete', 'ev-et-skin-tan', 'Peau bronzée', 'monster', 'skin', '#b8703a', 'petit')),
+];
+
 const SHOP_UPDATE: Cosmetic[] = [
   // couleurs
   nb(c('h-gown-mint', 'Blouse menthe', 'human', 'gown', '#7ee0b8', 'petit')),
@@ -369,6 +400,7 @@ export const CATALOG: Cosmetic[] = [
   c('l-gold', 'Lampe dorée', 'human', 'lamp', 'lgold', 'exclusif'),
   ...SHOP_UPDATE,
   ...FEST_2028,
+  ...NEW_EVENTS,
 ];
 
 export const cosmetic = (id: string) => CATALOG.find((x) => x.id === id);
@@ -850,7 +882,7 @@ export const openEventBox = (w: Wallet, season: Season, rnd: () => number = Math
 // 🎁 Festive boxes (Shop update): one per event, bought with coins any day
 // ---------------------------------------------------------------------------
 export const FEST_BOX_PRICE = 1500;
-export const FEST_BOX_SEASONS: Season[] = ['halloween', 'noel', 'valentin', 'paques', 'poisson', 'chevaliers'];
+export const FEST_BOX_SEASONS: Season[] = ['halloween', 'noel', 'valentin', 'paques', 'poisson', 'chevaliers', 'carnaval', 'musique', 'ete'];
 /** what can come out of an event's box: its shop skins (not the advent calendar or earned ones) */
 export const festBoxPool = (season: Season) => CATALOG.filter((x) => x.season === season && !x.calendarOnly && !x.unlock && (x.slot !== 'room' || isPublic('chevaliers')) && (!x.release || isPublic(x.release)));
 export const openFestBox = (w: Wallet, season: Season, rnd: () => number = Math.random): BoxResult | null => {

@@ -26,6 +26,42 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: 'ev-carnaval',
+    release: 'carnaval',
+    name: 'Nouvel événement : le Carnaval',
+    date: 'Carnaval',
+    added: [
+      "🎭 Un nouvel événement : le Carnaval, les 10 jours avant Mardi gras. L'hôpital se couvre de guirlandes, de confettis et de masques dorés.",
+      "🎊 Ramasse les masques cachés dans les niveaux, et échange-les contre des skins dans la boutique du Carnaval.",
+      "🃏 Nouveaux skins : « Arlequin », « Reine du carnaval » (coiffe à plumes) et, pour la créature, la « Bête du carnaval ». Plus le Masque vénitien, la Coiffe à plumes et 2 couleurs.",
+      "🎁 Et une boîte du Carnaval dans la boutique.",
+    ],
+  },
+  {
+    id: 'ev-musique',
+    release: 'musique',
+    name: 'Nouvel événement : la Fête de la musique',
+    date: '19 → 23 juin',
+    added: [
+      "🎸 Un nouvel événement : la Fête de la musique, du 19 au 23 juin. Des amplis et des guitares partout dans l'hôpital.",
+      "🎵 Ramasse les notes de musique cachées dans les niveaux, et échange-les contre des skins dans la boutique de l'événement.",
+      "🎧 Nouveaux skins : « DJ » (cheveux néon et casque lumineux), « Rockeur » (lunettes étoiles) et, pour la créature, la « Bête du rock ». Plus le Casque de DJ, les Lunettes de rock star et 2 couleurs.",
+      "🎁 Et une boîte de la Fête de la musique dans la boutique.",
+    ],
+  },
+  {
+    id: 'ev-ete',
+    release: 'ete',
+    name: "Nouvel événement : les Vacances d'été",
+    date: 'Juillet → août',
+    added: [
+      "🏖️ Un nouvel événement : les Vacances d'été, en juillet et en août. Parasols, transats et ballons de plage… même dans un hôpital hanté.",
+      "🍦 Ramasse les glaces cachées dans les niveaux, et échange-les contre des skins dans la boutique de l'été.",
+      "👒 Nouveaux skins : « Touriste » (chapeau de paille), « Plongeur en apnée » et, pour la créature, le « Monstre coup de soleil ». Plus le Chapeau de paille, le Masque de plongée et 2 couleurs.",
+      "🎁 Et une boîte de l'été dans la boutique.",
+    ],
+  },
+  {
     id: '2028-halloween',
     release: 'halloween28',
     name: "Nouvelle mise à jour d'Halloween 2028",

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { canSee } from '../releases';
 import { buildShopHat } from './ShopHats';
 import { buildFestHat28 } from './FestHats28';
+import { buildEventHat } from './EventHats';
 
 /**
  * Shop cosmetics: 3D accessories and outfits for the human and the creature.
@@ -110,6 +111,13 @@ export const HUMAN_OUTFITS: Record<string, HumanOutfit> = {
   bunnyknit: { gown: '#f4e6f0', hair: '#e8a0c0', accs: ['bunnybeanie'], extras: ['stripes'], fx: 'petals' },
   fishbowlkid: { gown: '#2a7ae8', hair: '#f5c400', accs: ['fishbowl'], extras: ['belt'], fx: 'bubbles' },
   prankster: { gown: '#f5c400', hair: '#2ac86a', accs: ['arrowhead'], extras: ['stripes'], fx: 'rainbow' },
+  // 🎭🎸🏖️ The new events
+  harlequin: { gown: '#c8102e', hair: '#1a1a1e', accs: ['venetianmask'], extras: ['stripes', 'cape'], fx: 'rainbow' },
+  carnivalqueen: { gown: '#7a1a8a', hair: '#facc15', accs: ['plumehat'], gownFx: 'gold', extras: ['cape', 'medal'], fx: 'stars' },
+  dj: { gown: '#101014', hair: '#22d3ee', accs: ['djheadset'], gownFx: 'neon', hairFx: 'neon', extras: ['belt'], fx: 'sparks' },
+  rocker: { gown: '#1a1a1e', hair: '#e0201a', accs: ['starshades'], extras: ['mohawk', 'belt'], fx: 'flames' },
+  tourist: { gown: '#f472b6', hair: '#c8641e', accs: ['strawhat'], extras: ['belt'], fx: 'petals' },
+  snorkeler: { gown: '#2a9ee8', hair: '#f5c400', accs: ['snorkelmask'], extras: ['stripes'], fx: 'bubbles' },
 };
 
 if (!XMAS_V2)
@@ -1009,6 +1017,7 @@ export const buildHumanAccessory = (id: string, track: Track): THREE.Group => {
   if (buildFestive(id, HUMAN_HEAD, track, g)) return g;
   if (buildShopHat(id, HUMAN_HEAD, track, g)) return g;
   if (buildFestHat28(id, HUMAN_HEAD, track, g)) return g;
+  if (buildEventHat(id, HUMAN_HEAD, track, g)) return g;
   switch (id) {
     case 'cap': {
       const fabric = std(track, 0x1d3f8a, { roughness: 0.9 });
@@ -1383,6 +1392,10 @@ export const MONSTER_OUTFITS: Record<string, MonsterOutfit> = {
   cupidbeast: { skin: '#f4a0c0', eyes: '#ff1a6a', gown: '#9d174d', accs: ['angelhalo'], body: ['royalcape'], fx: 'hearts' },
   eggbeast: { skin: '#9ad8ff', eyes: '#ff6ab0', gown: '#c8a8f0', accs: ['nesthat'], fx: 'petals' },
   aquabeast: { skin: '#2ac8a8', eyes: '#fff08a', gown: '#0a3a5a', accs: ['fishbowl'], fx: 'bubbles' },
+  // 🎭🎸🏖️ The new events
+  carnivalbeast: { skin: '#d4a840', eyes: '#e879f9', gown: '#4a0a5a', accs: ['venetianmask', 'plumehat'], skinFx: 'gold', body: ['royalcape'], fx: 'rainbow' },
+  rockbeast: { skin: '#3a2a3a', eyes: '#ff2a2a', gown: '#101014', accs: ['djheadset'], body: ['pauldrons'], fx: 'sparks' },
+  sunburnt: { skin: '#e8603a', eyes: '#ffd21a', gown: '#38bdf8', accs: ['strawhat', 'starshades'], fx: 'petals' },
 };
 
 if (!XMAS_V2)
@@ -1406,6 +1419,7 @@ export const buildMonsterAccessory = (id: string, track: Track): THREE.Group => 
   if (buildFestive(id, MONSTER_HEAD, track, g)) return g;
   if (buildShopHat(id, MONSTER_HEAD, track, g)) return g;
   if (buildFestHat28(id, MONSTER_HEAD, track, g)) return g;
+  if (buildEventHat(id, MONSTER_HEAD, track, g)) return g;
   switch (id) {
     case 'horns': {
       const horn = std(track, 0x2a1a10, { roughness: 0.4 });

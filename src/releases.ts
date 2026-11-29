@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,24 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'carnaval',
+    emoji: '🎭',
+    name: 'Événement : Carnaval',
+    what: 'Le nouvel événement Carnaval (les 10 jours avant Mardi gras) : décorations, masques à ramasser, boutique, boîte et skins',
+  },
+  {
+    id: 'musique',
+    emoji: '🎸',
+    name: 'Événement : Fête de la musique',
+    what: 'Le nouvel événement Fête de la musique (19 → 23 juin) : décorations, notes à ramasser, boutique, boîte et skins',
+  },
+  {
+    id: 'ete',
+    emoji: '🏖️',
+    name: "Événement : Vacances d'été",
+    what: "Le nouvel événement Vacances d'été (juillet et août) : décorations, glaces à ramasser, boutique, boîte et skins",
+  },
   {
     id: 'halloween28',
     emoji: '🎃',

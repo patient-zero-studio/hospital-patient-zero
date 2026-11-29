@@ -19,7 +19,7 @@ export const buildSeasonalDecor = (season: Season, map: MapData): { group: THREE
   };
 
   // Deterministic: everyone sees the same decorations
-  let seed = { noel: 1225, halloween: 1031, paques: 420, valentin: 214, poisson: 401, chevaliers: 1415 }[season];
+  let seed = { noel: 1225, halloween: 1031, paques: 420, valentin: 214, poisson: 401, chevaliers: 1415, carnaval: 228, musique: 621, ete: 714 }[season];
   const rnd = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
@@ -305,6 +305,71 @@ export const buildSeasonalDecor = (season: Season, map: MapData): { group: THREE
     return g;
   };
 
+  // ---- 🎭 Carnival: a mask on a stand, confetti on the floor ----
+  const confettiMats = SEASON_INFO[season].bulbs.map((c) => mat(new THREE.Color(c).getHex(), { roughness: 0.8 }));
+  const confettiGeo = track(new THREE.PlaneGeometry(0.04, 0.025));
+  const confetti = (g: THREE.Group, n: number, r: number) => {
+    for (let i = 0; i < n; i++) {
+      const c = mesh(confettiGeo, confettiMats[i % confettiMats.length], g, (rnd() - 0.5) * r, 0.005, (rnd() - 0.5) * r);
+      c.rotation.set(-Math.PI / 2, 0, rnd() * Math.PI);
+    }
+  };
+  const maskGold = mat(0xe8c040, { metalness: 0.8, roughness: 0.3, emissive: 0x4a3000, emissiveIntensity: 0.4 });
+  const maskGeo = track(new THREE.SphereGeometry(0.16, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2));
+  const featherGeo = track(new THREE.SphereGeometry(0.05, 8, 6));
+  const poleGeo = track(new THREE.CylinderGeometry(0.015, 0.02, 1.0, 6));
+  const carnivalMask = () => {
+    const g = new THREE.Group();
+    mesh(poleGeo, trunk, g, 0, 0.5);
+    const m = mesh(maskGeo, maskGold, g, 0, 1.08, 0);
+    m.rotation.x = Math.PI / 2;
+    m.scale.set(1.3, 1, 0.55);
+    for (const s of [-1, 1]) mesh(featherGeo, confettiMats[(s + 1) % confettiMats.length], g, s * 0.16, 1.22, -0.03).scale.set(0.5, 2.6, 0.3);
+    confetti(g, 14, 0.9);
+    return g;
+  };
+  // ---- 🎸 Music: an amp speaker with a guitar leaning on it ----
+  const ampMat = mat(0x1a1a1e, { roughness: 0.7 });
+  const grillMat = mat(0x3a3a40, { roughness: 1 });
+  const guitarMat = mat(0xc8102e, { roughness: 0.4 });
+  const amp = () => {
+    const g = new THREE.Group();
+    mesh(track(new THREE.BoxGeometry(0.6, 0.7, 0.35)), ampMat, g, 0, 0.35);
+    mesh(track(new THREE.CircleGeometry(0.2, 20)), grillMat, g, 0, 0.3, 0.18);
+    mesh(track(new THREE.CircleGeometry(0.08, 16)), grillMat, g, 0, 0.58, 0.18);
+    const gt = new THREE.Group();
+    gt.position.set(0.42, 0, 0.05);
+    gt.rotation.z = 0.18;
+    g.add(gt);
+    mesh(track(new THREE.SphereGeometry(0.17, 14, 10)), guitarMat, gt, 0, 0.25, 0).scale.set(1, 1.15, 0.3);
+    mesh(track(new THREE.SphereGeometry(0.12, 14, 10)), guitarMat, gt, 0, 0.47, 0).scale.set(1, 1, 0.3);
+    mesh(track(new THREE.BoxGeometry(0.05, 0.5, 0.03)), trunk, gt, 0, 0.8, 0);
+    return g;
+  };
+  // ---- 🏖️ Summer: a beach umbrella and a ball, or a deckchair ----
+  const stripeA = mat(0xf43f5e, { roughness: 0.8, side: THREE.DoubleSide });
+  const stripeB = mat(0xf8f8f0, { roughness: 0.8, side: THREE.DoubleSide });
+  const umbrella = () => {
+    const g = new THREE.Group();
+    mesh(poleGeo, stripeB, g, 0, 0.5).scale.y = 1.6;
+    for (let i = 0; i < 8; i++) {
+      const p = mesh(track(new THREE.ConeGeometry(0.75, 0.3, 8, 1, true, (i / 8) * Math.PI * 2, Math.PI / 4)), i % 2 ? stripeA : stripeB, g, 0, 1.55, 0);
+      p.castShadow = false;
+    }
+    const ball = mesh(track(new THREE.SphereGeometry(0.13, 16, 12)), confettiMats[1] ?? stripeA, g, 0.45, 0.13, 0.2);
+    ball.rotation.z = 0.5;
+    return g;
+  };
+  const deckchair = () => {
+    const g = new THREE.Group();
+    const seat = mesh(track(new THREE.BoxGeometry(0.5, 0.02, 0.9)), stripeA, g, 0, 0.28, 0);
+    seat.rotation.x = -0.15;
+    const back = mesh(track(new THREE.BoxGeometry(0.5, 0.02, 0.55)), stripeA, g, 0, 0.5, -0.5);
+    back.rotation.x = -1.0;
+    for (const s of [-1, 1]) mesh(track(new THREE.BoxGeometry(0.03, 0.03, 1.0)), trunk, g, s * 0.26, 0.2, -0.1).rotation.x = -0.25;
+    return g;
+  };
+
   // ---- Garland of bulbs hanging along a wall ----
   const wireMat = mat(season === 'noel' ? 0x1f4a1f : season === 'valentin' ? 0x8a1030 : 0x111111, { roughness: 1 });
   const garland = (len: number) => {
@@ -409,6 +474,9 @@ export const buildSeasonalDecor = (season: Season, map: MapData): { group: THREE
         else if (season === 'valentin') deco = rnd() < 0.55 ? balloons() : roses();
         else if (season === 'poisson') deco = rnd() < 0.5 ? fishbowl() : gifts();
         else if (season === 'chevaliers') deco = armory();
+        else if (season === 'carnaval') deco = carnivalMask();
+        else if (season === 'musique') deco = amp();
+        else if (season === 'ete') deco = rnd() < 0.55 ? umbrella() : deckchair();
         else {
           const r = rnd();
           if (r < 0.6) {
@@ -494,6 +562,35 @@ export const buildTreatModel = (season: Season, track: <T extends { dispose: () 
       inner.rotation.x = Math.PI / 2;
       inner.scale.set(1, 1, 1.25);
       add(new THREE.BoxGeometry(0.02, 0.1, 0.035), gold, 0, 0, 0.01);
+      break;
+    }
+    case 'carnaval': {
+      // a little golden Venetian mask with a feather
+      const gold = m(0xffd04a, 0.5);
+      // two eye rings joined by a bridge, pointed wings on the sides, and a feather
+      for (const side of [-1, 1]) {
+        add(new THREE.TorusGeometry(0.045, 0.02, 8, 18), gold, side * 0.055, 0, 0);
+        const wing = add(new THREE.ConeGeometry(0.03, 0.07, 4), gold, side * 0.12, 0.012, 0);
+        wing.rotation.z = side * -1.9;
+        wing.scale.z = 0.35;
+      }
+      add(new THREE.BoxGeometry(0.03, 0.022, 0.02), gold, 0, 0.012, 0);
+      add(new THREE.SphereGeometry(0.03, 8, 6), m(pick([0xe879f9, 0x22d3ee, 0x4ade80]), 0.5), 0.13, 0.09, 0).scale.set(0.5, 2.4, 0.3);
+      break;
+    }
+    case 'musique': {
+      // a shiny music note
+      const c = m(pick([0x22d3ee, 0xf43f5e, 0xa855f7]), 0.6);
+      add(new THREE.SphereGeometry(0.05, 12, 10), c, 0, -0.06, 0).scale.set(1.3, 0.9, 0.8);
+      add(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6), c, 0.055, 0.04, 0);
+      add(new THREE.BoxGeometry(0.08, 0.025, 0.02), c, 0.09, 0.13, 0).rotation.z = -0.4;
+      break;
+    }
+    case 'ete': {
+      // an ice-cream cone with two scoops
+      add(new THREE.ConeGeometry(0.05, 0.14, 10), m(0xd8a060, 0.2), 0, -0.06, 0).rotation.x = Math.PI;
+      add(new THREE.SphereGeometry(0.052, 12, 10), m(pick([0xfbcfe8, 0xa7f3d0, 0xfde68a]), 0.35), 0, 0.03, 0);
+      add(new THREE.SphereGeometry(0.045, 12, 10), m(pick([0x6b3f1d, 0xfbcfe8, 0xf8f8f0]), 0.3), 0, 0.1, 0);
       break;
     }
     case 'poisson': {

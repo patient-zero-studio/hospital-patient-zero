@@ -3,8 +3,10 @@
  * Shared by the server (which one is on, advent calendar, treats) and the
  * client (decorations, event shop, treats to pick up in the levels).
  */
-export type Season = 'noel' | 'halloween' | 'paques' | 'valentin' | 'poisson' | 'chevaliers';
-export const SEASONS: Season[] = ['noel', 'halloween', 'paques', 'valentin', 'poisson', 'chevaliers'];
+import { isPublic } from './releases';
+
+export type Season = 'noel' | 'halloween' | 'paques' | 'valentin' | 'poisson' | 'chevaliers' | 'carnaval' | 'musique' | 'ete';
+export const SEASONS: Season[] = ['noel', 'halloween', 'paques', 'valentin', 'poisson', 'chevaliers', 'carnaval', 'musique', 'ete'];
 /** What the admin chose: follow the calendar, force an event, or none. */
 export type SeasonSetting = 'auto' | Season | 'off';
 
@@ -106,6 +108,46 @@ export const SEASON_INFO: Record<Season, SeasonInfo> = {
     falling: ['🛡️', '⚔️', '👑', '🏰', '🐉'],
     fly: false,
   },
+  // 🎭 New events (each one comes with its own update switch)
+  carnaval: {
+    name: 'Carnaval',
+    emoji: '🎭',
+    color: '#e879f9',
+    accent: '#facc15',
+    dates: 'les 10 jours avant Mardi gras',
+    title: 'CARNAVAL À SAINT-AURORE',
+    banner: '🎭 🎊 🎉 🎊 🎭',
+    treat: { one: 'masque', many: 'masques', emoji: '🎭' },
+    bulbs: ['#e879f9', '#facc15', '#22d3ee', '#4ade80', '#f87171'],
+    falling: ['🎊', '🎉', '✨', '🎊', '🎭'],
+    fly: false,
+  },
+  musique: {
+    name: 'Fête de la musique',
+    emoji: '🎸',
+    color: '#22d3ee',
+    accent: '#f43f5e',
+    dates: 'du 19 au 23 juin',
+    title: 'FÊTE DE LA MUSIQUE À SAINT-AURORE',
+    banner: '🎸 🎵 🥁 🎵 🎸',
+    treat: { one: 'note', many: 'notes', emoji: '🎵' },
+    bulbs: ['#22d3ee', '#f43f5e', '#a855f7', '#facc15'],
+    falling: ['🎵', '🎶', '🎵', '🎶', '🎸'],
+    fly: true,
+  },
+  ete: {
+    name: "Vacances d'été",
+    emoji: '🏖️',
+    color: '#fbbf24',
+    accent: '#38bdf8',
+    dates: 'en juillet et en août',
+    title: "L'ÉTÉ À SAINT-AURORE",
+    banner: '🏖️ ☀️ 🍦 ☀️ 🏖️',
+    treat: { one: 'glace', many: 'glaces', emoji: '🍦' },
+    bulbs: ['#fbbf24', '#38bdf8', '#f472b6', '#4ade80'],
+    falling: ['☀️', '🌴', '🍦', '🐚', '🏐'],
+    fly: true,
+  },
 };
 
 /** Easter Sunday (Gregorian computus), as a UTC date. */
@@ -140,6 +182,11 @@ export const seasonOn = (d = new Date()): Season | null => {
   if (m === 4 && day <= 3) return 'poisson';
   const today = Date.UTC(d.getUTCFullYear(), m - 1, day);
   if (Math.abs(today - easterOf(d.getUTCFullYear())) <= 7 * 86400000) return 'paques';
+  // 🎭 the new events: only once their update is switched on
+  const mardiGras = easterOf(d.getUTCFullYear()) - 47 * 86400000;
+  if (today >= mardiGras - 10 * 86400000 && today <= mardiGras + 86400000 && isPublic('carnaval')) return 'carnaval';
+  if (m === 6 && day >= 19 && day <= 23 && isPublic('musique')) return 'musique';
+  if ((m === 7 || m === 8) && isPublic('ete')) return 'ete';
   return null;
 };
 
