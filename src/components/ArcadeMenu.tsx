@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Gamepad2, Trophy, X } from 'lucide-react';
 import { sound } from '../audio/SoundSystem';
+import { ChambresGame } from './ChambresGame';
 
 /**
  * 🕹️ The Arcade update: « COULOIR 0 », a little retro game on an old arcade
@@ -26,6 +27,8 @@ interface Props {
   username: string;
   loadBoard: () => Promise<{ board: ArcadeBoardEntry[]; best: number; today: number; cap: number }>;
   submit: (score: number, time: number) => Promise<ArcadeResult>;
+  /** 🚪 Arcade 2: the second game on the cabinet (when its update is on) */
+  chambres?: { loadBoard: Props['loadBoard']; submit: Props['submit'] };
   onClose: () => void;
 }
 
@@ -73,7 +76,8 @@ const proj = (d: number) => FOCAL / (Math.max(0, d) + FOCAL);
 const yAt = (d: number) => HORIZON + (BOTTOM - HORIZON) * proj(d);
 const xAt = (lane: number, d: number) => W / 2 + (lane - 1) * LANE * proj(d);
 
-export const ArcadeMenu: React.FC<Props> = ({ username, loadBoard, submit, onClose }) => {
+export const ArcadeMenu: React.FC<Props> = ({ username, loadBoard, submit, chambres, onClose }) => {
+  const [tab, setTab] = useState<'couloir' | 'chambres'>('couloir');
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<Game | null>(null);
   const [phase, setPhase] = useState<'title' | 'play' | 'over'>('title');
@@ -134,6 +138,7 @@ export const ArcadeMenu: React.FC<Props> = ({ username, loadBoard, submit, onClo
     const onKey = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (k === 'escape') return onClose();
+      if (tab !== 'couloir') return;
       if (phase !== 'play') {
         if (k === ' ' || k === 'enter') {
           e.preventDefault();
@@ -149,7 +154,7 @@ export const ArcadeMenu: React.FC<Props> = ({ username, loadBoard, submit, onClo
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, move, slide, start, onClose]);
+  }, [phase, move, slide, start, onClose, tab]);
 
   const touch = useRef<{ x: number; y: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
@@ -195,7 +200,7 @@ export const ArcadeMenu: React.FC<Props> = ({ username, loadBoard, submit, onClo
   useEffect(() => {
     if (phase === 'play' || !canvas.current) return;
     draw(canvas.current.getContext('2d')!, game.current ?? { ...newGame(), dist: 0 });
-  }, [phase]);
+  }, [phase, tab]);
 
   const cap = today.cap;
   return (
@@ -208,8 +213,27 @@ export const ArcadeMenu: React.FC<Props> = ({ username, loadBoard, submit, onClo
           <X className="w-5 h-5" />
         </button>
         <h2 className="font-mono uppercase tracking-[0.25em] text-sm text-zinc-100 flex items-center gap-2 mb-3">
-          <Gamepad2 className="w-4 h-4 text-fuchsia-400" /> Arcade — Couloir 0
+          <Gamepad2 className="w-4 h-4 text-fuchsia-400" /> {tab === 'couloir' ? 'Arcade — Couloir 0' : 'Arcade — Chambres hantées'}
         </h2>
+        {chambres && (
+          <div className="flex gap-1 mb-3">
+            {(['couloir', 'chambres'] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => {
+                  if (phase === 'play') return;
+                  setTab(t);
+                }}
+                className={`flex-1 py-2 font-mono text-[11px] uppercase tracking-widest border ${tab === t ? (t === 'couloir' ? 'border-fuchsia-600 bg-fuchsia-950/30 text-zinc-100' : 'border-emerald-600 bg-emerald-950/30 text-zinc-100') : 'border-zinc-800 text-zinc-500 hover:border-zinc-600'}`}
+              >
+                {t === 'couloir' ? '🏃 Couloir 0' : '🚪 Chambres hantées'}
+              </button>
+            ))}
+          </div>
+        )}
+        {tab === 'chambres' && chambres ? (
+          <ChambresGame username={username} loadBoard={chambres.loadBoard} submit={chambres.submit} />
+        ) : (
         <div className="flex flex-col md:flex-row gap-4 items-center md:items-start">
           {/* the cabinet */}
           <div className="relative shrink-0 p-3 rounded-t-[28px] bg-gradient-to-b from-fuchsia-950 via-zinc-900 to-zinc-950 border-2 border-fuchsia-800/60">
@@ -297,6 +321,7 @@ export const ArcadeMenu: React.FC<Props> = ({ username, loadBoard, submit, onClo
             </ol>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

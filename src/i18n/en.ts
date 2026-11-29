@@ -1802,6 +1802,26 @@ export const EN: Record<string, string> = {
   "🐦 Mouette attrapée ! +15 glaces 🍦": "🐦 Seagull caught! +15 ice creams 🍦",
   "🍀 Farfadet attrapé ! +15 trèfles 🍀": "🍀 Leprechaun caught! +15 clovers 🍀",
   "🎒 Cartable attrapé ! +15 crayons ✏️": "🎒 Schoolbag caught! +15 pencils ✏️",
+  // 🚪 Arcade 2
+  "Arcade — Chambres hantées": "Arcade — Haunted Rooms",
+  "🏃 Couloir 0": "🏃 Corridor 0",
+  "🚪 Chambres hantées": "🚪 Haunted Rooms",
+  "★ CHAMBRES HANTÉES ★": "★ HAUNTED ROOMS ★",
+  "CHAMBRES HANTÉES": "HAUNTED ROOMS",
+  "Tape les créatures 👹": "Hit the creatures 👹",
+  "avant qu'elles s'échappent.": "before they get away.",
+  "⚠️ Pas les enfants ni les infirmières !": "⚠️ Not the children or the nurses!",
+  "👺 doré = bonus et une vie": "👺 golden = bonus and a life",
+  "Clavier : pavé numérique 1-9": "Keyboard: numpad 1-9",
+  "FIN DE LA GARDE": "END OF THE SHIFT",
+  "Arcade 2 : Chambres hantées": "Arcade 2: Haunted Rooms",
+  "Un 2e jeu sur la borne d'arcade (il faut aussi l'Arcade allumée) : tape les créatures, pas les enfants. Son classement, mêmes pièces": "A 2nd game on the arcade cabinet (the Arcade must be on too): hit the creatures, not the children. Its own leaderboard, same coins",
+  "Nouvelle mise à jour Arcade 2": "New Arcade 2 update",
+  "🚪 Un 2e jeu sur la borne d'arcade : « Chambres hantées » ! Choisis ton jeu avec les onglets en haut de la borne.": "🚪 A 2nd game on the arcade cabinet: « Haunted Rooms »! Pick your game with the tabs at the top of the cabinet.",
+  "👹 Neuf portes de chambres s'ouvrent au hasard. Tape les créatures avant qu'elles s'échappent… mais surtout PAS les enfants ni les infirmières !": "👹 Nine room doors open at random. Hit the creatures before they get away… but NOT the children or the nurses!",
+  "🔥 Enchaîne les créatures pour monter le combo (jusqu'à x4). La créature dorée 👺 donne 100 points et une vie.": "🔥 Chain creatures to raise your combo (up to x4). The golden creature 👺 gives 100 points and a life.",
+  "⌨️ À la souris, au doigt, ou au pavé numérique (7 8 9 / 4 5 6 / 1 2 3).": "⌨️ With the mouse, your finger, or the numpad (7 8 9 / 4 5 6 / 1 2 3).",
+  "🏆 Son propre classement des 10 meilleurs. Les pièces sont les mêmes que Couloir 0 : 1 tous les 25 points, 150 par jour au total.": "🏆 Its own top-10 leaderboard. Coins are shared with Corridor 0: 1 every 25 points, 150 a day in total.",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */
@@ -1875,4 +1895,6 @@ export const EN_PATTERNS: [RegExp, string][] = [
   [/^🐦 LA MOUETTE T'A VU ! Elle crie et fonce sur toi… elle te vole (\d+) glaces? !$/, "🐦 THE SEAGULL SAW YOU! It screams and dives at you… it steals $1 ice cream(s)!"],
   [/^🍀 LE FARFADET T'A VU ! Croche-pied : impossible de courir pendant 6 secondes !$/, "🍀 THE LEPRECHAUN SAW YOU! Tripped up: no running for 6 seconds!"],
   [/^🍀 LE FARFADET T'A VU ! Croche-pied : impossible de courir pendant 6 secondes… et il file avec (\d+) trèfles? !$/, "🍀 THE LEPRECHAUN SAW YOU! Tripped up: no running for 6 seconds… and he runs off with $1 clover(s)!"],
+  [/^Meilleur combo : (\d+)$/, "Best combo: $1"],
+  [/^1 pièce tous les 25 points, jusqu'à (\d+) pièces par jour \(avec Couloir 0\)\.$/, "1 coin every 25 points, up to $1 coins a day (with Corridor 0)."],
 ];

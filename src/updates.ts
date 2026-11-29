@@ -26,6 +26,19 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-arcade2',
+    release: 'arcade2',
+    name: 'Nouvelle mise à jour Arcade 2',
+    date: 'Hiver 2026',
+    added: [
+      "🚪 Un 2e jeu sur la borne d'arcade : « Chambres hantées » ! Choisis ton jeu avec les onglets en haut de la borne.",
+      "👹 Neuf portes de chambres s'ouvrent au hasard. Tape les créatures avant qu'elles s'échappent… mais surtout PAS les enfants ni les infirmières !",
+      "🔥 Enchaîne les créatures pour monter le combo (jusqu'à x4). La créature dorée 👺 donne 100 points et une vie.",
+      "⌨️ À la souris, au doigt, ou au pavé numérique (7 8 9 / 4 5 6 / 1 2 3).",
+      "🏆 Son propre classement des 10 meilleurs. Les pièces sont les mêmes que Couloir 0 : 1 tous les 25 points, 150 par jour au total.",
+    ],
+  },
+  {
     id: 'ev-esprits',
     release: 'esprits',
     name: 'Nouvelle mise à jour des Esprits',

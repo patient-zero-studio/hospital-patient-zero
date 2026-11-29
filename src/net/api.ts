@@ -462,6 +462,19 @@ export const api = {
     time: number
   ): Promise<WalletView & { gain: number; best: number; record: boolean; today: number; cap: number; board: { username: string; best: number }[] }> =>
     post('/api/arcade/score', { score, time }, token),
+  /** 🚪 Arcade 2: Chambres hantées */
+  async arcade2Board(token: string): Promise<{ board: { username: string; best: number }[]; best: number; today: number; cap: number }> {
+    const res = await fetch('/api/arcade/chambres', { headers: { Authorization: `Bearer ${token}` } });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error ?? 'Erreur');
+    return j;
+  },
+  arcade2Score: (
+    token: string,
+    score: number,
+    time: number
+  ): Promise<WalletView & { gain: number; best: number; record: boolean; today: number; cap: number; board: { username: string; best: number }[] }> =>
+    post('/api/arcade/chambres/score', { score, time }, token),
   takeStash: (token: string, kind: SupplyKind): Promise<WalletView> => post('/api/hobo/stash', { kind }, token),
   submitRun: (
     token: string,

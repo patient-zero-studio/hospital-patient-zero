@@ -1745,6 +1745,26 @@ export const RO: Record<string, string> = {
   "🐦 Mouette attrapée ! +15 glaces 🍦": "🐦 Pescăruș prins! +15 înghețate 🍦",
   "🍀 Farfadet attrapé ! +15 trèfles 🍀": "🍀 Spiriduș prins! +15 trifoi 🍀",
   "🎒 Cartable attrapé ! +15 crayons ✏️": "🎒 Ghiozdan prins! +15 creioane ✏️",
+  // 🚪 Arcade 2
+  "Arcade — Chambres hantées": "Arcade — Camere bântuite",
+  "🏃 Couloir 0": "🏃 Coridorul 0",
+  "🚪 Chambres hantées": "🚪 Camere bântuite",
+  "★ CHAMBRES HANTÉES ★": "★ CAMERE BÂNTUITE ★",
+  "CHAMBRES HANTÉES": "CAMERE BÂNTUITE",
+  "Tape les créatures 👹": "Lovește creaturile 👹",
+  "avant qu'elles s'échappent.": "înainte să scape.",
+  "⚠️ Pas les enfants ni les infirmières !": "⚠️ Nu copiii și nici asistentele!",
+  "👺 doré = bonus et une vie": "👺 auriu = bonus și o viață",
+  "Clavier : pavé numérique 1-9": "Tastatură: tastele numerice 1-9",
+  "FIN DE LA GARDE": "SFÂRȘITUL GĂRZII",
+  "Arcade 2 : Chambres hantées": "Arcade 2: Camere bântuite",
+  "Un 2e jeu sur la borne d'arcade (il faut aussi l'Arcade allumée) : tape les créatures, pas les enfants. Son classement, mêmes pièces": "Un al 2-lea joc pe automatul arcade (trebuie pornit și Arcade): lovește creaturile, nu copiii. Clasament propriu, aceleași monede",
+  "Nouvelle mise à jour Arcade 2": "Noua actualizare Arcade 2",
+  "🚪 Un 2e jeu sur la borne d'arcade : « Chambres hantées » ! Choisis ton jeu avec les onglets en haut de la borne.": "🚪 Un al 2-lea joc pe automatul arcade: « Camere bântuite »! Alege jocul cu filele din partea de sus a automatului.",
+  "👹 Neuf portes de chambres s'ouvrent au hasard. Tape les créatures avant qu'elles s'échappent… mais surtout PAS les enfants ni les infirmières !": "👹 Nouă uși de salon se deschid la întâmplare. Lovește creaturile înainte să scape… dar NU copiii sau asistentele!",
+  "🔥 Enchaîne les créatures pour monter le combo (jusqu'à x4). La créature dorée 👺 donne 100 points et une vie.": "🔥 Înlănțuie creaturile ca să crești combo-ul (până la x4). Creatura aurie 👺 dă 100 de puncte și o viață.",
+  "⌨️ À la souris, au doigt, ou au pavé numérique (7 8 9 / 4 5 6 / 1 2 3).": "⌨️ Cu mouse-ul, cu degetul sau cu tastele numerice (7 8 9 / 4 5 6 / 1 2 3).",
+  "🏆 Son propre classement des 10 meilleurs. Les pièces sont les mêmes que Couloir 0 : 1 tous les 25 points, 150 par jour au total.": "🏆 Propriul clasament top 10. Monedele sunt comune cu Coridorul 0: 1 la fiecare 25 de puncte, 150 pe zi în total.",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [
@@ -1817,4 +1837,6 @@ export const RO_PATTERNS: [RegExp, string][] = [
   [/^🐦 LA MOUETTE T'A VU ! Elle crie et fonce sur toi… elle te vole (\d+) glaces? !$/, "🐦 PESCĂRUȘUL TE-A VĂZUT! Țipă și se aruncă asupra ta… îți fură $1 înghețate!"],
   [/^🍀 LE FARFADET T'A VU ! Croche-pied : impossible de courir pendant 6 secondes !$/, "🍀 SPIRIDUȘUL TE-A VĂZUT! Piedică: nu poți alerga 6 secunde!"],
   [/^🍀 LE FARFADET T'A VU ! Croche-pied : impossible de courir pendant 6 secondes… et il file avec (\d+) trèfles? !$/, "🍀 SPIRIDUȘUL TE-A VĂZUT! Piedică: nu poți alerga 6 secunde… și fuge cu $1 trifoi!"],
+  [/^Meilleur combo : (\d+)$/, "Cel mai bun combo: $1"],
+  [/^1 pièce tous les 25 points, jusqu'à (\d+) pièces par jour \(avec Couloir 0\)\.$/, "1 monedă la fiecare 25 de puncte, până la $1 monede pe zi (cu Coridorul 0)."],
 ];

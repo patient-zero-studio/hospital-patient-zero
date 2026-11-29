@@ -1935,6 +1935,18 @@ export default function App() {
             setWallet(r);
             return r;
           }}
+          chambres={
+            canSee('arcade2')
+              ? {
+                  loadBoard: () => api.arcade2Board(session.token),
+                  submit: async (score, time) => {
+                    const r = await api.arcade2Score(session.token, score, time);
+                    setWallet(r);
+                    return r;
+                  },
+                }
+              : undefined
+          }
           onClose={() => setArcadeOpen(false)}
         />
       )}

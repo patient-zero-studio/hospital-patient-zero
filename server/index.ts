@@ -172,7 +172,7 @@ interface User {
   /** 🃏 Cards update: the card album */
   cards?: unknown;
   /** 🕹️ Arcade update: best score at « Couloir 0 », coins won today */
-  arcade?: { best: number; day: string; earned: number; last: number };
+  arcade?: { best: number; day: string; earned: number; last: number; best2?: number; last2?: number };
   /** 🏅 ranked season (month): points, best tier; past seasons */
   rank?: { season: string; points: number; best: number; wins: number; losses: number };
   rankHistory?: { season: string; tier: string; points: number }[];
@@ -1870,6 +1870,49 @@ app.post('/api/arcade/score', (req, res) => {
   }
   saveUsers();
   res.json({ gain, best: a.best, record, today: a.earned, cap: ARCADE_CAP, board: arcadeBoard(), ...walletView(user) });
+});
+
+// 🚪 Arcade 2: « Chambres hantées » (its own leaderboard, the same daily coin cap)
+const arcadeBoard2 = () =>
+  [...users.values()]
+    .filter((u) => (u.arcade?.best2 ?? 0) > 0 && !u.banned)
+    .sort((a, b) => (b.arcade!.best2 ?? 0) - (a.arcade!.best2 ?? 0))
+    .slice(0, 10)
+    .map((u) => ({ username: u.username, best: u.arcade!.best2 ?? 0 }));
+
+app.get('/api/arcade/chambres', (req, res) => {
+  const user = authUser(req);
+  if (!user) return res.status(401).json({ error: 'Session expirée.' });
+  if (!(isPublic('arcade') && isPublic('arcade2')) && !isAdmin(user)) return res.status(403).json({ error: 'Bientôt disponible.' });
+  res.json({ board: arcadeBoard2(), best: user.arcade?.best2 ?? 0, today: arcadeToday(user), cap: ARCADE_CAP });
+});
+
+app.post('/api/arcade/chambres/score', (req, res) => {
+  const user = authUser(req);
+  if (!user) return res.status(401).json({ error: 'Session expirée.' });
+  if (!(isPublic('arcade') && isPublic('arcade2')) && !isAdmin(user)) return res.status(403).json({ error: 'Bientôt disponible.' });
+  const score = Math.floor(Number(req.body?.score));
+  const time = Number(req.body?.time);
+  const now = Date.now();
+  const a = (user.arcade ??= { best: 0, day: todayKey(), earned: 0, last: 0 });
+  if (a.day !== todayKey()) {
+    a.day = todayKey();
+    a.earned = 0;
+  }
+  // at most ~3 doors a second, 40 points each (x4 combo), plus the rare golden ones
+  const plausible = Number.isFinite(score) && Number.isFinite(time) && score >= 0 && time >= 1 && time <= 3600 && score <= time * 90 + 200;
+  const view = () => ({ best: a.best2 ?? 0, today: a.earned, cap: ARCADE_CAP, board: arcadeBoard2(), ...walletView(user) });
+  if (!plausible || now - (a.last2 ?? 0) < 4000) return res.json({ gain: 0, record: false, ...view() });
+  a.last2 = now;
+  const record = score > (a.best2 ?? 0);
+  if (record) a.best2 = score;
+  const gain = Math.max(0, Math.min(Math.floor(score / 25), ARCADE_CAP - a.earned));
+  if (gain > 0) {
+    walletOf(user).coins += gain;
+    a.earned += gain;
+  }
+  saveUsers();
+  res.json({ gain, record, ...view() });
 });
 
 app.post('/api/hobo/buy', (req, res) => {
