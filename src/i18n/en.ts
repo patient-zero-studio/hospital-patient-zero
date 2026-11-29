@@ -1929,6 +1929,19 @@ export const EN: Record<string, string> = {
   "« Patiente : fille, 7 ans. Motif : chute dans l'escalier. » En marge : « Pas de blessure. Pourquoi Moreau la veut-il ? »": "« Patient: girl, 7. Reason: fell down the stairs. » In the margin: « No injury. Why does Moreau want her? »",
   "« J'ai fait 14 allers-retours cette nuit-là. Toujours le même trajet : les urgences, puis le sous-sol. On m'a dit de ne pas poser de questions. Alors j'ai roulé. Vite. Je roule encore. »": "« I made 14 round trips that night. Always the same route: the emergency ward, then the basement. They told me not to ask questions. So I drove. Fast. I'm still driving. »",
   "Une pile de fiches déjà remplies, avec seulement le prénom à ajouter. Signées « Dr Moreau ». Datées du 3 novembre 1987. Il savait combien d'enfants arriveraient.": "A pile of forms already filled in, with only the first name left to add. Signed « Dr Moreau ». Dated 3 November 1987. He knew how many children would come.",
+  // 👑 Admins
+  "👑 Admins": "👑 Admins",
+  "Écris le pseudo d'un joueur pour le nommer admin : il aura tous les boutons de l'onglet Admin, mais pas tes avantages (pièces infinies, tous les skins…). Toi seul peux nommer ou retirer des admins.": "Type a player's username to make them an admin: they get every button of the Admin tab, but not your perks (infinite coins, every skin…). Only you can name or remove admins.",
+  "Pseudo du joueur": "Player's username",
+  "Nommer admin": "Make admin",
+  "Aucun admin nommé pour l'instant.": "No admins named yet.",
+  "Réservé au propriétaire du jeu.": "Only the game's owner can do this.",
+  "Ce compte est propriétaire : il reste admin.": "This account is an owner: it stays admin.",
+  "🎭 Carnaval maintenant": "🎭 Carnival now",
+  "🎸 Fête de la musique maintenant": "🎸 Music Festival now",
+  "🏖️ Vacances d'été maintenant": "🏖️ Summer Holidays now",
+  "🍀 Saint-Patrick maintenant": "🍀 St Patrick's Day now",
+  "🎒 La Rentrée maintenant": "🎒 Back to School now",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */
@@ -2022,4 +2035,8 @@ export const EN_PATTERNS: [RegExp, string][] = [
   [/^Retrouvez les fiches d'admission : (\d+)\/(\d+)$/, "Find the admission forms: $1/$2"],
   [/^Le quai est fermé… il manque des fiches d'admission \((\d+)\/(\d+)\)$/, "The bay is closed… some admission forms are missing ($1/$2)"],
   [/^Le quai des ambulances ne s'ouvre qu'avec le code des fiches d'admission \((\d+)\/(\d+)\)\.$/, "The ambulance bay only opens with the code from the admission forms ($1/$2)."],
+  [/^👑 « (.+) » est maintenant admin\.$/, "👑 « $1 » is now an admin."],
+  [/^« (.+) » n'est plus admin\.$/, "« $1 » is no longer an admin."],
+  [/^Aucun joueur ne s'appelle « (.+) »\.$/, "No player is called « $1 »."],
+  [/^👑 (.+) t'a nommé admin ! Tu as maintenant l'onglet « Admin » dans la boutique\.$/, "👑 $1 made you an admin! You now have the « Admin » tab in the shop."],
 ];

@@ -1872,6 +1872,19 @@ export const RO: Record<string, string> = {
   "« Patiente : fille, 7 ans. Motif : chute dans l'escalier. » En marge : « Pas de blessure. Pourquoi Moreau la veut-il ? »": "« Pacientă: fată, 7 ani. Motiv: căzătură pe scări. » Pe margine: « Nicio rană. De ce o vrea Moreau? »",
   "« J'ai fait 14 allers-retours cette nuit-là. Toujours le même trajet : les urgences, puis le sous-sol. On m'a dit de ne pas poser de questions. Alors j'ai roulé. Vite. Je roule encore. »": "« Am făcut 14 drumuri dus-întors în noaptea aceea. Mereu același traseu: urgențele, apoi subsolul. Mi s-a spus să nu pun întrebări. Așa că am mers. Repede. Încă merg. »",
   "Une pile de fiches déjà remplies, avec seulement le prénom à ajouter. Signées « Dr Moreau ». Datées du 3 novembre 1987. Il savait combien d'enfants arriveraient.": "Un teanc de fișe deja completate, cu doar prenumele de adăugat. Semnate « Dr. Moreau ». Datate 3 noiembrie 1987. Știa câți copii vor veni.",
+  // 👑 Admins
+  "👑 Admins": "👑 Administratori",
+  "Écris le pseudo d'un joueur pour le nommer admin : il aura tous les boutons de l'onglet Admin, mais pas tes avantages (pièces infinies, tous les skins…). Toi seul peux nommer ou retirer des admins.": "Scrie numele unui jucător ca să-l numești administrator: va avea toate butoanele din fila Admin, dar nu și avantajele tale (monede infinite, toate skin-urile…). Doar tu poți numi sau scoate administratori.",
+  "Pseudo du joueur": "Numele jucătorului",
+  "Nommer admin": "Numește admin",
+  "Aucun admin nommé pour l'instant.": "Niciun administrator numit deocamdată.",
+  "Réservé au propriétaire du jeu.": "Doar proprietarul jocului poate face asta.",
+  "Ce compte est propriétaire : il reste admin.": "Acest cont e proprietar: rămâne admin.",
+  "🎭 Carnaval maintenant": "🎭 Carnaval acum",
+  "🎸 Fête de la musique maintenant": "🎸 Sărbătoarea muzicii acum",
+  "🏖️ Vacances d'été maintenant": "🏖️ Vacanța de vară acum",
+  "🍀 Saint-Patrick maintenant": "🍀 Sfântul Patrick acum",
+  "🎒 La Rentrée maintenant": "🎒 Începerea școlii acum",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [
@@ -1964,4 +1977,8 @@ export const RO_PATTERNS: [RegExp, string][] = [
   [/^Retrouvez les fiches d'admission : (\d+)\/(\d+)$/, "Găsiți fișele de internare: $1/$2"],
   [/^Le quai est fermé… il manque des fiches d'admission \((\d+)\/(\d+)\)$/, "Rampa e închisă… lipsesc fișe de internare ($1/$2)"],
   [/^Le quai des ambulances ne s'ouvre qu'avec le code des fiches d'admission \((\d+)\/(\d+)\)\.$/, "Rampa ambulanțelor se deschide doar cu codul de pe fișele de internare ($1/$2)."],
+  [/^👑 « (.+) » est maintenant admin\.$/, "👑 « $1 » e acum administrator."],
+  [/^« (.+) » n'est plus admin\.$/, "« $1 » nu mai e administrator."],
+  [/^Aucun joueur ne s'appelle « (.+) »\.$/, "Niciun jucător nu se numește « $1 »."],
+  [/^👑 (.+) t'a nommé admin ! Tu as maintenant l'onglet « Admin » dans la boutique\.$/, "👑 $1 te-a numit administrator! Acum ai fila « Admin » în magazin."],
 ];

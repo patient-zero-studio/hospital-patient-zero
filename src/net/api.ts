@@ -38,6 +38,8 @@ export interface WalletView {
   nextReset: number;
   /** admin account: infinite coins, can gift coins */
   admin?: boolean;
+  /** 👑 the game's owner: can name other admins */
+  owner?: boolean;
   /** free daily gift not opened yet today */
   dailyAvailable?: boolean;
   /** consecutive days (1..7) */
@@ -575,6 +577,14 @@ export const api = {
   adminCodeDelete: (token: string, code: string): Promise<{ message: string; codes: GiftCodeView[] }> => post('/api/admin/codes/delete', { code }, token),
 
   // ---- Admin ----
+  /** 👑 owner: the admins named by username */
+  async adminList(token: string): Promise<{ admins: string[] }> {
+    const res = await fetch('/api/admin/admins', { headers: { Authorization: `Bearer ${token}` } });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error ?? 'Erreur');
+    return j;
+  },
+  setAdmin: (token: string, username: string, on: boolean): Promise<{ admins: string[]; name: string }> => post('/api/admin/admins', { username, on }, token),
   async adminUsers(token: string): Promise<AdminUser[]> {
     const res = await fetch('/api/admin/users', { headers: { Authorization: `Bearer ${token}` } });
     const data = await res.json().catch(() => ({}));

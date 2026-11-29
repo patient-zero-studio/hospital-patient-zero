@@ -76,6 +76,67 @@ Ils verront la fenêtre « Nouvelle mise à jour » à leur prochaine visite.`))
   );
 };
 
+/** 👑 Owner: give a username to make that player an admin (or take it back). */
+const AdminsPanel: React.FC<{ token: string }> = ({ token }) => {
+  const [list, setList] = useState<string[]>([]);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    api.adminList(token).then((r) => setList(r.admins)).catch(() => {});
+  }, [token]);
+  const set = async (who: string, on: boolean) => {
+    if (!who.trim()) return;
+    if (on && !window.confirm(`Nommer « ${who.trim()} » admin ?\n\nIl aura l'onglet Admin et tous ses boutons (mises à jour, événements, joueurs…), mais pas tes avantages (pièces infinies, tous les skins).`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api.setAdmin(token, who.trim(), on);
+      setList(r.admins);
+      setName('');
+      setMsg({ ok: true, text: on ? `👑 « ${r.name} » est maintenant admin.` : `« ${r.name} » n'est plus admin.` });
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mb-5 p-3 border-2 border-amber-700 bg-amber-950/20">
+      <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-amber-400 mb-1">👑 Admins</div>
+      <p className="text-[10px] font-mono text-zinc-500 mb-2">Écris le pseudo d'un joueur pour le nommer admin : il aura tous les boutons de l'onglet Admin, mais pas tes avantages (pièces infinies, tous les skins…). Toi seul peux nommer ou retirer des admins.</p>
+      <div className="flex gap-2 mb-2">
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && set(name, true)}
+          placeholder="Pseudo du joueur"
+          maxLength={16}
+          className="flex-1 min-w-0 px-2 py-2 bg-black border border-zinc-700 text-zinc-100 text-xs font-mono focus:border-amber-500 outline-none"
+        />
+        <button disabled={busy || !name.trim()} onClick={() => set(name, true)} className="px-3 py-2 border border-amber-500 text-amber-200 text-[11px] font-mono font-bold uppercase tracking-widest hover:bg-amber-900/40 disabled:opacity-40">
+          {busy ? '…' : 'Nommer admin'}
+        </button>
+      </div>
+      {list.length ? (
+        <div className="flex flex-wrap gap-1.5">
+          {list.map((a) => (
+            <span key={a} className="flex items-center gap-1.5 px-2 py-1 border border-zinc-700 bg-black/40 text-[11px] font-mono text-zinc-200">
+              👑 {a}
+              <button disabled={busy} onClick={() => window.confirm(`Retirer « ${a} » des admins ?`) && set(a, false)} className="text-red-400 hover:text-red-300" title="Retirer">
+                ✕
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="text-[10px] font-mono text-zinc-600">Aucun admin nommé pour l'instant.</p>
+      )}
+      {msg && <p className={`text-[11px] font-mono mt-2 ${msg.ok ? 'text-emerald-400' : 'text-red-400'}`}>{msg.text}</p>}
+    </div>
+  );
+};
+
 /** Admin: start or stop an event (Christmas / Halloween…) for every player. */
 const SeasonSwitch: React.FC<{ value: SeasonSetting; onSet: (s: SeasonSetting) => Promise<void> }> = ({ value, onSet }) => {
   const [busy, setBusy] = useState(false);
@@ -87,6 +148,11 @@ const SeasonSwitch: React.FC<{ value: SeasonSetting; onSet: (s: SeasonSetting) =
     ['valentin', '💘 Saint-Valentin maintenant'],
     ['poisson', "🐟 Poisson d'avril maintenant"],
     ['chevaliers', '⚔️ Tournoi des Chevaliers'],
+    ['carnaval', '🎭 Carnaval maintenant'],
+    ['musique', '🎸 Fête de la musique maintenant'],
+    ['ete', "🏖️ Vacances d'été maintenant"],
+    ['patrick', '🍀 Saint-Patrick maintenant'],
+    ['rentree', '🎒 La Rentrée maintenant'],
     ['off', '⛔ Aucun événement'],
   ];
   return (
@@ -1154,6 +1220,7 @@ export const ShopMenu: React.FC<Props> = ({ username, wallet, onBuy, onOpenBox, 
             )}
             {tab === 'admin' && wallet.admin && token && (
               <>
+                {wallet.owner && <AdminsPanel token={token} />}
                 <ReleaseSwitch token={token} />
                 <AdminDashboard token={token} />
                 {onBoost && <BoostSwitch boost={wallet.boost} onBoost={onBoost} />}

@@ -36,7 +36,7 @@ export const MusicMenu: React.FC<Props> = ({ token, wallet, onWallet, onClose })
     level: wallet?.level?.level ?? 1,
     ach: wallet?.ach?.done ?? {},
     owned: wallet?.tracks ?? [],
-    admin: wallet?.admin,
+    admin: wallet?.owner,
   };
 
   const listen = (id: string) => {
