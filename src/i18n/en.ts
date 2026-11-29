@@ -2009,13 +2009,6 @@ export const EN: Record<string, string> = {
   "🟡 Or massif": "🟡 Solid gold",
   "⚫ Chrome noir": "⚫ Black chrome",
   "👻 Fantôme": "👻 Ghost",
-  // 🧭 New menu
-  "Événements": "Events",
-  "Partie": "Game",
-  "Mon compte": "My account",
-  "Extras": "Extras",
-  "Nouveau menu": "New menu",
-  "Le menu principal refait : tout rangé dans des panneaux (Mon compte, Extras, Partie, Autres modes), plus rien ne se chevauche": "The main menu redone: everything tidied into panels (My account, Extras, Game, Other modes), nothing overlaps any more",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */

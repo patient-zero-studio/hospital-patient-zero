@@ -1952,13 +1952,6 @@ export const RO: Record<string, string> = {
   "🟡 Or massif": "🟡 Aur masiv",
   "⚫ Chrome noir": "⚫ Crom negru",
   "👻 Fantôme": "👻 Fantomă",
-  // 🧭 New menu
-  "Événements": "Evenimente",
-  "Partie": "Joc",
-  "Mon compte": "Contul meu",
-  "Extras": "Extra",
-  "Nouveau menu": "Meniu nou",
-  "Le menu principal refait : tout rangé dans des panneaux (Mon compte, Extras, Partie, Autres modes), plus rien ne se chevauche": "Meniul principal refăcut: totul aranjat în panouri (Contul meu, Extra, Joc, Alte moduri), nimic nu se mai suprapune",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [

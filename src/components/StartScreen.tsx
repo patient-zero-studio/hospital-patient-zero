@@ -128,8 +128,6 @@ interface StartScreenProps {
   onLabo?: () => void;
   /** 🎨 Robots 2 */
   onRobot?: () => void;
-  /** 🧭 the new tidy menu (switch « menu2 ») */
-  menu2?: boolean;
   /** 🔧 L'Atelier (permanent upgrades) */
   onAtelier?: () => void;
   /** 📋 daily quests (number still to do) */
@@ -279,7 +277,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onCards,
   onLabo,
   onRobot,
-  menu2 = false,
   onAtelier,
   onQuests,
   questsLeft = 0,
@@ -509,7 +506,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   const chapterCard = (
     <button
       onClick={() => setPicker(true)}
-      className={`chunky relative overflow-hidden text-left text-white w-full px-3 py-2 ${menu2 ? 'h-[88px]' : 'h-[92px] short:h-[64px] wide:w-[250px] short:w-[190px] short:py-1.5'}`}
+      className="chunky relative overflow-hidden text-left text-white h-[92px] short:h-[64px] w-full wide:w-[250px] short:w-[190px] px-3 py-2 short:py-1.5"
       style={{ background: cur.color }}
       title="Changer de chapitre et de difficulté"
     >
@@ -522,7 +519,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   const diffCard = (
     <button
       onClick={() => setPicker(true)}
-      className={`chunky flex flex-col items-center justify-center text-white w-full px-2 ${menu2 ? 'h-[46px] !flex-row gap-3' : 'h-[92px] short:h-[64px] wide:w-[130px] short:w-[100px]'}`}
+      className="chunky flex flex-col items-center justify-center text-white h-[92px] short:h-[64px] w-full wide:w-[130px] short:w-[100px] px-2"
       style={{ background: heat[difficulty - 1] }}
       title={diff.description}
     >
@@ -534,7 +531,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   const playBtn = (
     <button
       onClick={onStartGame}
-      className={`chunky menu-pulse w-full flex flex-col items-center justify-center text-white !rounded-[20px] ${menu2 ? 'h-[84px]' : 'h-[96px] short:h-[64px]'}`}
+      className="chunky menu-pulse w-full h-[96px] short:h-[64px] flex flex-col items-center justify-center text-white !rounded-[20px]"
       style={{ background: 'linear-gradient(#8f0c0c, #3d0303)', borderColor: '#d11a1a' }}
     >
       <span className="font-game outl-lg text-[42px] short:text-[30px] leading-none tracking-[0.18em] text-red-50">JOUER</span>
@@ -544,9 +541,25 @@ export const StartScreen: React.FC<StartScreenProps> = ({
     </button>
   );
 
-  // 🧭 New menu: tidy panels
-  const topBarInner = (
-    <>
+  return (
+    <div className="fixed inset-0 z-50 select-none overflow-y-auto overflow-x-hidden">
+      {/* Dark vignette over the 3D hospital, slow red light rays behind the character */}
+      <div className="fixed inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 55%, rgba(40,6,6,0.55) 0%, rgba(0,0,0,0.82) 60%, rgba(0,0,0,0.96) 100%)' }} />
+      <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-60">
+        <div
+          className="absolute left-1/2 top-[52%] w-[1600px] h-[1600px] -ml-[800px] -mt-[800px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(150,0,0,0.35) 0%, rgba(80,0,0,0.15) 25%, transparent 45%)',
+            maskImage: 'radial-gradient(circle, #000 0%, transparent 45%)',
+            WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 45%)',
+          }}
+        />
+      </div>
+      {season && <SeasonalOverlay season={season} />}
+
+      <div className="relative min-h-full wide:h-full wide:min-h-[560px] short:min-h-[360px] flex flex-col gap-3 p-3 wide:block wide:p-0">
+        {/* ── Top bar ── */}
+        <header className="wide:absolute wide:top-3 short:top-2 wide:left-4 wide:right-4 z-20 flex items-start justify-between gap-2">
           <div className="chunky flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 text-white !rounded-2xl min-w-0" style={{ background: 'rgba(10,10,14,0.85)' }}>
             <button
               onClick={onCustomize}
@@ -624,33 +637,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               <Settings className="w-5 h-5" />
             </TopBtn>
           </div>
-    </>
-  );
-  const topBar = <header className="z-20 flex items-start justify-between gap-2">{topBarInner}</header>;
-  const panel = 'rounded-2xl border border-red-950/70 bg-black/60 backdrop-blur-[3px] p-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)]';
-  const panelTitle = 'mb-2 px-0.5 font-game outl text-[11px] tracking-[0.3em] uppercase text-red-500/90';
-
-  return (
-    <div className="fixed inset-0 z-50 select-none overflow-y-auto overflow-x-hidden">
-      {/* Dark vignette over the 3D hospital, slow red light rays behind the character */}
-      <div className="fixed inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 55%, rgba(40,6,6,0.55) 0%, rgba(0,0,0,0.82) 60%, rgba(0,0,0,0.96) 100%)' }} />
-      <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-60">
-        <div
-          className="absolute left-1/2 top-[52%] w-[1600px] h-[1600px] -ml-[800px] -mt-[800px]"
-          style={{
-            background: 'radial-gradient(circle, rgba(150,0,0,0.35) 0%, rgba(80,0,0,0.15) 25%, transparent 45%)',
-            maskImage: 'radial-gradient(circle, #000 0%, transparent 45%)',
-            WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 45%)',
-          }}
-        />
-      </div>
-      {season && <SeasonalOverlay season={season} />}
-
-      {menu2 ? null : (
-      <div className="relative min-h-full wide:h-full wide:min-h-[560px] short:min-h-[360px] flex flex-col gap-3 p-3 wide:block wide:p-0">
-        {/* ── Top bar ── */}
-        <header className="wide:absolute wide:top-3 short:top-2 wide:left-4 wide:right-4 z-20 flex items-start justify-between gap-2">
-          {topBarInner}
         </header>
 
         {/* ── Centre: title + your character ── */}
@@ -700,74 +686,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         {/* Big screens: daily line under the character */}
         <p className="hidden wide:block short:hidden absolute left-1/2 -translate-x-1/2 bottom-3 w-[min(30vw,360px)] text-center text-[11px] italic text-red-300/70 font-serif pointer-events-none">« {daily} »</p>
       </div>
-      )}
-      {menu2 && (
-        <div className="relative min-h-full flex flex-col gap-3 p-3 big:h-full big:min-h-[600px] big:p-4 big:gap-4">
-          {topBar}
-          <main className="flex flex-col gap-3 big:flex-1 big:min-h-0 big:grid big:grid-cols-[minmax(200px,240px)_minmax(0,1fr)_minmax(260px,300px)] big:gap-4">
-            {/* ── Centre: title + your character ── */}
-            <section className="order-1 big:order-2 relative flex flex-col min-h-0">
-              <div className="text-center pointer-events-none">
-                <h1 className="title-flicker font-serif font-black text-[44px] big:text-[60px] leading-none text-zinc-100 tracking-[0.14em] drop-shadow-[0_0_26px_rgba(200,0,0,0.75)]">
-                  HOSPITAL
-                  {season && <span className="ml-1 text-[0.6em] align-top">{season === 'noel' ? '🎅' : SEASON_INFO[season].emoji}</span>}
-                </h1>
-                <span className="inline-block mt-1.5 px-3 py-0.5 border border-red-800 bg-black/70 font-game text-[12px] text-red-500 tracking-[0.4em]">PATIENT ZÉRO</span>
-              </div>
-              <div className="relative h-[300px] big:h-auto big:flex-1 big:min-h-[240px]">
-                <MenuStage look={look} emotes={emotes} />
-              </div>
-              <div className="flex flex-col items-center gap-2">
-                {onCustomize && (
-                  <button onClick={onCustomize} className="chunky h-9 px-4 font-game outl text-[13px] text-white !rounded-xl whitespace-nowrap" style={{ background: C.night }}>
-                    <Shirt className="inline w-4 h-4 -mt-0.5 mr-1 text-red-500" />Personnaliser
-                  </button>
-                )}
-                <p className="hidden big:block text-center text-[11px] italic text-red-300/70 font-serif max-w-[360px]">« {daily} »</p>
-              </div>
-            </section>
-
-            {/* ── Right: what to play ── */}
-            <div className="order-2 big:order-3 flex flex-col gap-3 min-h-0 big:overflow-y-auto big:pr-1 pz-scroll">
-              {eventCards.length > 0 && (
-                <div className={panel}>
-                  <div className={panelTitle}>Événements</div>
-                  <div className="flex flex-col gap-2">{eventCards}</div>
-                </div>
-              )}
-              <div className={panel}>
-                <div className={panelTitle}>Partie</div>
-                <div className="flex flex-col gap-2 mb-2">
-                  {chapterCard}
-                  {diffCard}
-                </div>
-                {playBtn}
-              </div>
-              <div className={panel}>
-                <div className={panelTitle}>Autres modes</div>
-                <div className="grid grid-cols-2 gap-2">{modeChips}</div>
-              </div>
-            </div>
-
-            {/* ── Left: everything else ── */}
-            <div className="order-3 big:order-1 flex flex-col gap-3 min-h-0 big:overflow-y-auto big:pr-1 pz-scroll">
-              <div className={panel}>
-                <div className={panelTitle}>Mon compte</div>
-                <nav className="grid grid-cols-4 sm:grid-cols-6 big:grid-cols-2 gap-2">{leftButtons}</nav>
-              </div>
-              <div className={panel}>
-                <div className={panelTitle}>Extras</div>
-                <div className="grid grid-cols-4 sm:grid-cols-6 big:grid-cols-3 gap-2">{rightButtons}</div>
-              </div>
-            </div>
-          </main>
-          <div className="big:hidden text-center pt-1 pb-4 space-y-2">
-            <p className="text-[12px] italic text-red-300/80 font-serif">« {daily} »</p>
-            {touch && <p className="text-[11px] text-zinc-500">📱 Tiens ton téléphone en paysage : le jeu passe en plein écran.</p>}
-            <InstallButton />
-          </div>
-        </div>
-      )}
 
       {/* ── Chapter & difficulty picker ── */}
       {picker && (

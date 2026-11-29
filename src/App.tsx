@@ -1744,7 +1744,6 @@ export default function App() {
           onCards={session && canSee('cartes') ? () => setCardsOpen(true) : undefined}
           onLabo={session && canSee('labo') ? () => setLaboOpen(true) : undefined}
           onRobot={session && canSee('robots') && canSee('robots2') ? () => setRobotOpen(true) : undefined}
-          menu2={canSee('menu2')}
           onAtelier={session ? () => setAtelierOpen(true) : () => setMpOpen(true)}
           onQuests={session ? () => setQuestsOpen(true) : () => setMpOpen(true)}
           questsLeft={wallet?.quests ? wallet.quests.list.filter((q) => !q.done).length : 0}

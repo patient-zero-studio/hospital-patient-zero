@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo' | 'robots2' | 'menu2';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo' | 'robots2';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,12 +14,6 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
-  {
-    id: 'menu2',
-    emoji: '🧭',
-    name: 'Nouveau menu',
-    what: "Le menu principal refait : tout rangé dans des panneaux (Mon compte, Extras, Partie, Autres modes), plus rien ne se chevauche",
-  },
   {
     id: 'robots2',
     emoji: '🎨',
