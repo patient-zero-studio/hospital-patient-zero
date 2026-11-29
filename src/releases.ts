@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo' | 'robots2' | 'dossier';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo' | 'robots2' | 'dossier' | 'garde';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,12 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'garde',
+    emoji: '🗓️',
+    name: 'Mise à jour de la Garde de nuit',
+    what: "Un calendrier de 28 jours : une récompense par jour de connexion, la flamme 🔥 (+10 % par jour d'affilée) et un coffre avec un skin les jours 7, 14, 21 et 28",
+  },
   {
     id: 'dossier',
     emoji: '📋',

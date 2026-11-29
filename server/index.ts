@@ -59,6 +59,7 @@ import { LEVEL_SKINS, PASS_TIERS, PASS_XP_PER_TIER, nextWeek, passEnds, passKey,
 import { BOXES, SUPPLY_NAMES, TIER_LABEL, TIER_PRICE, cosmetic as cosmeticById } from '../src/economy.ts';
 import { CATALOG, GIFT_SKINS, STORY_SKINS, isLegendary } from '../src/economy.ts';
 import { sanitizeDossier } from '../src/dossier.ts';
+import { CHEST_DAYS, GARDE_DAYS, flameBonus, gardeCoins, gardeXp, sanitizeGarde, yesterdayKey } from '../src/garde.ts';
 import { PAINT_BY_ID, isPaintId, sanitizeRobot } from '../src/robotPaints.ts';
 import { MAX_POTION, POTION_BY_KIND, POTION_CARRY, isPotionKind, sanitizeLabo } from '../src/potions.ts';
 import { CARD_BY_ID, SETS, craftCard, drawCard, recycleDupes, sanitizeCollection, setProgress, type CardSet } from '../src/cards.ts';
@@ -183,6 +184,8 @@ interface User {
   robot?: unknown;
   /** 📋 Dossier update: the player's own statistics */
   dossier?: unknown;
+  /** 🗓️ Garde de nuit update: the 28-day login calendar */
+  garde?: unknown;
   /** 👑 the wallet before being named admin (given back when the admin is removed) */
   adminBackup?: { coins: number; treats: unknown; owned: string[] };
   /** 🕹️ Arcade update: best score at « Couloir 0 », coins won today */
@@ -1849,6 +1852,67 @@ app.post('/api/shop/festbox', (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// 🗓️ Garde de nuit: one reward a day, a 28-day calendar, a flame for days in a row
+const gardeView = (u: User) => {
+  const g = sanitizeGarde(u.garde);
+  const today = todayKey();
+  // the flame only stays lit if you came yesterday (or already today)
+  const streakNow = g.last === today || g.last === yesterdayKey() ? g.streak : 0;
+  return { garde: g, ready: g.last !== today, streakNow };
+};
+const gardeGate = (req: express.Request, res: express.Response) => {
+  const user = authUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Session expirée.' });
+    return null;
+  }
+  if (!isPublic('garde') && !isAdmin(user)) {
+    res.status(403).json({ error: 'Bientôt disponible.' });
+    return null;
+  }
+  return user;
+};
+app.get('/api/garde', (req, res) => {
+  const user = gardeGate(req, res);
+  if (user) res.json(gardeView(user));
+});
+app.post('/api/garde/claim', (req, res) => {
+  const user = gardeGate(req, res);
+  if (!user) return;
+  const g = sanitizeGarde(user.garde);
+  const today = todayKey();
+  if (g.last === today) return res.status(400).json({ error: 'Tu as déjà pris ta récompense aujourd’hui. Reviens demain !' });
+  g.streak = g.last === yesterdayKey() ? g.streak + 1 : 1;
+  if (g.day >= GARDE_DAYS) {
+    g.day = 0;
+    g.cycles++;
+  }
+  const d = g.day + 1;
+  const bonus = flameBonus(g.streak);
+  let coins = Math.round((gardeCoins(d) * (100 + bonus)) / 100);
+  const xp = gardeXp(d);
+  const w = walletOf(user);
+  let skin: string | undefined;
+  if (CHEST_DAYS.includes(d)) {
+    // a skin you don't own yet, from the ones sold in the shop
+    const tiers = d === GARDE_DAYS ? ['style', 'exclusif'] : ['moyen', 'style'];
+    const pool = CATALOG.filter((c) => !c.season && !c.calendarOnly && !c.unlock && (!c.release || isPublic(c.release)) && tiers.includes(c.tier) && !w.owned.includes(c.id));
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) {
+      w.owned.push(pick.id);
+      skin = pick.name;
+    } else coins += 500;
+  }
+  w.coins += coins;
+  addXp(user, xp);
+  g.day = d;
+  g.last = today;
+  user.garde = g;
+  saveUsers();
+  console.log(`[garde] ${user.username} nuit ${d} (flamme ${g.streak})`);
+  res.json({ result: { day: d, coins, xp, bonus, skin }, ...gardeView(user), ...walletView(user) });
+});
+
 // 📋 Dossier: your own statistics
 app.get('/api/dossier', (req, res) => {
   const user = authUser(req);

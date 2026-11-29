@@ -128,6 +128,10 @@ interface StartScreenProps {
   onLabo?: () => void;
   /** 🎨 Robots 2 */
   onRobot?: () => void;
+  /** 🗓️ Garde de nuit update */
+  onGarde?: () => void;
+  gardeReady?: boolean;
+  gardeStreak?: number;
   /** 🔧 L'Atelier (permanent upgrades) */
   onAtelier?: () => void;
   /** 📋 daily quests (number still to do) */
@@ -277,6 +281,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onCards,
   onLabo,
   onRobot,
+  onGarde,
+  gardeReady = false,
+  gardeStreak = 0,
   onAtelier,
   onQuests,
   questsLeft = 0,
@@ -405,6 +412,15 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         <button onClick={onTutorial} className="chunky w-full text-left px-3 py-2 text-white !border-red-600" style={{ background: '#3a0707' }}>
           <span className="flex items-center gap-1.5 font-game outl text-[15px] leading-tight"><GraduationCap className="w-4 h-4 text-red-400" /> Nouveau ? Tutoriel</span>
           <span className="block text-[11px] text-red-100/70">2 min pour apprendre à survivre</span>
+        </button>
+      ),
+    onGarde && (
+        <button onClick={onGarde} className={`chunky w-full text-left px-3 py-2 text-white ${gardeReady ? '!border-amber-400 menu-pulse' : ''}`} style={{ background: gardeReady ? '#3a2404' : '#140e06' }}>
+          <span className="flex items-center justify-between gap-2">
+            <span className="font-game outl text-[15px] leading-tight">🗓️ Garde de nuit</span>
+            <span className="font-game outl text-[12px] text-orange-300">{`🔥 ${gardeStreak}`}</span>
+          </span>
+          <span className={`block text-[11px] font-bold ${gardeReady ? 'text-amber-300' : 'text-zinc-400'}`}>{gardeReady ? '🎁 Ta récompense du jour t\'attend !' : 'Reviens demain pour la nuit suivante'}</span>
         </button>
       ),
     boostLeft && boost && (

@@ -35,6 +35,7 @@ import { ACHIEVEMENTS, achReleased } from './achievements';
 import { CardsMenu } from './components/CardsMenu';
 import { LaboMenu } from './components/LaboMenu';
 import { RobotMenu } from './components/RobotMenu';
+import { GardeMenu } from './components/GardeMenu';
 import { CARD_BY_ID } from './cards';
 import { endingKey } from './gallery';
 import { STORY_DOC_IDS, storyDocsFound } from './galleryDocs';
@@ -1286,6 +1287,27 @@ export default function App() {
   const [cardsOpen, setCardsOpen] = useState(false);
   const [laboOpen, setLaboOpen] = useState(false);
   const [robotOpen, setRobotOpen] = useState(false);
+  // 🗓️ Garde de nuit: the calendar opens by itself once per visit when a reward waits
+  const [gardeOpen, setGardeOpen] = useState(false);
+  const [garde, setGarde] = useState<{ ready: boolean; streak: number } | null>(null);
+  const gardeAuto = useRef(false);
+  const gardeOn = canSee('garde');
+  useEffect(() => {
+    if (!session || !gardeOn) {
+      setGarde(null);
+      return;
+    }
+    api
+      .garde(session.token)
+      .then((r) => {
+        setGarde({ ready: r.ready, streak: r.streakNow });
+        if (r.ready && !gardeAuto.current) {
+          gardeAuto.current = true;
+          setGardeOpen(true);
+        }
+      })
+      .catch(() => {});
+  }, [session, gardeOn]);
   const [atelierOpen, setAtelierOpen] = useState(false);
   const [rankedOpen, setRankedOpen] = useState(false);
   /** 🖼️ Documents picked up (and the ending reached) go to the gallery */
@@ -1744,6 +1766,9 @@ export default function App() {
           onCards={session && canSee('cartes') ? () => setCardsOpen(true) : undefined}
           onLabo={session && canSee('labo') ? () => setLaboOpen(true) : undefined}
           onRobot={session && canSee('robots') && canSee('robots2') ? () => setRobotOpen(true) : undefined}
+          onGarde={session && garde ? () => setGardeOpen(true) : undefined}
+          gardeReady={!!garde?.ready}
+          gardeStreak={garde?.streak ?? 0}
           onAtelier={session ? () => setAtelierOpen(true) : () => setMpOpen(true)}
           onQuests={session ? () => setQuestsOpen(true) : () => setMpOpen(true)}
           questsLeft={wallet?.quests ? wallet.quests.list.filter((q) => !q.done).length : 0}
@@ -1949,6 +1974,17 @@ export default function App() {
             setWallet(await api.upgrade(s.token, id));
           }}
           onClose={() => setAtelierOpen(false)}
+        />
+      )}
+      {gardeOpen && session && !isPlaying && (
+        <GardeMenu
+          token={session.token}
+          onWallet={setWallet}
+          onReady={(ready) => setGarde((g) => (g ? { ...g, ready } : g))}
+          onClose={() => {
+            setGardeOpen(false);
+            api.garde(session.token).then((r) => setGarde({ ready: r.ready, streak: r.streakNow })).catch(() => {});
+          }}
         />
       )}
       {robotOpen && session && !isPlaying && (

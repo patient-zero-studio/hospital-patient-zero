@@ -311,6 +311,14 @@ const writeToken = (t: string | null) => {
   }
 };
 
+/** 🗓️ the night watch calendar, as the server sends it */
+export interface GardeView {
+  garde: import('../garde').GardeData;
+  ready: boolean;
+  streakNow: number;
+  result?: { day: number; coins: number; xp: number; bonus: number; skin?: string };
+}
+
 const post = async (url: string, body: unknown, token?: string) => {
   const res = await fetch(url, {
     method: 'POST',
@@ -440,6 +448,14 @@ export const api = {
   /** 🎁 a festive box (Shop update), bought with coins */
   openFestBox: (token: string, season: string): Promise<WalletView & { result: BoxResult }> => post('/api/shop/festbox', { season }, token),
   buyGoods: (token: string, kind: string): Promise<WalletView> => post('/api/hobo/buy', { kind }, token),
+  /** 🗓️ Garde de nuit update */
+  async garde(token: string): Promise<GardeView> {
+    const res = await fetch('/api/garde', { headers: { Authorization: `Bearer ${token}` } });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error ?? 'Erreur');
+    return j;
+  },
+  gardeClaim: (token: string): Promise<GardeView & WalletView> => post('/api/garde/claim', {}, token),
   /** 📋 Dossier update */
   async dossier(token: string): Promise<{ dossier: import('../dossier').Dossier; createdAt?: string; level: number; ach: number }> {
     const res = await fetch('/api/dossier', { headers: { Authorization: `Bearer ${token}` } });

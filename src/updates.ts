@@ -26,6 +26,18 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-garde',
+    release: 'garde',
+    name: 'Nouvelle mise à jour de la Garde de nuit',
+    date: 'Hiver 2026',
+    added: [
+      "🗓️ La Garde de nuit : un calendrier de 28 nuits. Reviens chaque jour pour récupérer ta récompense : des pièces de plus en plus grosses et de l'XP.",
+      "🔥 La flamme : chaque jour d'affilée ajoute +10 % de pièces, jusqu'à +100 % ! Si tu rates un jour, la flamme s'éteint… mais tu ne perds jamais ta place dans le calendrier.",
+      "🎁 Nuits 7, 14, 21 et 28 : un coffre de garde avec plein de pièces et un skin de la boutique que tu n'as pas encore (un skin stylé ou exclusif la 28e nuit !).",
+      "✨ Le calendrier s'ouvre tout seul quand ta récompense t'attend, et une carte « Garde de nuit » apparaît dans le menu.",
+    ],
+  },
+  {
     id: '2026-dossier',
     release: 'dossier',
     name: 'Nouvelle mise à jour du Dossier médical',

@@ -1968,6 +1968,23 @@ export const RO: Record<string, string> = {
   "🗝️ Évadé récidiviste": "🗝️ Evadat recidivist",
   "🎖️ Vétéran du service": "🎖️ Veteranul secției",
   "👑 Légende de l'hôpital": "👑 Legenda spitalului",
+  // 🗓️ Garde de nuit
+  "Chaque nuit compte": "Fiecare noapte contează",
+  "🗓️ La Garde de nuit": "🗓️ Garda de noapte",
+  "🗓️ Garde de nuit": "🗓️ Garda de noapte",
+  "🎁 Ta récompense du jour t'attend !": "🎁 Recompensa de azi te așteaptă!",
+  "Reviens demain pour la nuit suivante": "Revino mâine pentru noaptea următoare",
+  "Tu as déjà pris ta récompense aujourd'hui. Reviens demain pour la nuit suivante !": "Ți-ai luat deja recompensa azi. Revino mâine pentru noaptea următoare!",
+  "Tu as déjà pris ta récompense aujourd’hui. Reviens demain !": "Ți-ai luat deja recompensa azi. Revino mâine!",
+  "Reviens demain pour garder ta flamme allumée 🔥": "Revino mâine ca să-ți ții flacăra aprinsă 🔥",
+  "Une récompense par jour. Si tu rates un jour, la flamme s'éteint mais tu gardes ta place dans le calendrier. Nuits 7, 14, 21 et 28 : un coffre avec un skin que tu n'as pas.": "O recompensă pe zi. Dacă ratezi o zi, flacăra se stinge, dar îți păstrezi locul în calendar. Nopțile 7, 14, 21 și 28: un cufăr cu un skin pe care nu-l ai.",
+  "Mise à jour de la Garde de nuit": "Actualizarea Gărzii de noapte",
+  "Nouvelle mise à jour de la Garde de nuit": "Noua actualizare a Gărzii de noapte",
+  "Un calendrier de 28 jours : une récompense par jour de connexion, la flamme 🔥 (+10 % par jour d'affilée) et un coffre avec un skin les jours 7, 14, 21 et 28": "Un calendar de 28 de zile: o recompensă pentru fiecare zi în care intri, flacăra 🔥 (+10 % pe zi la rând) și un cufăr cu un skin în zilele 7, 14, 21 și 28",
+  "🗓️ La Garde de nuit : un calendrier de 28 nuits. Reviens chaque jour pour récupérer ta récompense : des pièces de plus en plus grosses et de l'XP.": "🗓️ Garda de noapte: un calendar de 28 de nopți. Revino în fiecare zi pentru recompensă: tot mai multe monede și XP.",
+  "🔥 La flamme : chaque jour d'affilée ajoute +10 % de pièces, jusqu'à +100 % ! Si tu rates un jour, la flamme s'éteint… mais tu ne perds jamais ta place dans le calendrier.": "🔥 Flacăra: fiecare zi la rând adaugă +10 % monede, până la +100 %! Dacă ratezi o zi, flacăra se stinge… dar nu-ți pierzi niciodată locul în calendar.",
+  "🎁 Nuits 7, 14, 21 et 28 : un coffre de garde avec plein de pièces et un skin de la boutique que tu n'as pas encore (un skin stylé ou exclusif la 28e nuit !).": "🎁 Nopțile 7, 14, 21 și 28: un cufăr de gardă cu multe monede și un skin din magazin pe care nu-l ai încă (un skin stilat sau exclusiv în noaptea 28!).",
+  "✨ Le calendrier s'ouvre tout seul quand ta récompense t'attend, et une carte « Garde de nuit » apparaît dans le menu.": "✨ Calendarul se deschide singur când te așteaptă recompensa, iar în meniu apare un card « Garda de noapte ».",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [
@@ -2113,4 +2130,14 @@ export const RO_PATTERNS: [RegExp, string][] = [
   [/^❤️ Chapitre préféré : Les Urgences \((\d+) évasions\)$/, "❤️ Capitolul preferat: Urgențele ($1 evadări)"],
   [/^❤️ Chapitre préféré : (.+) \((\d+) évasions\)$/, "❤️ Capitolul preferat: $1 ($2 evadări)"],
   [/^Compté depuis le (.+)$/, "Numărat din $1"],
+  [/^(\d+) jour\(s\) d'affilée$/, "$1 zi(le) la rând"],
+  [/^Bonus de flamme : \+(\d+) % de pièces$/, "Bonus de flacără: +$1 % monede"],
+  [/^🏅 (\d+) calendrier\(s\) terminé\(s\)$/, "🏅 $1 calendar(e) terminat(e)"],
+  [/^Jour (\d+) : coffre de garde \((\d+) pièces \+ un skin\)$/, "Ziua $1: cufăr de gardă ($2 monede + un skin)"],
+  [/^Jour (\d+) : (\d+) pièces$/, "Ziua $1: $2 monede"],
+  [/^Nuit (\d+) : récompense reçue !$/, "Noaptea $1: recompensă primită!"],
+  [/^🪙 \+(\d+) pièces \(dont \+(\d+) % de flamme\)  ·  ⭐ \+(\d+) XP$/, "🪙 +$1 monede (inclusiv +$2 % flacără)  ·  ⭐ +$3 XP"],
+  [/^🪙 \+(\d+) pièces  ·  ⭐ \+(\d+) XP$/, "🪙 +$1 monede  ·  ⭐ +$2 XP"],
+  [/^🎁 Nouveau skin : « (.+) »$/, "🎁 Skin nou: « $1 »"],
+  [/^RÉCUPÉRER LA NUIT (\d+)$/, "IA NOAPTEA $1"],
 ];

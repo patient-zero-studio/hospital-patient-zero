@@ -2025,6 +2025,23 @@ export const EN: Record<string, string> = {
   "🗝️ Évadé récidiviste": "🗝️ Repeat escapee",
   "🎖️ Vétéran du service": "🎖️ Ward veteran",
   "👑 Légende de l'hôpital": "👑 Hospital legend",
+  // 🗓️ Garde de nuit
+  "Chaque nuit compte": "Every night counts",
+  "🗓️ La Garde de nuit": "🗓️ The Night Watch",
+  "🗓️ Garde de nuit": "🗓️ Night Watch",
+  "🎁 Ta récompense du jour t'attend !": "🎁 Today's reward is waiting!",
+  "Reviens demain pour la nuit suivante": "Come back tomorrow for the next night",
+  "Tu as déjà pris ta récompense aujourd'hui. Reviens demain pour la nuit suivante !": "You already took your reward today. Come back tomorrow for the next night!",
+  "Tu as déjà pris ta récompense aujourd’hui. Reviens demain !": "You already took your reward today. Come back tomorrow!",
+  "Reviens demain pour garder ta flamme allumée 🔥": "Come back tomorrow to keep your flame lit 🔥",
+  "Une récompense par jour. Si tu rates un jour, la flamme s'éteint mais tu gardes ta place dans le calendrier. Nuits 7, 14, 21 et 28 : un coffre avec un skin que tu n'as pas.": "One reward a day. If you miss a day, the flame goes out but you keep your place in the calendar. Nights 7, 14, 21 and 28: a chest with a skin you don't have.",
+  "Mise à jour de la Garde de nuit": "Night Watch update",
+  "Nouvelle mise à jour de la Garde de nuit": "New Night Watch update",
+  "Un calendrier de 28 jours : une récompense par jour de connexion, la flamme 🔥 (+10 % par jour d'affilée) et un coffre avec un skin les jours 7, 14, 21 et 28": "A 28-day calendar: a reward for each day you log in, the 🔥 flame (+10 % per day in a row) and a chest with a skin on days 7, 14, 21 and 28",
+  "🗓️ La Garde de nuit : un calendrier de 28 nuits. Reviens chaque jour pour récupérer ta récompense : des pièces de plus en plus grosses et de l'XP.": "🗓️ The Night Watch: a 28-night calendar. Come back every day to claim your reward: bigger and bigger coins and XP.",
+  "🔥 La flamme : chaque jour d'affilée ajoute +10 % de pièces, jusqu'à +100 % ! Si tu rates un jour, la flamme s'éteint… mais tu ne perds jamais ta place dans le calendrier.": "🔥 The flame: each day in a row adds +10 % coins, up to +100 %! If you miss a day, the flame goes out… but you never lose your place in the calendar.",
+  "🎁 Nuits 7, 14, 21 et 28 : un coffre de garde avec plein de pièces et un skin de la boutique que tu n'as pas encore (un skin stylé ou exclusif la 28e nuit !).": "🎁 Nights 7, 14, 21 and 28: a watch chest with lots of coins and a shop skin you don't have yet (a stylish or exclusive skin on night 28!).",
+  "✨ Le calendrier s'ouvre tout seul quand ta récompense t'attend, et une carte « Garde de nuit » apparaît dans le menu.": "✨ The calendar opens by itself when your reward is waiting, and a « Night Watch » card shows up in the menu.",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */
@@ -2171,4 +2188,14 @@ export const EN_PATTERNS: [RegExp, string][] = [
   [/^❤️ Chapitre préféré : Les Urgences \((\d+) évasions\)$/, "❤️ Favourite chapter: The Emergency Ward ($1 escapes)"],
   [/^❤️ Chapitre préféré : (.+) \((\d+) évasions\)$/, "❤️ Favourite chapter: $1 ($2 escapes)"],
   [/^Compté depuis le (.+)$/, "Counted since $1"],
+  [/^(\d+) jour\(s\) d'affilée$/, "$1 day(s) in a row"],
+  [/^Bonus de flamme : \+(\d+) % de pièces$/, "Flame bonus: +$1 % coins"],
+  [/^🏅 (\d+) calendrier\(s\) terminé\(s\)$/, "🏅 $1 calendar(s) finished"],
+  [/^Jour (\d+) : coffre de garde \((\d+) pièces \+ un skin\)$/, "Day $1: watch chest ($2 coins + a skin)"],
+  [/^Jour (\d+) : (\d+) pièces$/, "Day $1: $2 coins"],
+  [/^Nuit (\d+) : récompense reçue !$/, "Night $1: reward received!"],
+  [/^🪙 \+(\d+) pièces \(dont \+(\d+) % de flamme\)  ·  ⭐ \+(\d+) XP$/, "🪙 +$1 coins (incl. +$2 % flame)  ·  ⭐ +$3 XP"],
+  [/^🪙 \+(\d+) pièces  ·  ⭐ \+(\d+) XP$/, "🪙 +$1 coins  ·  ⭐ +$2 XP"],
+  [/^🎁 Nouveau skin : « (.+) »$/, "🎁 New skin: « $1 »"],
+  [/^RÉCUPÉRER LA NUIT (\d+)$/, "CLAIM NIGHT $1"],
 ];
