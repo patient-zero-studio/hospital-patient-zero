@@ -15,6 +15,12 @@ export interface Boost {
 
 const TOKEN_KEY = 'hospital-pz-token';
 
+/** 🃏 the card album, as the server sends it */
+export interface CardsView {
+  col: import('../cards').CardCollection;
+  packReady: boolean;
+}
+
 export interface WalletView {
   wallet: Wallet;
   /** ⭐ stars per chapter (bitmask) */
@@ -432,6 +438,17 @@ export const api = {
   /** 🎁 a festive box (Shop update), bought with coins */
   openFestBox: (token: string, season: string): Promise<WalletView & { result: BoxResult }> => post('/api/shop/festbox', { season }, token),
   buyGoods: (token: string, kind: string): Promise<WalletView> => post('/api/hobo/buy', { kind }, token),
+  /** 🃏 Cards update */
+  async cards(token: string): Promise<CardsView> {
+    const res = await fetch('/api/cards', { headers: { Authorization: `Bearer ${token}` } });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error ?? 'Erreur');
+    return j;
+  },
+  cardsPack: (token: string): Promise<CardsView & { cards: string[] }> => post('/api/cards/pack', {}, token),
+  cardsRecycle: (token: string): Promise<CardsView & { gained: number }> => post('/api/cards/recycle', {}, token),
+  cardsCraft: (token: string, id: string): Promise<CardsView> => post('/api/cards/craft', { id }, token),
+  cardsClaim: (token: string, set: string): Promise<CardsView & WalletView & { gain: number }> => post('/api/cards/claim', { set }, token),
   /** 🕹️ Arcade update */
   async arcadeBoard(token: string): Promise<{ board: { username: string; best: number }[]; best: number; today: number; cap: number }> {
     const res = await fetch('/api/arcade', { headers: { Authorization: `Bearer ${token}` } });
@@ -449,7 +466,7 @@ export const api = {
   submitRun: (
     token: string,
     run: { chapter: number; difficulty: number; time: number; challenge: boolean }
-  ): Promise<WalletView & { record: boolean; rank: number | null; challengeWon: number }> => post('/api/run', run, token),
+  ): Promise<WalletView & { record: boolean; rank: number | null; challengeWon: number; card?: string }> => post('/api/run', run, token),
   async leaderboard(): Promise<Record<string, BoardEntry[]>> {
     const res = await fetch('/api/leaderboard');
     if (!res.ok) throw new Error('Serveur injoignable.');

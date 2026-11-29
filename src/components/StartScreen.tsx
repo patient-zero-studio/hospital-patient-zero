@@ -18,7 +18,7 @@ const DAILY_LINES = [
 ];
 
 import { RANK_TIERS, tierOf } from '../ranked';
-import { Award, Bell, BellOff, BookOpen, Gamepad2, Coins, Crown, Flag, GraduationCap, HelpCircle, Image as ImageIcon, ListOrdered, Lock, Medal, Newspaper, Star, Wrench, ClipboardList, Music, Plus, Settings, Shield, Shirt, ShoppingBag, Skull, Swords, Target, Ticket, User, Users, VolumeX, X, Zap } from 'lucide-react';
+import { Award, Bell, BellOff, BookOpen, Gamepad2, Layers, Coins, Crown, Flag, GraduationCap, HelpCircle, Image as ImageIcon, ListOrdered, Lock, Medal, Newspaper, Star, Wrench, ClipboardList, Music, Plus, Settings, Shield, Shirt, ShoppingBag, Skull, Swords, Target, Ticket, User, Users, VolumeX, X, Zap } from 'lucide-react';
 import type { ChallengeDef } from '../challenges';
 import { ACHIEVEMENTS } from '../achievements';
 import { AudioSettings, ControlSettings } from '../types';
@@ -120,6 +120,8 @@ interface StartScreenProps {
   onBestiary?: () => void;
   /** 🕹️ Arcade update */
   onArcade?: () => void;
+  /** 🃏 Cards update */
+  onCards?: () => void;
   /** 🔧 L'Atelier (permanent upgrades) */
   onAtelier?: () => void;
   /** 📋 daily quests (number still to do) */
@@ -265,6 +267,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onGallery,
   onBestiary,
   onArcade,
+  onCards,
   onAtelier,
   onQuests,
   questsLeft = 0,
@@ -373,6 +376,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   );
   const rightButtons = (
     <>
+      {onCards && <Sq icon={<Layers />} label="Cartes" color={C.bone} onClick={onCards} title="L'album de cartes Patient Zéro" />}
       {onArcade && <Sq icon={<Gamepad2 />} label="Arcade" color={C.bruise} onClick={onArcade} badge={'!'} title="La borne d'arcade : Couloir 0" />}
       {onBestiary && <Sq icon={<BookOpen />} label="Bestiaire" color={C.bruise} onClick={onBestiary} />}
       {onGallery && <Sq icon={<ImageIcon />} label="Galerie" color={C.bone} onClick={onGallery} />}

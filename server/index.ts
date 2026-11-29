@@ -58,6 +58,7 @@ import { PushSub, isPushSub, pushPublicKey, pushTo, setupPush } from './push.ts'
 import { LEVEL_SKINS, PASS_TIERS, PASS_XP_PER_TIER, nextWeek, passEnds, passKey, passName, passReward, weekKey, weeklyChallenges } from '../src/progression.ts';
 import { BOXES, SUPPLY_NAMES, TIER_LABEL, TIER_PRICE, cosmetic as cosmeticById } from '../src/economy.ts';
 import { CATALOG, GIFT_SKINS, STORY_SKINS, isLegendary } from '../src/economy.ts';
+import { CARD_BY_ID, SETS, craftCard, drawCard, recycleDupes, sanitizeCollection, setProgress, type CardSet } from '../src/cards.ts';
 
 /** Admin accounts (lower case): infinite coins, can gift coins to anyone. */
 const ADMINS = new Set(['corrupted_wolf', ...(process.env.PZ_ADMINS ?? '').toLowerCase().split(',').filter(Boolean)]);
@@ -168,6 +169,8 @@ interface User {
   xgifts?: { key: string; n: number; at: number };
   /** 📋 daily quests: progress of the day */
   quests?: { day: string; prog: Record<string, number>; done: string[]; bonus: boolean; at: number };
+  /** 🃏 Cards update: the card album */
+  cards?: unknown;
   /** 🕹️ Arcade update: best score at « Couloir 0 », coins won today */
   arcade?: { best: number; day: string; earned: number; last: number };
   /** 🏅 ranked season (month): points, best tier; past seasons */
@@ -761,8 +764,16 @@ app.post('/api/run', (req, res) => {
     challengeWon = c.reward;
     walletOf(user).coins += c.reward;
   }
+  // 🃏 a card for every escape (Cards update)
+  let card: string | undefined;
+  if (isPublic('cartes') || isAdmin(user)) {
+    const col = cardsOf(user);
+    card = drawCard().id;
+    col.have[card] = (col.have[card] ?? 0) + 1;
+    user.cards = col;
+  }
   saveUsers();
-  res.json({ record, rank: rank >= 0 ? rank + 1 : null, challengeWon, ...walletView(user) });
+  res.json({ record, rank: rank >= 0 ? rank + 1 : null, challengeWon, card, ...walletView(user) });
 });
 
 /** 🔪 Imposteur win rewards (the impostor's win is harder: it pays more) */
@@ -1738,6 +1749,81 @@ app.post('/api/shop/festbox', (req, res) => {
   saveUsers();
   res.json({ result, newAch, ...walletView(user) });
 });
+
+// ---------------------------------------------------------------------------
+// 🃏 Cards: the album, the daily pack, recycling, crafting, set rewards
+// ---------------------------------------------------------------------------
+function cardsOf(u: User) {
+  const col = sanitizeCollection(u.cards);
+  u.cards = col;
+  return col;
+}
+const cardsGate = (req: express.Request, res: express.Response) => {
+  const user = authUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Session expirée.' });
+    return null;
+  }
+  if (!isPublic('cartes') && !isAdmin(user)) {
+    res.status(403).json({ error: 'Bientôt disponible.' });
+    return null;
+  }
+  return user;
+};
+const cardsView = (u: User) => {
+  const col = cardsOf(u);
+  return { col, packReady: col.pack !== todayKey() };
+};
+
+app.get('/api/cards', (req, res) => {
+  const user = cardsGate(req, res);
+  if (user) res.json(cardsView(user));
+});
+
+app.post('/api/cards/pack', (req, res) => {
+  const user = cardsGate(req, res);
+  if (!user) return;
+  const col = cardsOf(user);
+  if (col.pack === todayKey()) return res.status(400).json({ error: 'Tu as déjà ouvert ton paquet aujourd’hui. Reviens demain !' });
+  col.pack = todayKey();
+  const cards = [drawCard(), drawCard(), drawCard()].map((cd) => cd.id);
+  for (const id of cards) col.have[id] = (col.have[id] ?? 0) + 1;
+  saveUsers();
+  res.json({ cards, ...cardsView(user) });
+});
+
+app.post('/api/cards/recycle', (req, res) => {
+  const user = cardsGate(req, res);
+  if (!user) return;
+  const gained = recycleDupes(cardsOf(user));
+  saveUsers();
+  res.json({ gained, ...cardsView(user) });
+});
+
+app.post('/api/cards/craft', (req, res) => {
+  const user = cardsGate(req, res);
+  if (!user) return;
+  const err = craftCard(cardsOf(user), String(req.body?.id ?? ''));
+  if (err) return res.status(400).json({ error: err });
+  saveUsers();
+  res.json(cardsView(user));
+});
+
+app.post('/api/cards/claim', (req, res) => {
+  const user = cardsGate(req, res);
+  if (!user) return;
+  const col = cardsOf(user);
+  const set = SETS.find((s) => s.id === String(req.body?.set ?? ''));
+  if (!set) return res.status(400).json({ error: 'Série inconnue.' });
+  const p = setProgress(col, set.id as CardSet);
+  if (p.got < p.total) return res.status(400).json({ error: 'La série n’est pas complète.' });
+  if (col.claimed.includes(set.id)) return res.status(400).json({ error: 'Récompense déjà prise.' });
+  col.claimed.push(set.id);
+  walletOf(user).coins += set.reward;
+  saveUsers();
+  res.json({ gain: set.reward, ...cardsView(user), ...walletView(user) });
+});
+void CARD_BY_ID;
 
 // ---------------------------------------------------------------------------
 // 🕹️ Arcade: « Couloir 0 » scores (1 coin per 25 points, capped per day)

@@ -26,6 +26,19 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-cartes',
+    release: 'cartes',
+    name: 'Nouvelle mise à jour des Cartes',
+    date: 'Hiver 2026',
+    added: [
+      "🃏 L'album de cartes Patient Zéro : 48 cartes à collectionner (les créatures, les lieux, les objets et toute l'histoire de 1987). Bouton « Cartes » dans le menu.",
+      "✨ 4 raretés : Commune, Rare, Épique (holographique) et Légendaire (dorée et brillante).",
+      "🏃 Chaque évasion (Normal ou plus) te donne une carte au hasard, et tu as un paquet de 3 cartes gratuit tous les jours.",
+      "♻️ Les doubles se recyclent en poussière, et la poussière sert à fabriquer les cartes qui te manquent.",
+      "🏆 Termine une série (Créatures, Lieux, Objets, Histoire) pour gagner jusqu'à 600 pièces.",
+    ],
+  },
+  {
     id: '2026-arcade',
     release: 'arcade',
     name: "Nouvelle mise à jour de l'Arcade",

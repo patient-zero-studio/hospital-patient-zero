@@ -31,6 +31,8 @@ import { MusicMenu } from './components/MusicMenu';
 import { GalleryMenu } from './components/GalleryMenu';
 import { BestiaryMenu } from './components/BestiaryMenu';
 import { ArcadeMenu } from './components/ArcadeMenu';
+import { CardsMenu } from './components/CardsMenu';
+import { CARD_BY_ID } from './cards';
 import { endingKey } from './gallery';
 import { STORY_DOC_IDS, storyDocsFound } from './galleryDocs';
 import { tierOf } from './ranked';
@@ -606,6 +608,7 @@ export default function App() {
       const r = await api.submitRun(s.token, { chapter: 0, difficulty: diff, time, challenge: false });
       setWallet(r);
       if (r.record) parts.push(r.rank ? `Record perso ! ${r.rank}${r.rank === 1 ? 'er' : 'e'} du classement Campagne` : 'Record perso !');
+      if (r.card && CARD_BY_ID.has(r.card)) parts.push(`🃏 Nouvelle carte : ${CARD_BY_ID.get(r.card)!.name}`);
       setRunMsg(parts.join('  ·  '));
     } catch {
       /* offline */
@@ -1025,6 +1028,7 @@ export default function App() {
       setWallet(r);
       const parts: string[] = [`⏱ ${fmtTime(run.time)}`];
       if (r.record) parts.push(r.rank ? `🏆 Record perso ! ${r.rank}${r.rank === 1 ? 'er' : 'e'} du classement` : '🏆 Record perso !');
+      if (r.card && CARD_BY_ID.has(r.card)) parts.push(`🃏 Nouvelle carte : ${CARD_BY_ID.get(r.card)!.name}`);
       if (r.challengeWon) parts.push(`🎯 Défi du jour réussi : +${r.challengeWon} pièces`);
       else if (run.challenge) {
         const c = todayChallenge;
@@ -1258,6 +1262,7 @@ export default function App() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [bestiaryOpen, setBestiaryOpen] = useState(false);
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [atelierOpen, setAtelierOpen] = useState(false);
   const [rankedOpen, setRankedOpen] = useState(false);
   /** 🖼️ Documents picked up (and the ending reached) go to the gallery */
@@ -1712,6 +1717,7 @@ export default function App() {
           onGallery={session ? () => setGalleryOpen(true) : undefined}
           onBestiary={session ? () => setBestiaryOpen(true) : undefined}
           onArcade={session && canSee('arcade') ? () => setArcadeOpen(true) : undefined}
+          onCards={session && canSee('cartes') ? () => setCardsOpen(true) : undefined}
           onAtelier={session ? () => setAtelierOpen(true) : () => setMpOpen(true)}
           onQuests={session ? () => setQuestsOpen(true) : () => setMpOpen(true)}
           questsLeft={wallet?.quests ? wallet.quests.list.filter((q) => !q.done).length : 0}
@@ -1919,6 +1925,7 @@ export default function App() {
           onClose={() => setAtelierOpen(false)}
         />
       )}
+      {cardsOpen && session && !isPlaying && <CardsMenu token={session.token} onWallet={setWallet} onClose={() => setCardsOpen(false)} />}
       {arcadeOpen && session && !isPlaying && (
         <ArcadeMenu
           username={session.username}
