@@ -174,6 +174,8 @@ interface User {
   quests?: { day: string; prog: Record<string, number>; done: string[]; bonus: boolean; at: number };
   /** 🃏 Cards update: the card album */
   cards?: unknown;
+  /** 👑 the wallet before being named admin (given back when the admin is removed) */
+  adminBackup?: { coins: number; treats: unknown; owned: string[] };
   /** 🕹️ Arcade update: best score at « Couloir 0 », coins won today */
   arcade?: { best: number; day: string; earned: number; last: number; best2?: number; last2?: number };
   /** 🏅 ranked season (month): points, best tier; past seasons */
@@ -335,11 +337,11 @@ app.put('/api/profile', (req, res) => {
 const walletOf = (u: User) => {
   u.wallet = u.wallet ? sanitizeWallet(u.wallet) : NEW_WALLET();
   // Admins never run out
-  if (isOwner(u)) u.wallet.coins = INFINITE_COINS;
+  if (isAdmin(u)) u.wallet.coins = INFINITE_COINS;
   // …and never run out of event treats either (to try the event boxes)
-  if (isOwner(u)) for (const k of SEASONS) u.wallet.treats[k] = INFINITE_COINS;
+  if (isAdmin(u)) for (const k of SEASONS) u.wallet.treats[k] = INFINITE_COINS;
   // …and own every skin, emote and effect, so that each one can be tested
-  if (isOwner(u)) {
+  if (isAdmin(u)) {
     const have = new Set(u.wallet.owned);
     for (const c of CATALOG) if (!have.has(c.id)) u.wallet.owned.push(c.id);
   }
@@ -587,7 +589,7 @@ const passOf = (u: User) => {
   const k = passKey();
   if (!u.pass || u.pass.key !== k) u.pass = { key: k, xp: 0, claimed: [] };
   // Admins can open every tier of the pass (to test the rewards)
-  if (isOwner(u)) u.pass.xp = Math.max(u.pass.xp, PASS_TIERS * PASS_XP_PER_TIER);
+  if (isAdmin(u)) u.pass.xp = Math.max(u.pass.xp, PASS_TIERS * PASS_XP_PER_TIER);
   return u.pass;
 };
 const passView = (u: User) => {
@@ -605,8 +607,8 @@ const walletView = (u: User) => ({
   upgrades: u.upgrades ?? {},
   quests: questsView(u),
   xgifts: u.xgifts && u.xgifts.key === xgiftKey() ? u.xgifts.n : 0,
-  tracks: isOwner(u) ? MENU_TRACKS.map((t) => t.id) : (u.tracks ?? []),
-  gallery: isOwner(u)
+  tracks: isAdmin(u) ? MENU_TRACKS.map((t) => t.id) : (u.tracks ?? []),
+  gallery: isAdmin(u)
     ? { endings: [...ENDING_KEYS], docs: GALLERY_DOCS.map((d) => d.id), beasts: BEASTS.map((b) => b.id), items: ITEM_ENTRIES.map((b) => b.id) }
     : { endings: u.endings ?? [], docs: u.docs ?? [], beasts: u.beasts ?? [], items: u.itemsSeen ?? [] },
   clanTag: u.clan ? (clans.get(u.clan)?.tag ?? null) : null,
@@ -860,7 +862,7 @@ app.get('/api/admin/stats', (req, res) => {
   const user = authUser(req);
   if (!user || !isAdmin(user)) return res.status(403).json({ error: 'Réservé aux admins.' });
   const all = [...users.values()];
-  const players = all.filter((u) => !isOwner(u));
+  const players = all.filter((u) => !isAdmin(u));
   const days: { day: string; signups: number; escapes: number; deaths: number; players: number }[] = [];
   for (let i = 13; i >= 0; i--) {
     const d = new Date();
@@ -951,7 +953,7 @@ app.post('/api/admin/gift', (req, res) => {
   if (!target) return res.status(404).json({ error: 'Ce joueur n\'existe pas.' });
   const amount = Math.floor(Number(req.body?.amount));
   if (!Number.isFinite(amount) || amount < 1 || amount > 1_000_000) return res.status(400).json({ error: 'Montant : de 1 à 1 000 000 pièces.' });
-  if (isOwner(target)) return res.status(400).json({ error: 'Le propriétaire a déjà des pièces infinies.' });
+  if (isAdmin(target)) return res.status(400).json({ error: 'Les admins ont déjà des pièces infinies.' });
   walletOf(target).coins += amount;
   saveUsers();
   console.log(`[admin] ${user.username} offre ${amount} pièces à ${target.username}`);
@@ -985,8 +987,22 @@ app.post('/api/admin/admins', (req, res) => {
   if (!target) return res.status(404).json({ error: `Aucun joueur ne s'appelle « ${String(req.body?.username ?? '').trim()} ».` });
   if (ADMINS.has(name)) return res.status(400).json({ error: 'Ce compte est propriétaire : il reste admin.' });
   const list = new Set(settings.admins ?? []);
+  if (on && !list.has(name)) {
+    const w = walletOf(target);
+    target.adminBackup = { coins: w.coins, treats: JSON.parse(JSON.stringify(w.treats)), owned: [...w.owned] };
+  }
   if (on) list.add(name);
-  else list.delete(name);
+  else {
+    list.delete(name);
+    // back to the coins, treats and skins they had before
+    const b = target.adminBackup;
+    if (b && target.wallet) {
+      target.wallet.coins = b.coins;
+      target.wallet.treats = b.treats as typeof target.wallet.treats;
+      target.wallet.owned = b.owned;
+    }
+    delete target.adminBackup;
+  }
   settings.admins = [...list];
   settingsSaver.save();
   if (on) target.inbox = [...(target.inbox ?? []), { from: 'Patient Zero', text: `👑 ${user.username} t'a nommé admin ! Tu as maintenant l'onglet « Admin » dans la boutique.`, at: Date.now() }].slice(-20);
@@ -1189,7 +1205,7 @@ app.get('/api/player/:name', (req, res) => {
     level: levelOf(u.xp ?? 0),
     admin: isAdmin(u),
     sire: isSire(u),
-    castle: !!u.castleRoom || isOwner(u),
+    castle: !!u.castleRoom || isAdmin(u),
     since: u.createdAt,
     status: statusOf(key),
     stats: ach.stats,
@@ -1270,7 +1286,7 @@ const payLastWeek = () => {
   if (settings.weekPaid === cur) return;
   const prev = weekKey(new Date(Date.now() - 7 * 86400000));
   const ranking = [...users.values()]
-    .filter((u) => !u.banned && !isOwner(u) && u.weekXp?.week === prev && u.weekXp.xp > 0)
+    .filter((u) => !u.banned && !isAdmin(u) && u.weekXp?.week === prev && u.weekXp.xp > 0)
     .sort((a, b) => b.weekXp!.xp - a.weekXp!.xp)
     .slice(0, 3);
   settings.lastPodium = ranking.map((u, i) => ({ username: u.username, xp: u.weekXp!.xp, place: i + 1 }));
@@ -1327,7 +1343,7 @@ app.get('/api/weekly-board', (req, res) => {
   const me = authUser(req);
   const wk = weekKey();
   const list = [...users.values()]
-    .filter((u) => !u.banned && !isOwner(u) && u.weekXp?.week === wk && u.weekXp.xp > 0)
+    .filter((u) => !u.banned && !isAdmin(u) && u.weekXp?.week === wk && u.weekXp.xp > 0)
     .sort((a, b) => b.weekXp!.xp - a.weekXp!.xp);
   const rank = me ? list.findIndex((u) => u === me) : -1;
   res.json({
@@ -1350,7 +1366,7 @@ app.post('/api/friends/gift', (req, res) => {
   if (!target || !friendsOf(user).includes(key)) return res.status(400).json({ error: 'Tu ne peux offrir qu\'à un ami.' });
   const day = todayKey();
   if (!user.gifts || user.gifts.day !== day) user.gifts = { day, n: 0 };
-  if (user.gifts.n >= 5 && !isOwner(user)) return res.status(429).json({ error: '5 cadeaux par jour maximum. Reviens demain !' });
+  if (user.gifts.n >= 5 && !isAdmin(user)) return res.status(429).json({ error: '5 cadeaux par jour maximum. Reviens demain !' });
   const w = walletOf(user);
   const tw = walletOf(target);
   let text: string;
@@ -1360,14 +1376,14 @@ app.post('/api/friends/gift', (req, res) => {
     if (item.unlock) return res.status(400).json({ error: 'Ce skin se gagne, il ne s\'offre pas.' });
     if (!w.owned.includes(item.id)) return res.status(400).json({ error: 'Tu n\'as pas ce skin.' });
     if (tw.owned.includes(item.id)) return res.status(400).json({ error: `${target.username} l'a déjà.` });
-    if (!isOwner(user)) w.owned = w.owned.filter((x) => x !== item.id);
+    if (!isAdmin(user)) w.owned = w.owned.filter((x) => x !== item.id);
     tw.owned.push(item.id);
     text = `💝 ${user.username} t'a offert le skin « ${item.name} » !`;
   } else {
     const n = Math.floor(Number(req.body?.coins));
     if (!(n >= 10 && n <= 2000)) return res.status(400).json({ error: 'De 10 à 2000 pièces.' });
     if (w.coins < n) return res.status(400).json({ error: 'Pas assez de pièces.' });
-    if (!isOwner(user)) w.coins -= n;
+    if (!isAdmin(user)) w.coins -= n;
     tw.coins += n;
     text = `💝 ${user.username} t'a offert ${n} pièces !`;
   }
@@ -1572,7 +1588,7 @@ app.post('/api/jukebox', (req, res) => {
   const u = authUser(req);
   if (!u) return res.status(401).json({ error: 'Session expirée.' });
   const t = MENU_TRACKS.find((x) => x.id === req.body?.track);
-  if (!t || !trackUnlocked(t, { level: levelOf(u.xp ?? 0).level, ach: achOf(u).done, owned: u.tracks ?? [], admin: isOwner(u) })) return res.status(400).json({ error: 'Musique non débloquée.' });
+  if (!t || !trackUnlocked(t, { level: levelOf(u.xp ?? 0).level, ach: achOf(u).done, owned: u.tracks ?? [], admin: isAdmin(u) })) return res.status(400).json({ error: 'Musique non débloquée.' });
   u.jukebox = t.id;
   saveUsers();
   res.json({ ok: true });
@@ -1728,7 +1744,7 @@ app.post('/api/upgrade', (req, res) => {
   if (lv >= MAX_UPGRADE) return res.status(400).json({ error: 'Déjà au niveau maximum.' });
   const price = UPGRADE_PRICES[lv];
   const w = walletOf(user);
-  if (!isOwner(user)) {
+  if (!isAdmin(user)) {
     if (w.coins < price) return res.status(400).json({ error: `Il te manque ${price - w.coins} pièces.` });
     w.coins -= price;
   }
@@ -2574,7 +2590,7 @@ function rankView(u: User) {
 function rpassOf(u: User) {
   const season = rankSeason();
   if (!u.rpass || u.rpass.season !== season) u.rpass = { season, xp: 0, claimed: [] };
-  if (isOwner(u)) u.rpass.xp = Math.max(u.rpass.xp, RPASS_TIERS * RPASS_XP_PER_TIER);
+  if (isAdmin(u)) u.rpass.xp = Math.max(u.rpass.xp, RPASS_TIERS * RPASS_XP_PER_TIER);
   return u.rpass;
 }
 /** Escape in Normal or harder: points (and maybe a promotion) */
@@ -2825,7 +2841,7 @@ app.post('/api/clans/create', (req, res) => {
   const color = CLAN_COLORS.includes(req.body?.color) ? req.body.color : CLAN_COLORS[0];
   const w = walletOf(u);
   if (w.coins < CLAN_PRICE) return res.status(400).json({ error: `Il faut ${CLAN_PRICE} pièces pour créer un clan.` });
-  if (!isOwner(u)) w.coins -= CLAN_PRICE;
+  if (!isAdmin(u)) w.coins -= CLAN_PRICE;
   const me = u.username.toLowerCase();
   const c: Clan = { id: crypto.randomBytes(6).toString('hex'), name, tag, emblem, color, leader: me, members: [], open: req.body?.open !== false, requests: [], chat: [], createdAt: Date.now() };
   clans.set(c.id, c);
@@ -2935,7 +2951,7 @@ app.post('/api/clans/deposit', (req, res) => {
   if (!(n >= 10 && n <= 100000)) return res.status(400).json({ error: 'De 10 à 100 000 pièces.' });
   const w = walletOf(u);
   if (w.coins < n) return res.status(400).json({ error: 'Pas assez de pièces.' });
-  if (!isOwner(u)) w.coins -= n;
+  if (!isAdmin(u)) w.coins -= n;
   const me = u.username.toLowerCase();
   const before = c.chest ?? 0;
   c.chest = before + n;
@@ -3079,7 +3095,7 @@ app.post('/api/music/buy', (req, res) => {
   if ((u.tracks ?? []).includes(t.id)) return res.status(400).json({ error: 'Tu l\'as déjà.' });
   const w = walletOf(u);
   if (w.coins < t.unlock.price) return res.status(400).json({ error: 'Pas assez de pièces.' });
-  if (!isOwner(u)) w.coins -= t.unlock.price;
+  if (!isAdmin(u)) w.coins -= t.unlock.price;
   u.tracks = [...(u.tracks ?? []), t.id];
   saveUsers();
   res.json({ message: `🎵 « ${t.name} » débloquée !`, ...walletView(u) });

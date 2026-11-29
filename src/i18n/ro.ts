@@ -1885,6 +1885,8 @@ export const RO: Record<string, string> = {
   "🏖️ Vacances d'été maintenant": "🏖️ Vacanța de vară acum",
   "🍀 Saint-Patrick maintenant": "🍀 Sfântul Patrick acum",
   "🎒 La Rentrée maintenant": "🎒 Începerea școlii acum",
+  "Écris le pseudo d'un joueur pour le nommer admin : il aura tout comme toi (l'onglet Admin, les pièces infinies, tous les skins…). Si tu le retires, il retrouve ses pièces d'avant. Toi seul peux nommer ou retirer des admins.": "Scrie numele unui jucător ca să-l numești administrator: va avea tot ce ai tu (fila Admin, monede infinite, toate skinurile…). Dacă îl scoți, își primește înapoi monedele de dinainte. Doar tu poți numi sau scoate administratori.",
+  "Les admins ont déjà des pièces infinies.": "Administratorii au deja monede infinite.",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [
@@ -1981,4 +1983,5 @@ export const RO_PATTERNS: [RegExp, string][] = [
   [/^« (.+) » n'est plus admin\.$/, "« $1 » nu mai e administrator."],
   [/^Aucun joueur ne s'appelle « (.+) »\.$/, "Niciun jucător nu se numește « $1 »."],
   [/^👑 (.+) t'a nommé admin ! Tu as maintenant l'onglet « Admin » dans la boutique\.$/, "👑 $1 te-a numit administrator! Acum ai fila « Admin » în magazin."],
+  [/^Nommer « (.+) » admin \?\n\nIl aura tout comme toi : l'onglet Admin et tous ses boutons, les pièces infinies, tous les skins…$/, "Numești « $1 » administrator?\n\nVa avea tot ce ai tu: fila Admin și toate butoanele ei, monede infinite, toate skinurile…"],
 ];

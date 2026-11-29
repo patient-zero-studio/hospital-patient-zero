@@ -898,7 +898,7 @@ export default function App() {
       else {
         const xp = (r.xp ? `  ·  ⭐ +${r.xp} XP` : '') + rank;
         if (diff <= 1) setRewardMsg(`Mode Exploration : pas de pièces.${xp}`);
-        else if (r.owner) setRewardMsg(`🪙 Admin : pièces infinies${xp}`);
+        else if (r.admin) setRewardMsg(`🪙 Admin : pièces infinies${xp}`);
         else if (r.gained > 0) setRewardMsg(`🪙 +${r.gained} pièces — total ${r.wallet.coins}${xp}`);
       }
     } catch {
@@ -1151,18 +1151,18 @@ export default function App() {
   queueAchRef.current = queueAch;
   const nextAchPopup = useCallback(() => setAchPopups((q) => q.slice(1)), []);
   /** Chapter 2 opens once you got out of the hospital (admins: always). */
-  const ch2Unlocked = !!wallet?.ach?.done.first_escape || !!wallet?.owner;
+  const ch2Unlocked = !!wallet?.ach?.done.first_escape || !!wallet?.admin;
   /** Chapter 3 opens once you got out of the sewers. */
-  const ch3Unlocked = !!wallet?.ach?.done.ch2_escape || !!wallet?.owner;
+  const ch3Unlocked = !!wallet?.ach?.done.ch2_escape || !!wallet?.admin;
   /** Chapter 4 opens once you got out of the maze. */
-  const ch4Unlocked = !!wallet?.ach?.done.ch3_escape || !!wallet?.owner;
+  const ch4Unlocked = !!wallet?.ach?.done.ch3_escape || !!wallet?.admin;
   /** Chapter 5 (finale) opens once you were rescued from the forest. */
-  const ch5Unlocked = !!wallet?.ach?.done.ch4_escape || !!wallet?.owner;
-  const ch6Unlocked = !!wallet?.ach?.done.ch5_end || !!wallet?.owner;
-  const ch7Unlocked = !!wallet?.ach?.done.ch6_escape || !!wallet?.owner;
+  const ch5Unlocked = !!wallet?.ach?.done.ch4_escape || !!wallet?.admin;
+  const ch6Unlocked = !!wallet?.ach?.done.ch5_end || !!wallet?.admin;
+  const ch7Unlocked = !!wallet?.ach?.done.ch6_escape || !!wallet?.admin;
   // 🔐 Secret chapter: every document of chapters 1-7 (the gallery keeps them)
   const docsFound = storyDocsFound(wallet?.gallery?.docs ?? []);
-  const ch8Unlocked = docsFound >= STORY_DOC_IDS.length || !!wallet?.owner;
+  const ch8Unlocked = docsFound >= STORY_DOC_IDS.length || !!wallet?.admin;
   /** 🔒 the Knights' update: admins only until it's released */
   const knightsOpen = canSee('chevaliers') || !!wallet?.admin;
 
@@ -1904,7 +1904,7 @@ export default function App() {
         <ClansPanel
           token={session.token}
           coins={wallet?.wallet.coins ?? 0}
-          admin={!!wallet?.owner}
+          admin={!!wallet?.admin}
           onWallet={() => refreshWallet()}
           onProfile={setProfileOf}
           onClose={() => {
@@ -1920,7 +1920,7 @@ export default function App() {
         <AtelierMenu
           levels={wallet.upgrades ?? {}}
           coins={wallet.wallet.coins}
-          admin={!!wallet.owner}
+          admin={!!wallet.admin}
           onBuy={async (id) => {
             const s = sessionRef.current;
             if (!s) return;

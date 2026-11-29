@@ -87,7 +87,7 @@ const AdminsPanel: React.FC<{ token: string }> = ({ token }) => {
   }, [token]);
   const set = async (who: string, on: boolean) => {
     if (!who.trim()) return;
-    if (on && !window.confirm(`Nommer « ${who.trim()} » admin ?\n\nIl aura l'onglet Admin et tous ses boutons (mises à jour, événements, joueurs…), mais pas tes avantages (pièces infinies, tous les skins).`)) return;
+    if (on && !window.confirm(`Nommer « ${who.trim()} » admin ?\n\nIl aura tout comme toi : l'onglet Admin et tous ses boutons, les pièces infinies, tous les skins…`)) return;
     setBusy(true);
     setMsg(null);
     try {
@@ -104,7 +104,7 @@ const AdminsPanel: React.FC<{ token: string }> = ({ token }) => {
   return (
     <div className="mb-5 p-3 border-2 border-amber-700 bg-amber-950/20">
       <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-amber-400 mb-1">👑 Admins</div>
-      <p className="text-[10px] font-mono text-zinc-500 mb-2">Écris le pseudo d'un joueur pour le nommer admin : il aura tous les boutons de l'onglet Admin, mais pas tes avantages (pièces infinies, tous les skins…). Toi seul peux nommer ou retirer des admins.</p>
+      <p className="text-[10px] font-mono text-zinc-500 mb-2">Écris le pseudo d'un joueur pour le nommer admin : il aura tout comme toi (l'onglet Admin, les pièces infinies, tous les skins…). Si tu le retires, il retrouve ses pièces d'avant. Toi seul peux nommer ou retirer des admins.</p>
       <div className="flex gap-2 mb-2">
         <input
           value={name}

@@ -1942,6 +1942,8 @@ export const EN: Record<string, string> = {
   "🏖️ Vacances d'été maintenant": "🏖️ Summer Holidays now",
   "🍀 Saint-Patrick maintenant": "🍀 St Patrick's Day now",
   "🎒 La Rentrée maintenant": "🎒 Back to School now",
+  "Écris le pseudo d'un joueur pour le nommer admin : il aura tout comme toi (l'onglet Admin, les pièces infinies, tous les skins…). Si tu le retires, il retrouve ses pièces d'avant. Toi seul peux nommer ou retirer des admins.": "Type a player's username to make them an admin: they get everything you have (the Admin tab, infinite coins, every skin…). If you remove them, they get their old coins back. Only you can name or remove admins.",
+  "Les admins ont déjà des pièces infinies.": "Admins already have infinite coins.",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */
@@ -2039,4 +2041,5 @@ export const EN_PATTERNS: [RegExp, string][] = [
   [/^« (.+) » n'est plus admin\.$/, "« $1 » is no longer an admin."],
   [/^Aucun joueur ne s'appelle « (.+) »\.$/, "No player is called « $1 »."],
   [/^👑 (.+) t'a nommé admin ! Tu as maintenant l'onglet « Admin » dans la boutique\.$/, "👑 $1 made you an admin! You now have the « Admin » tab in the shop."],
+  [/^Nommer « (.+) » admin \?\n\nIl aura tout comme toi : l'onglet Admin et tous ses boutons, les pièces infinies, tous les skins…$/, "Make « $1 » an admin?\n\nThey get everything you have: the Admin tab and all its buttons, infinite coins, every skin…"],
 ];
