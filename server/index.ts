@@ -58,6 +58,7 @@ import { PushSub, isPushSub, pushPublicKey, pushTo, setupPush } from './push.ts'
 import { LEVEL_SKINS, PASS_TIERS, PASS_XP_PER_TIER, nextWeek, passEnds, passKey, passName, passReward, weekKey, weeklyChallenges } from '../src/progression.ts';
 import { BOXES, SUPPLY_NAMES, TIER_LABEL, TIER_PRICE, cosmetic as cosmeticById } from '../src/economy.ts';
 import { CATALOG, GIFT_SKINS, STORY_SKINS, isLegendary } from '../src/economy.ts';
+import { MAX_POTION, POTION_BY_KIND, POTION_CARRY, isPotionKind, sanitizeLabo } from '../src/potions.ts';
 import { CARD_BY_ID, SETS, craftCard, drawCard, recycleDupes, sanitizeCollection, setProgress, type CardSet } from '../src/cards.ts';
 
 /** Admin accounts (lower case): infinite coins, can gift coins to anyone. */
@@ -174,6 +175,8 @@ interface User {
   quests?: { day: string; prog: Record<string, number>; done: string[]; bonus: boolean; at: number };
   /** 🃏 Cards update: the card album */
   cards?: unknown;
+  /** 🧪 Labo update: potions brewed, and the ones taken into the next game */
+  labo?: unknown;
   /** 👑 the wallet before being named admin (given back when the admin is removed) */
   adminBackup?: { coins: number; treats: unknown; owned: string[] };
   /** 🕹️ Arcade update: best score at « Couloir 0 », coins won today */
@@ -1825,6 +1828,66 @@ app.post('/api/shop/festbox', (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// 🧪 Labo: brew potions with coins, choose 2 to take, they go into the next solo game
+const laboGate = (req: express.Request, res: express.Response) => {
+  const user = authUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Session expirée.' });
+    return null;
+  }
+  if (!isPublic('labo') && !isAdmin(user)) {
+    res.status(403).json({ error: 'Bientôt disponible.' });
+    return null;
+  }
+  return user;
+};
+app.get('/api/labo', (req, res) => {
+  const user = laboGate(req, res);
+  if (user) res.json({ labo: sanitizeLabo(user.labo) });
+});
+app.post('/api/labo/brew', (req, res) => {
+  const user = laboGate(req, res);
+  if (!user) return;
+  const kind = req.body?.kind;
+  if (!isPotionKind(kind)) return res.status(400).json({ error: 'Potion inconnue.' });
+  const labo = sanitizeLabo(user.labo);
+  if ((labo.have[kind] ?? 0) >= MAX_POTION) return res.status(400).json({ error: `${MAX_POTION} au maximum de chaque potion.` });
+  const price = POTION_BY_KIND[kind].price;
+  const w = walletOf(user);
+  if (!isAdmin(user)) {
+    if (w.coins < price) return res.status(400).json({ error: `Il te manque ${price - w.coins} pièces.` });
+    w.coins -= price;
+  }
+  labo.have[kind] = (labo.have[kind] ?? 0) + 1;
+  user.labo = labo;
+  saveUsers();
+  res.json({ labo, ...walletView(user) });
+});
+app.post('/api/labo/carry', (req, res) => {
+  const user = laboGate(req, res);
+  if (!user) return;
+  const labo = sanitizeLabo(user.labo);
+  labo.carry = (Array.isArray(req.body?.carry) ? req.body.carry : []).filter(isPotionKind).slice(0, POTION_CARRY);
+  user.labo = labo;
+  saveUsers();
+  res.json({ labo });
+});
+app.post('/api/labo/take', (req, res) => {
+  const user = laboGate(req, res);
+  if (!user) return;
+  const labo = sanitizeLabo(user.labo);
+  const taken: string[] = [];
+  for (const k of labo.carry) {
+    if ((labo.have[k] ?? 0) <= 0) continue;
+    labo.have[k] = (labo.have[k] ?? 0) - 1;
+    if (!labo.have[k]) delete labo.have[k];
+    taken.push(k);
+  }
+  user.labo = labo;
+  if (taken.length) saveUsers();
+  res.json({ taken, labo });
+});
+
 // 🃏 Cards: the album, the daily pack, recycling, crafting, set rewards
 // ---------------------------------------------------------------------------
 function cardsOf(u: User) {

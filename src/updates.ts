@@ -26,6 +26,17 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-labo',
+    release: 'labo',
+    name: 'Nouvelle mise à jour du Labo',
+    date: 'Hiver 2026',
+    added: [
+      "🧪 Le Labo de Moreau : un nouveau bouton dans le menu. Fabrique des potions avec tes pièces (3 de chaque au maximum).",
+      "🎒 Choisis 2 potions à emporter : elles sont dans tes mains au début de ta prochaine partie solo (une potion emportée est perdue si tu ne la bois pas).",
+      "🟢 Célérité (sprint illimité) · 🟡 Élixir lumineux (lampe infinie 60 s) · 🟣 Ombre (8 s invisible) · 🔴 Sérum (soigne tout) · 🔵 Œil (sent la créature la plus proche).",
+    ],
+  },
+  {
     id: '2026-robots',
     release: 'robots',
     name: 'Nouvelle mise à jour des Robots',

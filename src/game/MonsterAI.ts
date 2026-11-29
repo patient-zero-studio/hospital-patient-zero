@@ -43,6 +43,8 @@ export interface MonsterSenses {
   listenerRight: THREE.Vector3;
   /** Caught players are ignored (multiplayer). */
   dead?: boolean;
+  /** 🧪 shadow potion: hidden, but it never saw you hide */
+  cloaked?: boolean;
 }
 
 /** The local player's ears (sounds are positioned relative to them). */
@@ -888,6 +890,7 @@ export class MonsterAI {
     // It followed your voice to the locker: it rips the door open
     if (
       s.playerHidden &&
+      !s.cloaked &&
       this.noiseFromHiding &&
       (this.state === 'INVESTIGATE' || this.state === 'SEARCH') &&
       dist < 1.8 &&
@@ -947,7 +950,7 @@ export class MonsterAI {
       case 'CHASE': {
         if (s.playerHidden) {
           // It saw you climb into that locker...
-          if (dist < 2.6) {
+          if (dist < 2.6 && !s.cloaked) {
             onCatch();
             return;
           }

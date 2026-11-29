@@ -26,6 +26,8 @@ export type ItemType =
   | 'coins'
   /** 🔧 a weapon that stuns the creatures (Weapons update) */
   | 'weapon'
+  /** 🧪 a potion from Moreau's lab (Labo update) */
+  | 'potion'
   | 'special';
 
 export interface GameItem {
@@ -39,6 +41,8 @@ export interface GameItem {
   quantity?: number;
   /** 🔧 which weapon (type 'weapon'); `quantity` = uses left */
   weapon?: import('./game/Weapons').WeaponKind;
+  /** 🧪 which potion (type 'potion') */
+  potion?: import('./potions').PotionKind;
 }
 
 export type MonsterState =

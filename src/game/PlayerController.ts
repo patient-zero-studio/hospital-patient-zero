@@ -67,6 +67,8 @@ export class PlayerController {
   private sprintDrain = 22;
   /** Daily challenge modifiers (set by the engine on every reset). */
   public batteryDrainMul = 1;
+  /** 🧪 seconds left of the glow elixir: the battery doesn't drain */
+  public drainFree = 0;
   public noSprint = false;
   /** 🩸 seconds of limping left: no sprint, slower, louder steps */
   public limp = 0;
@@ -245,7 +247,8 @@ export class PlayerController {
 
     // --- Flashlight battery & flicker ---
     if (this.flashlightOn) {
-      this.flashlightBattery = Math.max(0, this.flashlightBattery - delta * 0.3 * this.batteryDrainMul);
+      if (this.drainFree > 0) this.drainFree = Math.max(0, this.drainFree - delta);
+      else this.flashlightBattery = Math.max(0, this.flashlightBattery - delta * 0.3 * this.batteryDrainMul);
       if (this.flashlightBattery <= 0) {
         this.flashlightOn = false;
         sound.playFlashlightToggle(false);

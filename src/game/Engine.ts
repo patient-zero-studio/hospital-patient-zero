@@ -27,6 +27,7 @@ import { Emergency, FORM_IDS } from './Emergency';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
 import { RobotBuddy } from './Robot';
+import { POTION_BY_KIND, isPotionKind, type PotionKind } from '../potions';
 import { FestiveSpirit, SPIRIT_REWARD, type SpiritKind } from './Spirit';
 import { Hallucinations } from './Hallucinations';
 import { OldPhone } from './Phone';
@@ -5996,6 +5997,7 @@ export class GameEngine {
         }
       } else this.update(delta);
       this.updateRobot(delta);
+      this.updatePotions(delta);
     }
 
     this.animateDoors(delta);
@@ -6240,7 +6242,8 @@ export class GameEngine {
     const players: MonsterSenses[] = [
       {
         playerPos: p.position,
-        playerHidden: p.isHidden,
+        playerHidden: p.isHidden || this.shadowT > 0,
+        cloaked: !p.isHidden && this.shadowT > 0,
         playerVisibility: p.visibility,
         listenerRight: right,
         dead: this.dying || this.spectating || this.finished,
@@ -6291,7 +6294,7 @@ export class GameEngine {
       const f = this.forest;
       const dead = this.dying || this.finished || !!this.pendingEnding;
       if (!(this.dying && this.killer === f.stalker)) {
-        const pls: ForestPlayer[] = [{ pos: p.position, yaw: p.yaw, flashlight: p.flashlightOn, crouch: p.isCrouching, sprint: p.isSprinting, dead: meDead }];
+        const pls: ForestPlayer[] = [{ pos: p.position, yaw: p.yaw, flashlight: p.flashlightOn, crouch: p.isCrouching, sprint: p.isSprinting, dead: meDead || this.shadowT > 0 }];
         for (const { s: rs, caught } of rps) pls.push({ pos: new THREE.Vector3(rs.x, 1.7, rs.z), yaw: rs.yaw, flashlight: rs.fl, crouch: rs.cr, sprint: !!rs.sp, dead: rs.dead || caught });
         f.update(delta, pls, listener, levelCatch(f.stalker, dead), () =>
           this.shout('Un hurlement déchire la pluie, quelque part derrière vous… Elle vous a suivi hors des égouts.', 0.5)
@@ -6312,7 +6315,7 @@ export class GameEngine {
       }
       const dead = this.dying || this.finished || !!this.pendingEnding;
       if (!(this.dying && this.killer === sb.stalker)) {
-        const pls: SitePlayer[] = [{ pos: p.position, yaw: p.yaw, pitch: p.pitch, flashlight: p.flashlightOn, crouch: p.isCrouching, uv: sb.uv, dead: meDead }];
+        const pls: SitePlayer[] = [{ pos: p.position, yaw: p.yaw, pitch: p.pitch, flashlight: p.flashlightOn, crouch: p.isCrouching, uv: sb.uv, dead: meDead || this.shadowT > 0 }];
         for (const { s: rs, caught } of rps) pls.push({ pos: new THREE.Vector3(rs.x, 1.7, rs.z), yaw: rs.yaw, pitch: rs.pitch, flashlight: rs.fl, crouch: rs.cr, uv: !!rs.uv, dead: rs.dead || caught });
         sb.update(delta, pls, listener, (i: number, mm?: MonsterAI) => levelCatch(mm ?? sb.stalker, dead)(i), () =>
           this.shout('Un hurlement résonne dans les conduits… Il est là. Il vous attendait.', 0.5)
@@ -7753,6 +7756,8 @@ export class GameEngine {
       gs.removeItem(item.id);
       sound.playItemPickup();
       gs.showToast('💉 Adrénaline ! Endurance au maximum + 6 s de sprint illimité.');
+    } else if (item.type === 'potion') {
+      this.drinkPotion(item);
     } else if (item.type === 'weapon') {
       this.useWeapon(item, this.camera.position.clone(), p.yaw, p.pitch);
     } else if (item.type === 'sedative') {
@@ -9323,7 +9328,7 @@ export class GameEngine {
   }
 
   /** Something bought from the hobo / taken from the stash goes straight into your hands. */
-  public grantSupply(kind: SupplyKind | 'can' | `w-${string}`): boolean {
+  public grantSupply(kind: SupplyKind | 'can' | `w-${string}` | `p-${string}`): boolean {
     if (this.handsFull) return false;
     this.supplyCounter++;
     const defs: Record<string, Omit<GameItem, 'id'>> = {
@@ -9336,7 +9341,8 @@ export class GameEngine {
       trap: TRAP_ITEM,
       bandage: BANDAGE_ITEM,
     };
-    const def = kind.startsWith('w-') ? makeWeapon(kind.slice(2) as WeaponKind) : defs[kind];
+    const pk = kind.startsWith('p-') ? kind.slice(2) : '';
+    const def = isPotionKind(pk) ? this.potionItem(pk) : kind.startsWith('w-') ? makeWeapon(kind.slice(2) as WeaponKind) : defs[kind];
     const item: GameItem = kind === 'can' ? this.makeCan() : { id: `shop-${kind}-${this.supplyCounter}-${Date.now() % 100000}`, ...def };
     if (this.net?.role === 'guest') this.net.send({ k: 'act', req: { kind: 'give', item } });
     else this.state.addItem(item);
@@ -9344,6 +9350,80 @@ export class GameEngine {
     return true;
   }
   private supplyCounter = 0;
+
+  // 🧪 Potions (Labo update)
+  private shadowT = 0;
+  private eyeT = 0;
+  private eyeNext = 0;
+  private potionItem(k: PotionKind): Omit<GameItem, 'id'> {
+    const d = POTION_BY_KIND[k];
+    return { name: d.name, type: 'potion', potion: k, description: d.desc, icon: 'FlaskConical' };
+  }
+  /** start of a solo game: the potions taken from the lab */
+  public givePotions(kinds: string[]) {
+    let n = 0;
+    for (const k of kinds) if (isPotionKind(k) && this.grantSupply(`p-${k}`)) n++;
+    if (n) this.state.showToast(n > 1 ? `🧪 Tu as emporté ${n} potions du Labo (dans tes mains).` : '🧪 Tu as emporté 1 potion du Labo (dans tes mains).');
+  }
+  private drinkPotion(item: GameItem) {
+    const p = this.player;
+    const gs = this.state;
+    const k = item.potion;
+    if (!k) return;
+    gs.removeItem(item.id);
+    sound.playItemPickup();
+    if (k === 'swift') {
+      p.stamina = p.maxStamina;
+      p.freeSprint = Math.max(p.freeSprint, 20);
+      gs.showToast('🟢 Potion de célérité : 20 s de sprint illimité !');
+    } else if (k === 'glow') {
+      p.flashlightBattery = 100;
+      p.drainFree = 60;
+      gs.showToast('🟡 Élixir lumineux : lampe à fond, et elle ne se vide plus pendant 60 s.');
+    } else if (k === 'shadow') {
+      this.shadowT = 8;
+      for (const m of this.monsters) if (m.state === 'CHASE') m.state = 'SEARCH';
+      gs.showToast("🟣 Potion d'ombre : 8 s invisible ! Les créatures perdent ta trace.");
+    } else if (k === 'serum') {
+      p.limp = 0;
+      p.stamina = p.maxStamina;
+      this.fear = 0;
+      gs.showToast('🔴 Sérum de Moreau : tu te sens mieux. Plus de boiterie, plus de peur.');
+    } else if (k === 'eye') {
+      this.eyeT = 12;
+      this.eyeNext = 0;
+    }
+  }
+  private updatePotions(delta: number) {
+    if (this.shadowT > 0) {
+      this.shadowT = Math.max(0, this.shadowT - delta);
+      if (this.shadowT === 0) this.state.showToast('🟣 Tu redeviens visible…');
+    }
+    if (this.eyeT <= 0) return;
+    this.eyeT -= delta;
+    this.eyeNext -= delta;
+    if (this.eyeNext > 0) return;
+    this.eyeNext = 3;
+    const p = this.player.position;
+    let best: MonsterAI | null = null;
+    let bd = Infinity;
+    for (const m of this.monsters) {
+      const d = m.position.distanceTo(p);
+      if (d < bd) (bd = d), (best = m);
+    }
+    if (!best) {
+      this.state.showToast("🔵 Œil de Moreau : aucune créature autour de toi.");
+      return;
+    }
+    // angle of the creature relative to where you look (0 = straight ahead)
+    const yaw = this.player.yaw;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    const dx = best.position.x - p.x, dz = best.position.z - p.z;
+    const ang = Math.atan2(fx * dz - fz * dx, fx * dx + fz * dz);
+    const sector = Math.round(ang / (Math.PI / 4));
+    const DIRS: Record<number, string> = { 0: 'devant toi', 1: 'devant à droite', 2: 'à ta droite', 3: 'derrière à droite', 4: 'derrière toi', [-4]: 'derrière toi', [-3]: 'derrière à gauche', [-2]: 'à ta gauche', [-1]: 'devant à gauche' };
+    this.state.showToast(`🔵 Créature la plus proche : ${Math.round(bd)} m, ${DIRS[sector] ?? 'devant toi'}.`);
+  }
 
   // 🤖 R0-B1, the helper robot (Robots update)
   private robot: RobotBuddy | null = null;

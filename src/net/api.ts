@@ -440,6 +440,16 @@ export const api = {
   /** 🎁 a festive box (Shop update), bought with coins */
   openFestBox: (token: string, season: string): Promise<WalletView & { result: BoxResult }> => post('/api/shop/festbox', { season }, token),
   buyGoods: (token: string, kind: string): Promise<WalletView> => post('/api/hobo/buy', { kind }, token),
+  /** 🧪 Labo update */
+  async labo(token: string): Promise<{ labo: import('../potions').LaboData }> {
+    const res = await fetch('/api/labo', { headers: { Authorization: `Bearer ${token}` } });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error ?? 'Erreur');
+    return j;
+  },
+  laboBrew: (token: string, kind: string): Promise<WalletView & { labo: import('../potions').LaboData }> => post('/api/labo/brew', { kind }, token),
+  laboCarry: (token: string, carry: string[]): Promise<{ labo: import('../potions').LaboData }> => post('/api/labo/carry', { carry }, token),
+  laboTake: (token: string): Promise<{ taken: string[]; labo: import('../potions').LaboData }> => post('/api/labo/take', {}, token),
   /** 🃏 Cards update */
   async cards(token: string): Promise<CardsView> {
     const res = await fetch('/api/cards', { headers: { Authorization: `Bearer ${token}` } });
