@@ -26,6 +26,7 @@ import { BoilerRoom } from './BoilerRoom';
 import { Emergency, FORM_IDS } from './Emergency';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
+import { RobotBuddy } from './Robot';
 import { FestiveSpirit, SPIRIT_REWARD, type SpiritKind } from './Spirit';
 import { Hallucinations } from './Hallucinations';
 import { OldPhone } from './Phone';
@@ -5994,6 +5995,7 @@ export class GameEngine {
           this.netTick(delta);
         }
       } else this.update(delta);
+      this.updateRobot(delta);
     }
 
     this.animateDoors(delta);
@@ -9343,8 +9345,39 @@ export class GameEngine {
   }
   private supplyCounter = 0;
 
+  // 🤖 R0-B1, the helper robot (Robots update)
+  private robot: RobotBuddy | null = null;
+  private robotWarned = false;
+  private updateRobot(delta: number) {
+    const p = this.player;
+    const want = canSee('robots') && !this.vsRole && !this.watchOnly && !this.spectating && !this.dying && !this.imp;
+    if (this.robot && (!want || this.robot.group.parent !== this.scene)) {
+      this.robot.dispose();
+      this.robot = null;
+    }
+    if (!want) return;
+    if (!this.robot) {
+      this.robot = new RobotBuddy(this.scene);
+      this.robot.snap(p.position, p.yaw);
+      this.robotWarned = false;
+    }
+    let nearest = Infinity;
+    for (const m of this.monsters) {
+      if (m.state === 'STUNNED') continue;
+      const d = m.position.distanceTo(p.position);
+      if (d < nearest) nearest = d;
+    }
+    const level = this.robot.update(delta, p.position, p.yaw, nearest, (lv) => sound.playRobotBeep(lv));
+    if (level === 2 && !this.robotWarned) {
+      this.robotWarned = true;
+      this.state.showToast('🤖 R0-B1 : « BIP BIP ! Créature tout près ! »');
+    } else if (level === 0) this.robotWarned = false;
+  }
+
   public dispose() {
     cancelAnimationFrame(this.rafId);
+    this.robot?.dispose();
+    this.robot = null;
     this.resizeObserver?.disconnect();
     this.mic.stop();
     this.mic.onPcm = null;

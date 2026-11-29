@@ -1944,6 +1944,14 @@ export const EN: Record<string, string> = {
   "🎒 La Rentrée maintenant": "🎒 Back to School now",
   "Écris le pseudo d'un joueur pour le nommer admin : il aura tout comme toi (l'onglet Admin, les pièces infinies, tous les skins…). Si tu le retires, il retrouve ses pièces d'avant. Toi seul peux nommer ou retirer des admins.": "Type a player's username to make them an admin: they get everything you have (the Admin tab, infinite coins, every skin…). If you remove them, they get their old coins back. Only you can name or remove admins.",
   "Les admins ont déjà des pièces infinies.": "Admins already have infinite coins.",
+  // 🤖 Robots
+  "🤖 R0-B1 : « BIP BIP ! Créature tout près ! »": "🤖 R0-B1: « BEEP BEEP! Creature very close! »",
+  "Mise à jour des Robots": "Robots update",
+  "Nouvelle mise à jour des Robots": "New Robots update",
+  "R0-B1, un petit robot qui flotte derrière toi en partie : sa lumière passe à l'orange puis au rouge et il bipe quand une créature approche": "R0-B1, a little robot that floats behind you in game: its light turns orange then red and it beeps when a creature comes near",
+  "🤖 R0-B1 : un petit robot de l'hôpital t'accompagne dans chaque partie. Il flotte derrière ton épaule.": "🤖 R0-B1: a little hospital robot comes with you in every game. It floats behind your shoulder.",
+  "🟢🟠🔴 Sa lumière te prévient : verte quand tout est calme, orange quand une créature rôde à moins de 22 m, rouge quand elle est à moins de 10 m.": "🟢🟠🔴 Its light warns you: green when all is calm, orange when a creature prowls within 22 m, red when it is within 10 m.",
+  "📡 Il bipe de plus en plus vite quand la créature approche. Écoute-le bien… mais attention, il ne voit pas à travers tout !": "📡 It beeps faster and faster as the creature gets closer. Listen to it… but careful, it can't see through everything!",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */

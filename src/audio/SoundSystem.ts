@@ -2420,6 +2420,23 @@ class SoundSystem {
     osc.stop(t + 0.3);
   }
 
+  /** 🤖 R0-B1's beep: higher and shorter when a creature is very close */
+  public playRobotBeep(level: number) {
+    if (!this.ctx || !this.sfxGain) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(level >= 2 ? 1400 : 900, t);
+    const len = level >= 2 ? 0.06 : 0.1;
+    gain.gain.setValueAtTime(0.05, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + len);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(t);
+    osc.stop(t + len + 0.02);
+  }
+
   public playItemPickup() {
     if (!this.ctx || !this.sfxGain) return;
     const t = this.ctx.currentTime;

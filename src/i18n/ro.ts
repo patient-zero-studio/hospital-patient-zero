@@ -1887,6 +1887,14 @@ export const RO: Record<string, string> = {
   "🎒 La Rentrée maintenant": "🎒 Începerea școlii acum",
   "Écris le pseudo d'un joueur pour le nommer admin : il aura tout comme toi (l'onglet Admin, les pièces infinies, tous les skins…). Si tu le retires, il retrouve ses pièces d'avant. Toi seul peux nommer ou retirer des admins.": "Scrie numele unui jucător ca să-l numești administrator: va avea tot ce ai tu (fila Admin, monede infinite, toate skinurile…). Dacă îl scoți, își primește înapoi monedele de dinainte. Doar tu poți numi sau scoate administratori.",
   "Les admins ont déjà des pièces infinies.": "Administratorii au deja monede infinite.",
+  // 🤖 Robots
+  "🤖 R0-B1 : « BIP BIP ! Créature tout près ! »": "🤖 R0-B1: « BIP BIP! Creatură foarte aproape! »",
+  "Mise à jour des Robots": "Actualizarea Roboților",
+  "Nouvelle mise à jour des Robots": "Noua actualizare a Roboților",
+  "R0-B1, un petit robot qui flotte derrière toi en partie : sa lumière passe à l'orange puis au rouge et il bipe quand une créature approche": "R0-B1, un roboțel care plutește în spatele tău în joc: lumina lui devine portocalie, apoi roșie, și bipăie când se apropie o creatură",
+  "🤖 R0-B1 : un petit robot de l'hôpital t'accompagne dans chaque partie. Il flotte derrière ton épaule.": "🤖 R0-B1: un roboțel al spitalului te însoțește în fiecare joc. Plutește în spatele umărului tău.",
+  "🟢🟠🔴 Sa lumière te prévient : verte quand tout est calme, orange quand une créature rôde à moins de 22 m, rouge quand elle est à moins de 10 m.": "🟢🟠🔴 Lumina lui te avertizează: verde când e liniște, portocalie când o creatură e la mai puțin de 22 m, roșie când e la mai puțin de 10 m.",
+  "📡 Il bipe de plus en plus vite quand la créature approche. Écoute-le bien… mais attention, il ne voit pas à travers tout !": "📡 Bipăie tot mai repede când creatura se apropie. Ascultă-l… dar atenție, nu vede prin orice!",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [

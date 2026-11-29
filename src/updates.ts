@@ -26,6 +26,17 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-robots',
+    release: 'robots',
+    name: 'Nouvelle mise à jour des Robots',
+    date: 'Hiver 2026',
+    added: [
+      "🤖 R0-B1 : un petit robot de l'hôpital t'accompagne dans chaque partie. Il flotte derrière ton épaule.",
+      "🟢🟠🔴 Sa lumière te prévient : verte quand tout est calme, orange quand une créature rôde à moins de 22 m, rouge quand elle est à moins de 10 m.",
+      "📡 Il bipe de plus en plus vite quand la créature approche. Écoute-le bien… mais attention, il ne voit pas à travers tout !",
+    ],
+  },
+  {
     id: '2026-urgences',
     release: 'urgences',
     name: 'Nouvelle mise à jour des Urgences',
