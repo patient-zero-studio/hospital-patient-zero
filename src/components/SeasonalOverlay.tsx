@@ -11,6 +11,8 @@ const CORNERS: Record<Season, [string, string]> = {
   carnaval: ['🎭', '🎉'],
   musique: ['🎸', '🥁'],
   ete: ['🏖️', '🍦'],
+  patrick: ['🍀', '🌈'],
+  rentree: ['🎒', '📚'],
 };
 
 /** Menu decoration: things falling (snow, petals, hearts) or flying (bats, fish) + a garland of lights. */

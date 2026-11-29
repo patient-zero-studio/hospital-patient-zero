@@ -125,6 +125,24 @@ const NEW_EVENTS: Cosmetic[] = [
   f28('ete', ev('ete', 'ev-et-macc-straw', 'Chapeau de paille', 'monster', 'acc', 'strawhat', 'moyen')),
   f28('ete', ev('ete', 'ev-et-gown-tropic', 'Blouse tropicale', 'human', 'gown', '#2ad8a8', 'petit')),
   f28('ete', ev('ete', 'ev-et-skin-tan', 'Peau bronzée', 'monster', 'skin', '#b8703a', 'petit')),
+  // 🍀 Saint-Patrick
+  f28('patrick', ev('patrick', 'ev-sp-out-lep', 'Farfadet', 'human', 'outfit', 'leprechaun', 'exclusif')),
+  f28('patrick', ev('patrick', 'ev-sp-out-dancer', 'Danseur irlandais', 'human', 'outfit', 'irishdancer', 'style')),
+  f28('patrick', ev('patrick', 'ev-sp-mout-bog', 'Bête des tourbières', 'monster', 'outfit', 'bogbeast', 'exclusif')),
+  f28('patrick', ev('patrick', 'ev-sp-acc-hat', 'Chapeau de farfadet', 'human', 'acc', 'leprechaunhat', 'moyen')),
+  f28('patrick', ev('patrick', 'ev-sp-acc-boppers', 'Serre-tête trèfles', 'human', 'acc', 'shamrockboppers', 'moyen')),
+  f28('patrick', ev('patrick', 'ev-sp-macc-hat', 'Chapeau de farfadet', 'monster', 'acc', 'leprechaunhat', 'moyen')),
+  f28('patrick', ev('patrick', 'ev-sp-gown-clover', 'Blouse trèfle', 'human', 'gown', '#22a050', 'petit')),
+  f28('patrick', ev('patrick', 'ev-sp-eyes-emerald', "Yeux d'émeraude", 'monster', 'eyes', '#2aff7a', 'petit')),
+  // 🎒 La Rentrée
+  f28('rentree', ev('rentree', 'ev-rt-out-kid', 'Premier de la classe', 'human', 'outfit', 'schoolkid', 'style')),
+  f28('rentree', ev('rentree', 'ev-rt-out-grad', 'Diplômé', 'human', 'outfit', 'graduate', 'exclusif')),
+  f28('rentree', ev('rentree', 'ev-rt-mout-teacher', 'Le Professeur', 'monster', 'outfit', 'teacherbeast', 'exclusif')),
+  f28('rentree', ev('rentree', 'ev-rt-acc-cap', 'Toque de diplômé', 'human', 'acc', 'gradcap', 'moyen')),
+  f28('rentree', ev('rentree', 'ev-rt-acc-glasses', "Lunettes d'intello", 'human', 'acc', 'nerdglasses', 'moyen')),
+  f28('rentree', ev('rentree', 'ev-rt-macc-glasses', "Lunettes d'intello", 'monster', 'acc', 'nerdglasses', 'moyen')),
+  f28('rentree', ev('rentree', 'ev-rt-gown-board', 'Blouse tableau noir', 'human', 'gown', '#1a3a2a', 'petit')),
+  f28('rentree', ev('rentree', 'ev-rt-skin-chalk', 'Peau de craie', 'monster', 'skin', '#f0f0e8', 'petit')),
 ];
 
 const SHOP_UPDATE: Cosmetic[] = [
@@ -882,7 +900,7 @@ export const openEventBox = (w: Wallet, season: Season, rnd: () => number = Math
 // 🎁 Festive boxes (Shop update): one per event, bought with coins any day
 // ---------------------------------------------------------------------------
 export const FEST_BOX_PRICE = 1500;
-export const FEST_BOX_SEASONS: Season[] = ['halloween', 'noel', 'valentin', 'paques', 'poisson', 'chevaliers', 'carnaval', 'musique', 'ete'];
+export const FEST_BOX_SEASONS: Season[] = ['halloween', 'noel', 'valentin', 'paques', 'poisson', 'chevaliers', 'carnaval', 'musique', 'ete', 'patrick', 'rentree'];
 /** what can come out of an event's box: its shop skins (not the advent calendar or earned ones) */
 export const festBoxPool = (season: Season) => CATALOG.filter((x) => x.season === season && !x.calendarOnly && !x.unlock && (x.slot !== 'room' || isPublic('chevaliers')) && (!x.release || isPublic(x.release)));
 export const openFestBox = (w: Wallet, season: Season, rnd: () => number = Math.random): BoxResult | null => {

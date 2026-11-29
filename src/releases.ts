@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,24 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'esprits',
+    emoji: '👻',
+    name: "Esprits des nouveaux événements",
+    what: "Un esprit farceur à attraper pendant le Carnaval, la Fête de la musique, l'été, la Saint-Patrick et la Rentrée (avec leurs friandises piégées)",
+  },
+  {
+    id: 'patrick',
+    emoji: '🍀',
+    name: 'Événement : Saint-Patrick',
+    what: 'Le nouvel événement Saint-Patrick (15 → 18 mars) : décorations, trèfles à ramasser, boutique, boîte et skins',
+  },
+  {
+    id: 'rentree',
+    emoji: '🎒',
+    name: 'Événement : la Rentrée',
+    what: 'Le nouvel événement de la Rentrée (1er → 10 septembre) : décorations, crayons à ramasser, boutique, boîte et skins',
+  },
   {
     id: 'carnaval',
     emoji: '🎭',

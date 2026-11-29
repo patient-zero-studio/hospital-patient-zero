@@ -373,7 +373,8 @@ export const CosmeticBadge: React.FC<{ c: Cosmetic; size?: number }> = ({ c, siz
     nestkid: '🪺', bunnyknit: '🐰', eggbeast: '🥚', fishbowlkid: '🐠', prankster: '🏹', aquabeast: '🐠',
     venetianmask: '🎭', plumehat: '🪶', djheadset: '🎧', starshades: '🤘', strawhat: '👒', snorkelmask: '🤿',
     harlequin: '🃏', carnivalqueen: '👑', carnivalbeast: '🎭', dj: '🎧', rocker: '🎸', rockbeast: '🤘', tourist: '👒', snorkeler: '🤿', sunburnt: '🥵',
-    carnaval: '🎭', musique: '🎸', ete: '🏖️',
+    carnaval: '🎭', musique: '🎸', ete: '🏖️', patrick: '🍀', rentree: '🎒',
+    leprechaunhat: '🎩', shamrockboppers: '☘️', gradcap: '🎓', nerdglasses: '🤓', leprechaun: '🍀', irishdancer: '☘️', bogbeast: '🐸', schoolkid: '🎒', graduate: '🎓', teacherbeast: '👨‍🏫',
   };
   return (
     <div

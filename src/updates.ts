@@ -26,6 +26,45 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: 'ev-esprits',
+    release: 'esprits',
+    name: 'Nouvelle mise à jour des Esprits',
+    date: 'Toute l’année',
+    added: [
+      "👻 Pendant les nouveaux événements, un esprit farceur rôde dans les niveaux. S'il te voit, il te joue un mauvais tour… Attrape-le par derrière pour gagner 15 friandises !",
+      "🃏 Carnaval : le Bouffon fantôme. S'il te voit, il lance des confettis, éteint ta lampe et alerte les créatures.",
+      "📻 Fête de la musique : la Radio hantée. S'il te voit, elle monte le son à fond… tout l'hôpital l'entend.",
+      "🐦 Vacances d'été : la Mouette fantôme. Elle crie et te vole 3 glaces !",
+      "🍀 Saint-Patrick : le Farfadet. Il te fait un croche-pied : impossible de courir pendant 6 secondes.",
+      "🎒 La Rentrée : le Cartable hanté. Il s'accroche à ton dos… tes pas font deux fois plus de bruit pendant 20 secondes.",
+      "🎁 Et des friandises piégées : certaines rechargent ta lampe, d'autres valent 5… et d'autres font du bruit.",
+    ],
+  },
+  {
+    id: 'ev-patrick',
+    release: 'patrick',
+    name: 'Nouvel événement : la Saint-Patrick',
+    date: '15 → 18 mars',
+    added: [
+      "🍀 Un nouvel événement : la Saint-Patrick, du 15 au 18 mars. Des marmites d'or sous des arcs-en-ciel… dans les couloirs de l'hôpital.",
+      "☘️ Ramasse les trèfles cachés dans les niveaux, et échange-les contre des skins dans la boutique de l'événement.",
+      "🎩 Nouveaux skins : « Farfadet », « Danseur irlandais » et, pour la créature, la « Bête des tourbières ». Plus le Chapeau de farfadet, le Serre-tête trèfles et 2 couleurs.",
+      "🎁 Et une boîte de la Saint-Patrick dans la boutique.",
+    ],
+  },
+  {
+    id: 'ev-rentree',
+    release: 'rentree',
+    name: 'Nouvel événement : la Rentrée',
+    date: '1er → 10 septembre',
+    added: [
+      "🎒 Un nouvel événement : la Rentrée, du 1er au 10 septembre. Des pupitres, des piles de livres et des pommes pour la maîtresse…",
+      "✏️ Ramasse les crayons cachés dans les niveaux, et échange-les contre des skins dans la boutique de l'événement.",
+      "🎓 Nouveaux skins : « Premier de la classe », « Diplômé » et, pour la créature, « Le Professeur ». Plus la Toque de diplômé, les Lunettes d'intello et 2 couleurs.",
+      "🎁 Et une boîte de la Rentrée dans la boutique.",
+    ],
+  },
+  {
     id: 'ev-carnaval',
     release: 'carnaval',
     name: 'Nouvel événement : le Carnaval',

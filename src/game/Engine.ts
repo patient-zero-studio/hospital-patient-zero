@@ -566,6 +566,75 @@ interface WorldItem {
   disposables: { dispose: () => void }[];
 }
 
+/** 👻 Festive spirits: which one comes with which event, and what it says */
+type FestSeason = 'halloween' | 'valentin' | 'poisson' | 'paques' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree';
+const SPIRIT_OF: Record<FestSeason, SpiritKind> = {
+  halloween: 'pumpkin',
+  valentin: 'cupid',
+  poisson: 'fish',
+  paques: 'bunny',
+  carnaval: 'jester',
+  musique: 'radio',
+  ete: 'gull',
+  patrick: 'leprechaun',
+  rentree: 'satchel',
+};
+const SPIRIT_TEXT: Record<SpiritKind, { intro: string; caught: string; left: string }> = {
+  pumpkin: {
+    intro: "🎃 Une citrouille flotte dans le niveau… Si elle te voit, elle hurle. Approche-la par derrière pour l'éclater !",
+    caught: '🎃 Citrouille éclatée !',
+    left: '🎃 La citrouille a assez ri… elle quitte le niveau.',
+  },
+  cupid: {
+    intro: '💘 Cupidon maudit rôde ici… Ses flèches font chavirer le cœur. Attrape-le par derrière !',
+    caught: '💘 Cupidon attrapé !',
+    left: '💘 Cupidon a vidé son carquois… il quitte le niveau.',
+  },
+  bunny: {
+    intro: "🐰 Un lapin fantôme sautille dans le niveau… S'il te voit, il tape du pied et vole tes œufs. Attrape-le par derrière !",
+    caught: '🐰 Lapin fantôme attrapé !',
+    left: '🐰 Le lapin fantôme a disparu dans un terrier…',
+  },
+  fish: {
+    intro: '🐟 Un poisson farceur nage dans les airs… Ne le laisse pas te voir. Attrape-le par derrière !',
+    caught: '🐟 Poisson attrapé !',
+    left: '🐟 Le poisson farceur a fini ses blagues… il quitte le niveau.',
+  },
+  jester: {
+    intro: "🃏 Un bouffon fantôme flotte dans le niveau… S'il te voit, il te jette des confettis et éteint ta lampe. Attrape-le par derrière !",
+    caught: '🃏 Bouffon attrapé !',
+    left: '🃏 Le bouffon a fini son spectacle… il quitte le niveau.',
+  },
+  radio: {
+    intro: "📻 Une radio hantée flotte dans le niveau… Si elle te voit, elle monte le son à fond ! Attrape-la par derrière pour la faire taire.",
+    caught: '📻 Radio éteinte !',
+    left: '📻 La radio a fini sa playlist… elle quitte le niveau.',
+  },
+  gull: {
+    intro: "🐦 Une mouette fantôme plane dans le niveau… Si elle te voit, elle crie et te vole tes glaces. Attrape-la par derrière !",
+    caught: '🐦 Mouette attrapée !',
+    left: "🐦 La mouette s'est envolée vers la mer…",
+  },
+  leprechaun: {
+    intro: "🍀 Un farfadet rôde dans le niveau… S'il te voit, il te fait un croche-pied et file avec tes trèfles. Attrape-le par derrière !",
+    caught: '🍀 Farfadet attrapé !',
+    left: "🍀 Le farfadet a disparu au pied d'un arc-en-ciel…",
+  },
+  satchel: {
+    intro: "🎒 Un cartable hanté vole dans le niveau… S'il te voit, il s'accroche à ton dos et fait un boucan terrible. Attrape-le par derrière !",
+    caught: '🎒 Cartable attrapé !',
+    left: '🎒 La sonnerie a retenti… le cartable quitte le niveau.',
+  },
+};
+/** the noisy trap of each new event's treats */
+const TREAT_TRICK: Partial<Record<FestSeason, string>> = {
+  carnaval: '🎊 Masque piégé ! Il explose en confettis… les créatures ont entendu.',
+  musique: '🎵 Note piégée ! Un accord de guitare résonne dans tout le couloir…',
+  ete: '🏐 Glace piégée ! Un ballon de plage rebondit bruyamment dans le couloir…',
+  patrick: '🍀 Trèfle piégé ! Un rire de farfadet résonne… les créatures ont entendu.',
+  rentree: '🔔 Crayon piégé ! La sonnerie de l\'école retentit… les créatures ont entendu.',
+};
+
 export class GameEngine {
   public renderer: THREE.WebGLRenderer;
   public scene = new THREE.Scene();
@@ -8676,7 +8745,7 @@ export class GameEngine {
     if (getActiveSeason() === 'noel' && canSee('noel') && !this.imp && !this.vsRole && !this.survival && this.chapter !== 11) this.spawnElf();
     const fest = this.festRelease();
     if (fest && !this.imp && !this.vsRole && !this.survival && !this.watchOnly && this.chapter !== 11)
-      this.spawnSpirit(fest === 'halloween' ? 'pumpkin' : fest === 'valentin' ? 'cupid' : fest === 'paques' ? 'bunny' : 'fish');
+      this.spawnSpirit(SPIRIT_OF[fest]);
     this.survivalWave = 0;
     if (this.survival && !this.maze && !this.forest && !this.site) {
       this.survivalWave = 1;
@@ -8788,9 +8857,12 @@ export class GameEngine {
   }
 
   /** The festive update that's on right now (its event is on, and its update is switched on) */
-  private festRelease(): 'halloween' | 'valentin' | 'poisson' | 'paques' | null {
+  private festRelease(): FestSeason | null {
     const s = getActiveSeason();
-    return (s === 'halloween' || s === 'valentin' || s === 'poisson' || s === 'paques') && canSee(s) ? s : null;
+    if (s === 'halloween' || s === 'valentin' || s === 'poisson' || s === 'paques') return canSee(s) ? s : null;
+    // 👻 the spirits of the new events come with their own update
+    if (s === 'carnaval' || s === 'musique' || s === 'ete' || s === 'patrick' || s === 'rentree') return canSee(s) && canSee('esprits') ? s : null;
+    return null;
   }
   private spawnSpirit(kind: SpiritKind) {
     const at = this.elfSpot();
@@ -8802,26 +8874,18 @@ export class GameEngine {
         if (this.treatSeason) this.runTreats += SPIRIT_REWARD;
         this.pushHud();
         const info = this.treatSeason ? SEASON_INFO[this.treatSeason].treat : null;
-        const who = kind === 'pumpkin' ? '🎃 Citrouille éclatée !' : kind === 'cupid' ? '💘 Cupidon attrapé !' : kind === 'bunny' ? '🐰 Lapin fantôme attrapé !' : '🐟 Poisson attrapé !';
+        const who = SPIRIT_TEXT[kind].caught;
         this.state.showToast(`${who} +${SPIRIT_REWARD} ${info?.many ?? 'bonbons'} ${info?.emoji ?? ''}`.trim(), 5000);
       },
       left: () =>
         this.state.showToast(
-          kind === 'pumpkin' ? '🎃 La citrouille a assez ri… elle quitte le niveau.' : kind === 'cupid' ? '💘 Cupidon a vidé son carquois… il quitte le niveau.' : kind === 'bunny' ? '🐰 Le lapin fantôme a disparu dans un terrier…' : '🐟 Le poisson farceur a fini ses blagues… il quitte le niveau.',
+          SPIRIT_TEXT[kind].left,
           4000
         ),
       respot: () => this.elfSpot(),
     });
     this.scene.add(this.spirit.group);
-    this.queueChapterToast(
-      kind === 'pumpkin'
-        ? "🎃 Une citrouille flotte dans le niveau… Si elle te voit, elle hurle. Approche-la par derrière pour l'éclater !"
-        : kind === 'cupid'
-          ? '💘 Cupidon maudit rôde ici… Ses flèches font chavirer le cœur. Attrape-le par derrière !'
-          : kind === 'bunny'
-            ? '🐰 Un lapin fantôme sautille dans le niveau… S\'il te voit, il tape du pied et vole tes œufs. Attrape-le par derrière !'
-          : '🐟 Un poisson farceur nage dans les airs… Ne le laisse pas te voir. Attrape-le par derrière !'
-    );
+    this.queueChapterToast(SPIRIT_TEXT[kind].intro);
   }
   /** What the spirit does when it sees you */
   private spiritTrick(kind: SpiritKind) {
@@ -8837,6 +8901,34 @@ export class GameEngine {
       this.runTreats -= lost;
       this.pushHud();
       this.state.showToast(`🐰 LE LAPIN FANTÔME T'A VU ! Il tape du pied… les créatures ont entendu${lost ? ` et il te vole ${lost} œuf${lost > 1 ? 's' : ''}` : ''} !`, 4500);
+    } else if (kind === 'jester') {
+      // confetti everywhere: the lamp goes out and everyone hears it
+      p.flashlightOn = false;
+      sound.playFlashlightToggle(false);
+      this.alertAll(p.position.clone(), 18);
+      this.state.showToast('🃏 LE BOUFFON T\'A VU ! Il te jette des confettis au visage… ta lampe s\'éteint et les créatures ont entendu. Rallume-la [F] !', 4500);
+    } else if (kind === 'radio') {
+      this.alertAll(p.position.clone(), 40);
+      this.state.showToast('📻 LA RADIO HANTÉE T\'A VU ! Elle monte le son à fond… tout l\'hôpital sait où tu es !', 4500);
+    } else if (kind === 'gull' || kind === 'leprechaun') {
+      const lost = Math.min(3, this.runTreats);
+      this.runTreats -= lost;
+      this.pushHud();
+      const info = this.treatSeason ? SEASON_INFO[this.treatSeason].treat : null;
+      if (kind === 'gull') {
+        this.alertAll(p.position.clone(), 12);
+        this.state.showToast(`🐦 LA MOUETTE T'A VU ! Elle crie et fonce sur toi${lost ? `… elle te vole ${lost} ${lost > 1 ? info?.many ?? '' : info?.one ?? ''}` : ''} !`, 4500);
+      } else {
+        p.limp = Math.max(p.limp, 6);
+        this.state.showToast(`🍀 LE FARFADET T'A VU ! Croche-pied : impossible de courir pendant 6 secondes${lost ? `… et il file avec ${lost} ${lost > 1 ? info?.many ?? '' : info?.one ?? ''}` : ''} !`, 4500);
+      }
+    } else if (kind === 'satchel') {
+      if (this.fishBack.t <= 0) {
+        this.fishBack.base = p.noiseMul;
+        p.noiseMul = this.fishBack.base * 2.0;
+      }
+      this.fishBack.t = 20;
+      this.state.showToast('🎒 LE CARTABLE HANTÉ T\'A VU ! Il s\'accroche à ton dos et ses crayons s\'entrechoquent… tes pas font deux fois plus de bruit pendant 20 secondes.', 4500);
     } else if (kind === 'cupid') {
       p.limp = Math.max(p.limp, 7);
       this.alertAll(p.position.clone(), 14);
@@ -8886,6 +8978,22 @@ export class GameEngine {
         this.runTreats += 5;
         msg = "🥚 Un œuf en or : +5 œufs";
       }
+    } else if (s !== 'valentin' && s !== 'poisson') {
+      // 🎭🎸🏖️🍀🎒 the new events: a noisy one, a lamp refill, or a jackpot
+      const info = SEASON_INFO[s].treat;
+      if (r < 0.3) {
+        sound.playSpiritCry(SPIRIT_OF[s], 1, 0);
+        this.alertAll(p.position.clone(), 16);
+        this.runTreats++;
+        msg = TREAT_TRICK[s] ?? '';
+      } else if (r < 0.6) {
+        p.flashlightBattery = 100;
+        this.runTreats++;
+        msg = `🔦 ${info.one.charAt(0).toUpperCase() + info.one.slice(1)} magique : ta lampe est rechargée !`;
+      } else {
+        this.runTreats += 5;
+        msg = `${info.emoji} Le jackpot : +5 ${info.many} !`;
+      }
     } else if (s === 'poisson') {
       if (r < 0.35) msg = "🐟 Poisson d'avril ! Ce poisson était en plastique… +0";
       else if (r < 0.7) {
@@ -8920,7 +9028,7 @@ export class GameEngine {
       this.fishBack.t -= delta;
       if (this.fishBack.t <= 0) {
         p.noiseMul = this.fishBack.base;
-        this.state.showToast('🐟 Tu as enfin décollé le poisson de ton dos.');
+        this.state.showToast(this.spirit?.kind === 'satchel' ? '🎒 Le cartable s\'est décroché de ton dos.' : '🐟 Tu as enfin décollé le poisson de ton dos.');
       }
     }
     if (this.upsideT > 0) this.upsideT = Math.max(0, this.upsideT - delta);

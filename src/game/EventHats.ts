@@ -16,7 +16,7 @@ const add = (track: Track, parent: THREE.Object3D, geo: THREE.BufferGeometry, ma
 };
 const std = (track: Track, color: number, opts: THREE.MeshStandardMaterialParameters = {}) => track(new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...opts }));
 
-export const EVENT_HATS = ['venetianmask', 'plumehat', 'djheadset', 'starshades', 'strawhat', 'snorkelmask'];
+export const EVENT_HATS = ['venetianmask', 'plumehat', 'djheadset', 'starshades', 'strawhat', 'snorkelmask', 'leprechaunhat', 'shamrockboppers', 'gradcap', 'nerdglasses'];
 
 const band = (track: Track, g: THREE.Group, h: Head, y: number, mat: THREE.Material, grow = 1.02, tube = 0.011) => {
   const b = add(track, g, new THREE.TorusGeometry(h.rx * grow, tube * h.s, 8, 32), mat, 0, y, 0);
@@ -141,6 +141,69 @@ export const buildEventHat = (id: string, h: Head, track: Track, g: THREE.Group)
       tube.rotation.z = -0.12;
       const bend = add(track, g, new THREE.TorusGeometry(0.018 * s, 0.008 * s, 6, 10, Math.PI / 2), yellow, h.rx * 0.98, h.cy - 0.06 * s, h.rz * 0.6);
       bend.rotation.y = Math.PI / 2;
+      return true;
+    }
+    case 'leprechaunhat': {
+      // 🍀 a green leprechaun top hat with a black band, a gold buckle and a clover
+      const green = std(track, 0x1f8a3a, { roughness: 0.7 });
+      const black = std(track, 0x141414, { roughness: 0.6 });
+      const gold = std(track, 0xffd23a, { metalness: 0.9, roughness: 0.25 });
+      const brim = add(track, g, new THREE.CylinderGeometry(h.rx * 1.6, h.rx * 1.6, 0.01 * s, 28), green, 0, h.top - 0.03 * s, 0);
+      brim.scale.z = h.rz / h.rx;
+      const crown = add(track, g, new THREE.CylinderGeometry(h.rx * 0.82, h.rx * 0.95, 0.13 * s, 24), green, 0, h.top + 0.04 * s, 0);
+      crown.scale.z = h.rz / h.rx;
+      const rib = add(track, g, new THREE.CylinderGeometry(h.rx * 0.92, h.rx * 0.94, 0.03 * s, 24), black, 0, h.top - 0.005 * s, 0);
+      rib.scale.z = h.rz / h.rx;
+      const buckle = add(track, g, new THREE.TorusGeometry(0.018 * s, 0.005 * s, 4, 4), gold, 0, h.top - 0.005 * s, h.rz * 0.92);
+      buckle.rotation.z = Math.PI / 4;
+      const clover = std(track, 0x4ade80, { roughness: 0.6 });
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + Math.PI / 2;
+        add(track, g, new THREE.SphereGeometry(0.011 * s, 8, 6), clover, h.rx * 0.55 + Math.cos(a) * 0.012 * s, h.top + 0.025 * s + Math.sin(a) * 0.012 * s, h.rz * 0.72).scale.z = 0.4;
+      }
+      return true;
+    }
+    case 'shamrockboppers': {
+      // ☘️ a headband with two shamrocks bobbing on springs
+      const green = std(track, 0x22c55e, { roughness: 0.5, emissive: 0x0a3a1a, emissiveIntensity: 0.4 });
+      const band0 = std(track, 0x15803d, { roughness: 0.6 });
+      const arc = add(track, g, new THREE.TorusGeometry(h.rx * 1.04, 0.007 * s, 6, 24, Math.PI), band0, 0, h.cy + 0.02 * s, 0);
+      arc.scale.y = (h.top - h.cy) / (h.rx * 1.04);
+      for (const side of [-1, 1]) {
+        const x = side * h.rx * 0.5;
+        add(track, g, new THREE.CylinderGeometry(0.003 * s, 0.003 * s, 0.07 * s, 4), band0, x, h.top + 0.03 * s, 0);
+        for (let i = 0; i < 3; i++) {
+          const a = (i / 3) * Math.PI * 2 + Math.PI / 2;
+          add(track, g, new THREE.SphereGeometry(0.017 * s, 10, 8), green, x + Math.cos(a) * 0.018 * s, h.top + 0.075 * s + Math.sin(a) * 0.018 * s, 0).scale.z = 0.35;
+        }
+      }
+      return true;
+    }
+    case 'gradcap': {
+      // 🎓 a graduation cap: a flat square board and a gold tassel
+      const black = std(track, 0x141418, { roughness: 0.7 });
+      const gold = std(track, 0xffd23a, { roughness: 0.5 });
+      const cap = add(track, g, new THREE.CylinderGeometry(h.rx * 0.98, h.rx * 1.02, 0.05 * s, 22), black, 0, h.top - 0.01 * s, 0);
+      cap.scale.z = h.rz / h.rx;
+      const board = add(track, g, new THREE.BoxGeometry(h.rx * 2.6, 0.01 * s, h.rx * 2.6), black, 0, h.top + 0.02 * s, 0);
+      board.rotation.y = Math.PI / 4;
+      add(track, g, new THREE.SphereGeometry(0.008 * s, 6, 4), gold, 0, h.top + 0.027 * s, 0);
+      const cord = add(track, g, new THREE.CylinderGeometry(0.003 * s, 0.003 * s, h.rx * 1.6, 4), gold, h.rx * 0.8, h.top + 0.026 * s, 0);
+      cord.rotation.z = Math.PI / 2;
+      const tassel = add(track, g, new THREE.CylinderGeometry(0.006 * s, 0.012 * s, 0.05 * s, 6), gold, h.rx * 1.6, h.top - 0.005 * s, 0);
+      tassel.castShadow = false;
+      return true;
+    }
+    case 'nerdglasses': {
+      // 🤓 big round glasses with thick frames
+      const frame = std(track, 0x2a1a10, { roughness: 0.4 });
+      const lens = track(new THREE.MeshPhysicalMaterial({ color: 0xdff4ff, roughness: 0.05, transparent: true, opacity: 0.25, depthWrite: false }));
+      for (const side of [-1, 1]) {
+        add(track, g, new THREE.TorusGeometry(0.032 * s, 0.006 * s, 8, 20), frame, side * h.rx * 0.45, eyeY, h.rz * 0.98);
+        add(track, g, new THREE.CircleGeometry(0.03 * s, 20), lens, side * h.rx * 0.45, eyeY, h.rz * 0.98 + 0.002 * s);
+        add(track, g, new THREE.BoxGeometry(0.004 * s, 0.005 * s, h.rz * 1.0), frame, side * h.rx * 0.95, eyeY + 0.008 * s, h.rz * 0.48).castShadow = false;
+      }
+      add(track, g, new THREE.TorusGeometry(0.012 * s, 0.004 * s, 6, 10, Math.PI), frame, 0, eyeY + 0.004 * s, h.rz * 1.0);
       return true;
     }
   }

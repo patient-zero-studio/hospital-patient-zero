@@ -2601,7 +2601,7 @@ class SoundSystem {
   }
 
   /** 🎃💘🐟 A festive spirit: pumpkin cackle, cupid harp, or fish "blub" */
-  public playSpiritCry(kind: 'pumpkin' | 'cupid' | 'fish' | 'bunny', distance = 4, pan = 0) {
+  public playSpiritCry(kind: 'pumpkin' | 'cupid' | 'fish' | 'bunny' | 'jester' | 'radio' | 'gull' | 'leprechaun' | 'satchel', distance = 4, pan = 0) {
     if (!this.ctx || !this.sfxGain) return;
     const ctx = this.ctx;
     const t = ctx.currentTime;
@@ -2622,7 +2622,24 @@ class SoundSystem {
       o.start(at);
       o.stop(at + len + 0.02);
     };
-    if (kind === 'bunny') {
+    if (kind === 'jester') {
+      // jingling bells and a nasal laugh
+      for (let i = 0; i < 6; i++) note(t + i * 0.07, 2400 + (i % 2) * 300, 2300, 0.12, 'triangle', vol * 0.35);
+      for (let i = 0; i < 3; i++) note(t + 0.5 + i * 0.14, 700 - i * 60, 560 - i * 60, 0.1, 'square', vol * 0.25);
+    } else if (kind === 'radio') {
+      // a bass drop and a loud power chord
+      note(t, 160, 40, 0.5, 'sine', vol * 1.6);
+      for (const f of [110, 165, 220]) note(t + 0.3, f, f, 0.9, 'sawtooth', vol * 0.45);
+    } else if (kind === 'gull') {
+      // a seagull's "kyaa-kyaa"
+      for (let i = 0; i < 3; i++) note(t + i * 0.22, 1500, 900, 0.18, 'sawtooth', vol * 0.4);
+    } else if (kind === 'leprechaun') {
+      // a quick giggle going up
+      for (let i = 0; i < 5; i++) note(t + i * 0.09, 600 + i * 120, 760 + i * 120, 0.08, 'triangle', vol * 0.5);
+    } else if (kind === 'satchel') {
+      // the school bell
+      for (let i = 0; i < 8; i++) note(t + i * 0.06, 1800, 1750, 0.05, 'square', vol * 0.25);
+    } else if (kind === 'bunny') {
       // a rabbit's foot thumping the floor, then a little squeak
       for (let i = 0; i < 3; i++) note(t + i * 0.18, 90, 45, 0.14, 'sine', vol * 1.4);
       note(t + 0.6, 1800, 2400, 0.08, 'triangle', vol * 0.4);

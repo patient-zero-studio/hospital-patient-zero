@@ -19,7 +19,7 @@ export const buildSeasonalDecor = (season: Season, map: MapData): { group: THREE
   };
 
   // Deterministic: everyone sees the same decorations
-  let seed = { noel: 1225, halloween: 1031, paques: 420, valentin: 214, poisson: 401, chevaliers: 1415, carnaval: 228, musique: 621, ete: 714 }[season];
+  let seed = { noel: 1225, halloween: 1031, paques: 420, valentin: 214, poisson: 401, chevaliers: 1415, carnaval: 228, musique: 621, ete: 714, patrick: 317, rentree: 901 }[season];
   const rnd = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
@@ -370,6 +370,43 @@ export const buildSeasonalDecor = (season: Season, map: MapData): { group: THREE
     return g;
   };
 
+  // ---- 🍀 Saint-Patrick: a pot of gold under a little rainbow ----
+  const potMat = mat(0x141414, { metalness: 0.6, roughness: 0.4 });
+  const coinMat = mat(0xffd23a, { metalness: 0.9, roughness: 0.25, emissive: 0x5a4000, emissiveIntensity: 0.5 });
+  const rainbowMats = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0x8b5cf6].map((c) => mat(c, { emissive: c, emissiveIntensity: 0.35, roughness: 0.6 }));
+  const potOfGold = () => {
+    const g = new THREE.Group();
+    const pot = mesh(track(new THREE.SphereGeometry(0.28, 16, 12, 0, Math.PI * 2, Math.PI * 0.25, Math.PI * 0.75)), potMat, g, 0, 0.26);
+    pot.scale.y = 0.9;
+    const top = mesh(track(new THREE.CylinderGeometry(0.21, 0.21, 0.04, 16)), coinMat, g, 0, 0.47);
+    top.scale.y = 1;
+    for (let i = 0; i < 7; i++) {
+      const c = mesh(track(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 12)), coinMat, g, (rnd() - 0.5) * 0.25, 0.5 + rnd() * 0.06, (rnd() - 0.5) * 0.25);
+      c.rotation.set(rnd() - 0.5, 0, rnd() - 0.5);
+    }
+    rainbowMats.forEach((m, i) => {
+      const arc = mesh(track(new THREE.TorusGeometry(0.62 - i * 0.05, 0.025, 6, 24, Math.PI)), m, g, -0.3, 0.45, -0.05);
+      arc.castShadow = false;
+    });
+    return g;
+  };
+  // ---- 🎒 La Rentrée: a school desk with books, or a stack of books with an apple ----
+  const deskWood = mat(0xb08050, { roughness: 0.7 });
+  const bookMats = [0xc8102e, 0x1d4ed8, 0x15803d, 0xf59e0b].map((c) => mat(c, { roughness: 0.8 }));
+  const schoolDesk = () => {
+    const g = new THREE.Group();
+    mesh(track(new THREE.BoxGeometry(0.8, 0.04, 0.5)), deskWood, g, 0, 0.72);
+    for (const sx of [-0.35, 0.35]) for (const sz of [-0.2, 0.2]) mesh(track(new THREE.CylinderGeometry(0.02, 0.02, 0.72, 6)), potMat, g, sx, 0.36, sz);
+    for (let i = 0; i < 3; i++) mesh(track(new THREE.BoxGeometry(0.22, 0.04, 0.3)), bookMats[i], g, -0.2, 0.76 + i * 0.04, 0).rotation.y = (rnd() - 0.5) * 0.4;
+    mesh(track(new THREE.SphereGeometry(0.05, 12, 10)), mat(0xc8102e, { roughness: 0.4 }), g, 0.22, 0.79, 0.05);
+    return g;
+  };
+  const bookStack = () => {
+    const g = new THREE.Group();
+    for (let i = 0; i < 6; i++) mesh(track(new THREE.BoxGeometry(0.3, 0.06, 0.4)), bookMats[i % bookMats.length], g, (rnd() - 0.5) * 0.06, 0.03 + i * 0.06, 0).rotation.y = (rnd() - 0.5) * 0.5;
+    return g;
+  };
+
   // ---- Garland of bulbs hanging along a wall ----
   const wireMat = mat(season === 'noel' ? 0x1f4a1f : season === 'valentin' ? 0x8a1030 : 0x111111, { roughness: 1 });
   const garland = (len: number) => {
@@ -477,6 +514,8 @@ export const buildSeasonalDecor = (season: Season, map: MapData): { group: THREE
         else if (season === 'carnaval') deco = carnivalMask();
         else if (season === 'musique') deco = amp();
         else if (season === 'ete') deco = rnd() < 0.55 ? umbrella() : deckchair();
+        else if (season === 'patrick') deco = potOfGold();
+        else if (season === 'rentree') deco = rnd() < 0.5 ? schoolDesk() : bookStack();
         else {
           const r = rnd();
           if (r < 0.6) {
@@ -591,6 +630,28 @@ export const buildTreatModel = (season: Season, track: <T extends { dispose: () 
       add(new THREE.ConeGeometry(0.05, 0.14, 10), m(0xd8a060, 0.2), 0, -0.06, 0).rotation.x = Math.PI;
       add(new THREE.SphereGeometry(0.052, 12, 10), m(pick([0xfbcfe8, 0xa7f3d0, 0xfde68a]), 0.35), 0, 0.03, 0);
       add(new THREE.SphereGeometry(0.045, 12, 10), m(pick([0x6b3f1d, 0xfbcfe8, 0xf8f8f0]), 0.3), 0, 0.1, 0);
+      break;
+    }
+    case 'patrick': {
+      // a shiny four-leaf clover
+      const c = m(0x22c55e, 0.5);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const leaf = add(new THREE.SphereGeometry(0.045, 12, 10), c, Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0);
+        leaf.scale.set(1, 1, 0.35);
+      }
+      add(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 5), m(0x15803d, 0.3), 0.02, -0.1, 0).rotation.z = 0.3;
+      break;
+    }
+    case 'rentree': {
+      // a yellow pencil
+      const body = add(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 6), m(0xfacc15, 0.4));
+      body.rotation.z = 0.6;
+      const tip = add(new THREE.ConeGeometry(0.022, 0.05, 6), m(0xe8c8a0, 0.2), 0.07, 0.1, 0);
+      tip.rotation.z = 0.6;
+      tip.position.set(-0.07, 0.104, 0);
+      const eraser = add(new THREE.CylinderGeometry(0.023, 0.023, 0.03, 6), m(0xf472b6, 0.3), 0.06, -0.09, 0);
+      eraser.rotation.z = 0.6;
       break;
     }
     case 'poisson': {

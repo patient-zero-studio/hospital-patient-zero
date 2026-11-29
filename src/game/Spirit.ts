@@ -11,7 +11,19 @@ import { sound } from '../audio/SoundSystem';
  *  - sneak up on it from BEHIND and touch it: caught! It pops and drops treats.
  * After 3 tricks it's had its fun and leaves the level.
  */
-export type SpiritKind = 'pumpkin' | 'cupid' | 'fish' | 'bunny';
+export type SpiritKind = 'pumpkin' | 'cupid' | 'fish' | 'bunny' | 'jester' | 'radio' | 'gull' | 'leprechaun' | 'satchel';
+
+const SPIRIT_COLOR: Record<SpiritKind, number> = {
+  pumpkin: 0xff7a1a,
+  cupid: 0xff4a8a,
+  fish: 0x3ac8ff,
+  bunny: 0xc8ffb0,
+  jester: 0xe879f9,
+  radio: 0x22d3ee,
+  gull: 0xfff2c0,
+  leprechaun: 0x4ade80,
+  satchel: 0xf59e0b,
+};
 type Track = <T extends { dispose: () => void }>(o: T) => T;
 type Phase = 'drift' | 'warn' | 'rest' | 'gone';
 
@@ -99,7 +111,7 @@ export class FestiveSpirit {
       this.disposables.push(o);
       return o;
     };
-    const color = kind === 'pumpkin' ? 0xff7a1a : kind === 'cupid' ? 0xff4a8a : kind === 'bunny' ? 0xc8ffb0 : 0x3ac8ff;
+    const color = SPIRIT_COLOR[kind];
     this.glowMat = track(new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, depthWrite: false }));
     const halo = new THREE.Mesh(track(new THREE.SphereGeometry(0.5, 16, 12)), this.glowMat);
     this.body.add(halo);
@@ -108,6 +120,11 @@ export class FestiveSpirit {
     if (kind === 'pumpkin') this.buildPumpkin(track);
     else if (kind === 'cupid') this.buildCupid(track);
     else if (kind === 'bunny') this.buildBunny(track);
+    else if (kind === 'jester') this.buildJester(track);
+    else if (kind === 'radio') this.buildRadio(track);
+    else if (kind === 'gull') this.buildGull(track);
+    else if (kind === 'leprechaun') this.buildLeprechaun(track);
+    else if (kind === 'satchel') this.buildSatchel(track);
     else this.buildFish(track);
   }
 
@@ -222,6 +239,124 @@ export class FestiveSpirit {
     this.mesh(this.body, track(new THREE.SphereGeometry(0.06, 12, 10)), egg, 0, -0.08, 0.17).scale.set(1, 1.3, 1);
   }
 
+  /** 🃏 a floating harlequin head: white mask, three-pointed hat with bells */
+  private buildJester(track: Track) {
+    const white = track(new THREE.MeshStandardMaterial({ color: 0xf4f0ea, roughness: 0.4, transparent: true, opacity: 0.9 }));
+    const cols = [0x7a1a8a, 0xe8c040, 0xc8102e].map((c) => track(new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })));
+    const black = track(new THREE.MeshBasicMaterial({ color: 0x050505 }));
+    const gold = track(new THREE.MeshStandardMaterial({ color: 0xffd23a, metalness: 0.8, roughness: 0.3 }));
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.16, 16, 12)), white, 0, 0, 0).scale.set(1, 1.1, 0.9);
+    for (const s of [-1, 1]) {
+      // a black diamond over each eye and a sly smile
+      this.mesh(this.body, track(new THREE.OctahedronGeometry(0.035)), black, s * 0.06, 0.03, 0.14).scale.set(0.8, 1.3, 0.3);
+    }
+    const smile = this.mesh(this.body, track(new THREE.TorusGeometry(0.05, 0.008, 6, 14, Math.PI)), black, 0, -0.06, 0.14);
+    smile.rotation.z = Math.PI;
+    for (const [i, s] of [-1, 0, 1].entries()) {
+      const p = new THREE.Group();
+      p.position.set(s * 0.08, 0.13, 0);
+      p.userData.side = s || 1;
+      this.body.add(p);
+      const horn = this.mesh(p, track(new THREE.ConeGeometry(0.06, 0.22, 8)), cols[i], 0, 0.1, 0);
+      horn.rotation.z = -s * 0.7;
+      this.mesh(p, track(new THREE.SphereGeometry(0.022, 8, 6)), gold, -s * 0.12, 0.17 + (s ? 0 : 0.05), 0);
+      if (s) this.flappers.push(p);
+    }
+    // a ruff collar
+    this.mesh(this.body, track(new THREE.TorusGeometry(0.15, 0.04, 6, 16)), cols[1], 0, -0.17, 0).rotation.x = Math.PI / 2;
+  }
+
+  /** 📻 a haunted boombox: two speakers that thump to the beat */
+  private buildRadio(track: Track) {
+    const case_ = track(new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.4, metalness: 0.3 }));
+    const silver = track(new THREE.MeshStandardMaterial({ color: 0xb8c0c8, metalness: 0.8, roughness: 0.3 }));
+    const cone = track(new THREE.MeshStandardMaterial({ color: 0x101014, roughness: 0.9 }));
+    const glow = track(new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+    this.mesh(this.body, track(new THREE.BoxGeometry(0.5, 0.26, 0.14)), case_, 0, 0, 0);
+    const handle = this.mesh(this.body, track(new THREE.TorusGeometry(0.16, 0.015, 6, 16, Math.PI)), silver, 0, 0.13, 0);
+    handle.castShadow = false;
+    for (const s of [-1, 1]) {
+      const sp = new THREE.Group();
+      sp.position.set(s * 0.16, -0.01, 0.075);
+      this.body.add(sp);
+      const ring = this.mesh(sp, track(new THREE.TorusGeometry(0.075, 0.012, 6, 18)), silver, 0, 0, 0);
+      ring.castShadow = false;
+      this.mesh(sp, track(new THREE.CircleGeometry(0.07, 18)), cone, 0, 0, -0.003);
+      this.mesh(sp, track(new THREE.CircleGeometry(0.025, 12)), silver, 0, 0, 0.002);
+      this.flappers.push(sp);
+    }
+    // the cassette window, glowing, and two angry eyes in it
+    this.mesh(this.body, track(new THREE.PlaneGeometry(0.12, 0.07)), glow, 0, 0.03, 0.072);
+    for (const s of [-1, 1]) this.mesh(this.body, track(new THREE.SphereGeometry(0.012, 6, 4)), cone, s * 0.025, 0.035, 0.078);
+  }
+
+  /** 🐦 a ghost seagull with flapping wings and an ice cream in its beak */
+  private buildGull(track: Track) {
+    const white = track(new THREE.MeshStandardMaterial({ color: 0xf8f8f4, roughness: 0.8, transparent: true, opacity: 0.88 }));
+    const grey = track(new THREE.MeshStandardMaterial({ color: 0x9aa4ac, roughness: 0.8 }));
+    const yellow = track(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 }));
+    const black = track(new THREE.MeshBasicMaterial({ color: 0x050505 }));
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.13, 14, 10)), white, 0, 0, 0).scale.set(0.9, 0.8, 1.6);
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.09, 14, 10)), white, 0, 0.08, 0.2);
+    const beak = this.mesh(this.body, track(new THREE.ConeGeometry(0.025, 0.1, 6)), yellow, 0, 0.06, 0.32);
+    beak.rotation.x = Math.PI / 2;
+    for (const s of [-1, 1]) this.mesh(this.body, track(new THREE.SphereGeometry(0.014, 6, 4)), black, s * 0.05, 0.11, 0.27);
+    for (const s of [-1, 1]) {
+      const w = new THREE.Group();
+      w.position.set(s * 0.1, 0.04, 0);
+      w.userData.side = s;
+      this.body.add(w);
+      this.mesh(w, track(new THREE.BoxGeometry(0.34, 0.015, 0.16)), grey, s * 0.17, 0, 0);
+      this.mesh(w, track(new THREE.BoxGeometry(0.08, 0.016, 0.12)), black, s * 0.32, 0, -0.01);
+      this.flappers.push(w);
+    }
+    // the stolen ice cream
+    this.mesh(this.body, track(new THREE.ConeGeometry(0.025, 0.07, 8)), track(new THREE.MeshStandardMaterial({ color: 0xd8a060 })), 0, 0.01, 0.38).rotation.x = Math.PI;
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.03, 8, 6)), track(new THREE.MeshStandardMaterial({ color: 0xfbcfe8 })), 0, 0.05, 0.38);
+  }
+
+  /** 🍀 a little ghostly leprechaun: green hat, orange beard, a spinning gold coin */
+  private buildLeprechaun(track: Track) {
+    const skin = track(new THREE.MeshStandardMaterial({ color: 0xe8c0a0, roughness: 0.6, transparent: true, opacity: 0.9 }));
+    const green = track(new THREE.MeshStandardMaterial({ color: 0x1f8a3a, roughness: 0.7 }));
+    const beard = track(new THREE.MeshStandardMaterial({ color: 0xe0601a, roughness: 0.95 }));
+    const gold = track(new THREE.MeshStandardMaterial({ color: 0xffd23a, metalness: 0.9, roughness: 0.2, emissive: 0x5a4000, emissiveIntensity: 0.6 }));
+    const black = track(new THREE.MeshBasicMaterial({ color: 0x050505 }));
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.15, 14, 12)), green, 0, -0.18, 0).scale.set(1, 1.1, 0.9);
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.12, 14, 12)), skin, 0, 0.06, 0);
+    this.mesh(this.body, track(new THREE.SphereGeometry(0.1, 12, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)), beard, 0, 0.03, 0.03).scale.set(1, 1.2, 1);
+    for (const s of [-1, 1]) this.mesh(this.body, track(new THREE.SphereGeometry(0.016, 6, 4)), black, s * 0.04, 0.09, 0.105);
+    this.mesh(this.body, track(new THREE.CylinderGeometry(0.17, 0.17, 0.015, 20)), green, 0, 0.15, 0);
+    this.mesh(this.body, track(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 18)), green, 0, 0.24, 0);
+    this.mesh(this.body, track(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 18)), black, 0, 0.18, 0);
+    const coin = new THREE.Group();
+    coin.position.set(0.2, -0.1, 0.05);
+    this.body.add(coin);
+    this.mesh(coin, track(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 16)), gold, 0, 0, 0).rotation.x = Math.PI / 2;
+    this.flappers.push(coin);
+  }
+
+  /** 🎒 a haunted school bag: its flap opens and shuts like a mouth */
+  private buildSatchel(track: Track) {
+    const leather = track(new THREE.MeshStandardMaterial({ color: 0xb8561a, roughness: 0.7 }));
+    const dark = track(new THREE.MeshStandardMaterial({ color: 0x5a2a0a, roughness: 0.8 }));
+    const metal = track(new THREE.MeshStandardMaterial({ color: 0xd4a840, metalness: 0.8, roughness: 0.3 }));
+    const red = track(new THREE.MeshBasicMaterial({ color: 0xff2a1a }));
+    this.mesh(this.body, track(new THREE.BoxGeometry(0.42, 0.32, 0.16)), leather, 0, 0, 0);
+    const flap = new THREE.Group();
+    flap.position.set(0, 0.16, 0.08);
+    this.body.add(flap);
+    this.mesh(flap, track(new THREE.BoxGeometry(0.42, 0.02, 0.22)), dark, 0, 0, -0.03).rotation.x = 0.3;
+    this.mesh(flap, track(new THREE.BoxGeometry(0.06, 0.04, 0.02)), metal, 0, -0.02, 0.07);
+    this.flappers.push(flap);
+    // glowing red eyes inside the bag, and pencils sticking out
+    for (const s of [-1, 1]) this.mesh(this.body, track(new THREE.SphereGeometry(0.02, 6, 4)), red, s * 0.07, 0.1, 0.085);
+    const pencil = track(new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    for (const x of [-0.12, 0.1]) this.mesh(this.body, track(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6)), pencil, x, 0.2, -0.03).rotation.z = x * 2;
+    const strap = this.mesh(this.body, track(new THREE.TorusGeometry(0.16, 0.015, 6, 16, Math.PI)), dark, 0, 0.16, -0.06);
+    strap.castShadow = false;
+  }
+
   /** 🐟 a big blue paper fish, swimming in the air */
   private buildFish(track: Track) {
     const blue = track(new THREE.MeshStandardMaterial({ color: 0x2a9ee8, roughness: 0.55, emissive: 0x062038, emissiveIntensity: 0.6 }));
@@ -261,6 +396,11 @@ export class FestiveSpirit {
       if (this.kind === 'cupid') f.rotation.y = (f.userData.side as number) * (0.3 + Math.sin(this.t * 18) * 0.5);
       else if (this.kind === 'fish') f.rotation.y = Math.sin(this.t * 7) * 0.5;
       else if (this.kind === 'bunny') f.rotation.x = -0.15 + Math.sin(this.t * 5 + (f.userData.side as number)) * 0.18;
+      else if (this.kind === 'gull') f.rotation.z = (f.userData.side as number) * Math.sin(this.t * 9) * 0.6;
+      else if (this.kind === 'jester') f.rotation.z = (f.userData.side as number) * (0.5 + Math.sin(this.t * 6) * 0.15);
+      else if (this.kind === 'radio') f.scale.setScalar(1 + Math.max(0, Math.sin(this.t * 12)) * 0.25);
+      else if (this.kind === 'satchel') f.rotation.x = Math.sin(this.t * 4) * 0.4;
+      else if (this.kind === 'leprechaun') f.rotation.y = this.t * 3;
       else f.rotation.y = this.t * 0.8;
     }
     if (this.kind === 'fish') this.body.rotation.z = Math.sin(this.t * 2.3) * 0.2;

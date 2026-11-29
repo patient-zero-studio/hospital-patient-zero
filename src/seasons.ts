@@ -5,8 +5,8 @@
  */
 import { isPublic } from './releases';
 
-export type Season = 'noel' | 'halloween' | 'paques' | 'valentin' | 'poisson' | 'chevaliers' | 'carnaval' | 'musique' | 'ete';
-export const SEASONS: Season[] = ['noel', 'halloween', 'paques', 'valentin', 'poisson', 'chevaliers', 'carnaval', 'musique', 'ete'];
+export type Season = 'noel' | 'halloween' | 'paques' | 'valentin' | 'poisson' | 'chevaliers' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree';
+export const SEASONS: Season[] = ['noel', 'halloween', 'paques', 'valentin', 'poisson', 'chevaliers', 'carnaval', 'musique', 'ete', 'patrick', 'rentree'];
 /** What the admin chose: follow the calendar, force an event, or none. */
 export type SeasonSetting = 'auto' | Season | 'off';
 
@@ -148,6 +148,32 @@ export const SEASON_INFO: Record<Season, SeasonInfo> = {
     falling: ['☀️', '🌴', '🍦', '🐚', '🏐'],
     fly: true,
   },
+  patrick: {
+    name: 'Saint-Patrick',
+    emoji: '🍀',
+    color: '#22c55e',
+    accent: '#facc15',
+    dates: 'du 15 au 18 mars',
+    title: 'SAINT-PATRICK À SAINT-AURORE',
+    banner: '🍀 🌈 🪙 🌈 🍀',
+    treat: { one: 'trèfle', many: 'trèfles', emoji: '🍀' },
+    bulbs: ['#22c55e', '#facc15', '#16a34a', '#f8f8f0'],
+    falling: ['🍀', '☘️', '🍀', '🪙', '☘️'],
+    fly: false,
+  },
+  rentree: {
+    name: 'La Rentrée',
+    emoji: '🎒',
+    color: '#f59e0b',
+    accent: '#3b82f6',
+    dates: 'du 1er au 10 septembre',
+    title: 'LA RENTRÉE À SAINT-AURORE',
+    banner: '🎒 ✏️ 📚 ✏️ 🎒',
+    treat: { one: 'crayon', many: 'crayons', emoji: '✏️' },
+    bulbs: ['#f59e0b', '#3b82f6', '#ef4444', '#22c55e'],
+    falling: ['✏️', '📚', '📐', '✏️', '🍂'],
+    fly: false,
+  },
 };
 
 /** Easter Sunday (Gregorian computus), as a UTC date. */
@@ -187,6 +213,8 @@ export const seasonOn = (d = new Date()): Season | null => {
   if (today >= mardiGras - 10 * 86400000 && today <= mardiGras + 86400000 && isPublic('carnaval')) return 'carnaval';
   if (m === 6 && day >= 19 && day <= 23 && isPublic('musique')) return 'musique';
   if ((m === 7 || m === 8) && isPublic('ete')) return 'ete';
+  if (m === 3 && day >= 15 && day <= 18 && isPublic('patrick')) return 'patrick';
+  if (m === 9 && day <= 10 && isPublic('rentree')) return 'rentree';
   return null;
 };
 

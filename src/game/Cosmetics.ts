@@ -118,6 +118,10 @@ export const HUMAN_OUTFITS: Record<string, HumanOutfit> = {
   rocker: { gown: '#1a1a1e', hair: '#e0201a', accs: ['starshades'], extras: ['mohawk', 'belt'], fx: 'flames' },
   tourist: { gown: '#f472b6', hair: '#c8641e', accs: ['strawhat'], extras: ['belt'], fx: 'petals' },
   snorkeler: { gown: '#2a9ee8', hair: '#f5c400', accs: ['snorkelmask'], extras: ['stripes'], fx: 'bubbles' },
+  leprechaun: { gown: '#1f8a3a', hair: '#e0601a', accs: ['leprechaunhat'], extras: ['belt'], fx: 'rainbow' },
+  irishdancer: { gown: '#15803d', hair: '#c8641e', accs: ['shamrockboppers'], extras: ['stripes'], fx: 'stars' },
+  schoolkid: { gown: '#1d3a8a', hair: '#4a2e1a', accs: ['nerdglasses'], extras: ['stripes', 'belt'], fx: 'stars' },
+  graduate: { gown: '#101014', hair: '#2a1a10', accs: ['gradcap'], extras: ['cape', 'medal'], fx: 'sparks' },
 };
 
 if (!XMAS_V2)
@@ -1396,6 +1400,8 @@ export const MONSTER_OUTFITS: Record<string, MonsterOutfit> = {
   carnivalbeast: { skin: '#d4a840', eyes: '#e879f9', gown: '#4a0a5a', accs: ['venetianmask', 'plumehat'], skinFx: 'gold', body: ['royalcape'], fx: 'rainbow' },
   rockbeast: { skin: '#3a2a3a', eyes: '#ff2a2a', gown: '#101014', accs: ['djheadset'], body: ['pauldrons'], fx: 'sparks' },
   sunburnt: { skin: '#e8603a', eyes: '#ffd21a', gown: '#38bdf8', accs: ['strawhat', 'starshades'], fx: 'petals' },
+  bogbeast: { skin: '#3a6a2a', eyes: '#ffd21a', gown: '#14301a', accs: ['leprechaunhat'], skinFx: 'toxic', fx: 'rainbow' },
+  teacherbeast: { skin: '#cfc8b8', eyes: '#ff2a1a', gown: '#2a2a30', accs: ['gradcap', 'nerdglasses'], skinFx: 'bone', body: ['royalcape'], fx: 'smoke' },
 };
 
 if (!XMAS_V2)
