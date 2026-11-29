@@ -171,6 +171,14 @@ export class GameState {
           '« Lucas. » Le mot tombe dans le silence de la salle. La créature tressaille. Sous la peau grise, quelque chose bouge : un regard d\'enfant, perdu depuis des années. Les rampes UV s\'éteignent une à une. Il se recroqueville contre le fauteuil de contention et murmure, d\'une voix qui n\'est plus la sienne depuis longtemps : « …je veux rentrer. » Vous lui tendez la main. Pour la première fois, le Patient Zéro a un nom.',
       };
     }
+    if (endingType === 'MATERNITE') {
+      return {
+        ending: 'MATERNITE',
+        title: 'CHAPITRE 13 : LA BERCEUSE',
+        narrative:
+          'Les portes de la nurserie claquent derrière vous. De l\'autre côté, la berceuse reprend, tout doucement, comme si rien ne s\'était passé. Dans votre poche, quatre petits bracelets en plastique. L\'un d\'eux ne porte pas de prénom, seulement un numéro : 0. Le Patient Zéro est né ici, la nuit du 3 novembre 1987, et on l\'a pris à sa mère avant même qu\'elle ait pu le voir. Elle le cherche encore. Elle cherchera toujours. Derrière la porte, elle chante pour un berceau vide.',
+      };
+    }
     if (endingType === 'MORGUE') {
       return {
         ending: 'MORGUE',

@@ -2638,6 +2638,73 @@ class SoundSystem {
     }
   }
 
+  /** 🍼 A music-box lullaby (tinkly, a bit out of tune), or her humming it (hum = true) */
+  public playMusicBox(distance = 4, pan = 0, hum = false) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const vol = Math.min(0.2, 1.2 / (1 + distance * 0.35));
+    if (vol < 0.008) return;
+    const out = this.pannedOut(pan);
+    const tune = [659, 587, 523, 587, 659, 659, 659, 0, 587, 587, 659, 523];
+    tune.forEach((f, i) => {
+      if (!f) return;
+      const at = t + i * (hum ? 0.32 : 0.2);
+      const o = ctx.createOscillator();
+      o.type = hum ? 'sine' : 'triangle';
+      const fr = hum ? f / 2 : f * 2;
+      o.frequency.setValueAtTime(fr * (1 + (Math.random() - 0.5) * 0.012), at);
+      if (hum) o.frequency.linearRampToValueAtTime(fr * 0.985, at + 0.3);
+      const g = ctx.createGain();
+      const v = hum ? vol * 0.5 : vol * 0.55;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(v, at + (hum ? 0.08 : 0.005));
+      g.gain.exponentialRampToValueAtTime(0.0001, at + (hum ? 0.34 : 0.45));
+      o.connect(g);
+      g.connect(out);
+      o.start(at);
+      o.stop(at + 0.5);
+    });
+  }
+
+  /** 😢 A baby crying in its crib: wavering wails */
+  public playBabyCry(distance = 2, pan = 0) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const vol = Math.min(0.2, 1.0 / (1 + distance * 0.3));
+    const out = this.pannedOut(pan);
+    for (let i = 0; i < 3; i++) {
+      const at = t + i * 0.75;
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(420, at);
+      o.frequency.linearRampToValueAtTime(560, at + 0.2);
+      o.frequency.linearRampToValueAtTime(380, at + 0.6);
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 7;
+      const lg = ctx.createGain();
+      lg.gain.value = 18;
+      lfo.connect(lg);
+      lg.connect(o.frequency);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1200;
+      bp.Q.value = 1.4;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.65);
+      o.connect(bp);
+      bp.connect(g);
+      g.connect(out);
+      o.start(at);
+      lfo.start(at);
+      o.stop(at + 0.7);
+      lfo.stop(at + 0.7);
+    }
+  }
+
   /** ❄️ A snowball: the whoosh of the throw, or the soft "pof" of the impact */
   public playSnowball(impact: boolean, distance = 0) {
     if (!this.ctx || !this.sfxGain) return;

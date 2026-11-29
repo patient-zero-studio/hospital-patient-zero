@@ -26,6 +26,20 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-maternite',
+    release: 'maternite',
+    name: 'Nouvelle mise à jour de la Maternité',
+    date: 'Hiver 2026',
+    added: [
+      "🍼 Chapitre 13 — La Maternité : le dernier étage de l'hôpital, fermé depuis 1987. Papier peint délavé, rangées de berceaux, landaus rouillés… Retrouve les 4 bracelets de naissance et sors par les portes de la nurserie.",
+      "🎶 La Berceuse : une nouvelle créature qui chante en marchant (écoute-la pour savoir où elle est). Elle te repère à la lampe, à la vue et au bruit. Accroupi dans le noir, elle a du mal à te voir.",
+      "🎵 Les boîtes à musique : remonte-en une [E] et elle viendra bercer ce berceau pendant 20 secondes. Une seule fois par boîte : choisis bien le moment !",
+      "😢 Les berceaux qui pleurent : certains ne sont pas vides. Passe debout à côté et le bébé se met à pleurer… elle arrive en courant. Passe accroupi.",
+      "🚨 La fuite finale : avec le 4e bracelet, les veilleuses deviennent rouges et elle te poursuit, plus vite que jamais.",
+      "📜 Une nouvelle fin, « La Berceuse » (on apprend où est né le Patient Zéro), et le succès « Berceuse interrompue » (450 pièces).",
+    ],
+  },
+  {
     id: '2026-morgue',
     release: 'morgue',
     name: 'Nouvelle mise à jour de la Morgue',

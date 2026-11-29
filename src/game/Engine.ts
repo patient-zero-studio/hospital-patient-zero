@@ -21,6 +21,7 @@ import { DreamHouse, MEMORY_IDS } from './DreamHouse';
 import { CircusTent } from './CircusTent';
 import { Dungeon, BLASON_IDS, PARCH_IDS, duelPoints } from './Dungeon';
 import { Morgue, TAG_IDS } from './Morgue';
+import { Maternity, BRACELET_IDS } from './Maternity';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
 import { FestiveSpirit, SPIRIT_REWARD, type SpiritKind } from './Spirit';
@@ -581,7 +582,7 @@ export class GameEngine {
   private forest: Forest | null = null;
   /** Chapter 5: Site B, the UV ramps and the final fight. */
   /** Chapter 5 (Site B) or chapter 6 (the roof): same kind of scripted level */
-  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | Morgue | null = null;
+  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | Morgue | Maternity | null = null;
   /** Battery drain before the UV lamp multiplies it. */
   private baseDrain = 1;
   /** Co-op: the forest / lab layout seed shared by both players (null = random, solo). */
@@ -1861,6 +1862,13 @@ export class GameEngine {
       if (this.site.stalker) this.monsters.push(this.site.stalker);
       return;
     }
+    if (this.chapter === 13) {
+      // 🍼 the maternity ward
+      this.site = new Maternity(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
+      this.site.guest = this.net?.role === 'guest';
+      if (this.site.stalker) this.monsters.push(this.site.stalker);
+      return;
+    }
     if (this.chapter === 12) {
       // 🧊 the Morgue
       this.site = new Morgue(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
@@ -2300,6 +2308,12 @@ export class GameEngine {
       this.queueChapterToast(
         '🎪 LA NUIT DU CIRQUE. Survivez ensemble à 3 nuits sous le chapiteau. Mais chaque matin, le Directeur écrit en secret à l\'un de vous : « Livre-moi ton ami… et tu sortiras libre. »'
       );
+    else if (this.site instanceof Maternity)
+      this.queueChapterToast(
+        this.difficulty >= 2
+          ? "🍼 CHAPITRE 13 — LA MATERNITÉ. Le dernier étage, fermé depuis 1987. Retrouvez les 4 bracelets de naissance, puis sortez par les portes de la nurserie. Elle chante en marchant : écoutez-la. Les boîtes à musique [E] l'attirent… et certains berceaux ne sont pas vides."
+          : '🍼 CHAPITRE 13 — LA MATERNITÉ (Exploration). Retrouvez les 4 bracelets de naissance, puis sortez par les portes de la nurserie.'
+      );
     else if (this.site instanceof Morgue)
       this.queueChapterToast(
         this.difficulty >= 2
@@ -2463,7 +2477,12 @@ export class GameEngine {
     this.hemi.groundColor.copy(this.baseHemi.ground);
     this.hemi.intensity = this.baseHemi.intensity;
     // Sewers: no windows, no white paint… a bit more fill light so the torch reveals the bricks
-    if (this.chapter === 12) {
+    if (this.chapter === 13) {
+      // 🍼 the maternity: dim warm night-lights
+      this.hemi.intensity = this.baseHemi.intensity * 1.5;
+      this.hemi.color.set(0xd8b0a0);
+      this.hemi.groundColor.set(0x140c0a);
+    } else if (this.chapter === 12) {
       // 🧊 the morgue: cold white neon on tiles
       this.hemi.intensity = this.baseHemi.intensity * 2.6;
       this.hemi.color.set(0xa8c0d0);
@@ -3044,7 +3063,9 @@ export class GameEngine {
     this.stat('escapes');
     this.stat('coinsFound', this.state.runCoins);
     this.ach('first_escape');
-    if (ending === 'MORGUE') {
+    if (ending === 'MATERNITE') {
+      this.ach('ch13_end');
+    } else if (ending === 'MORGUE') {
       this.ach('ch12_end');
     } else if (ending === 'DONJON') {
       this.ach('ch10_end');
@@ -6075,6 +6096,7 @@ export class GameEngine {
       }
       if (this.site) {
         if (this.site instanceof DreamHouse) this.site.found = this.state.notesCollected.filter((n) => MEMORY_IDS.includes(n.id)).length;
+        if (this.site instanceof Maternity) this.site.found = this.state.notesCollected.filter((n) => BRACELET_IDS.includes(n.id)).length;
         if (this.site instanceof Dungeon) {
           this.site.found = this.state.notesCollected.filter((n) => BLASON_IDS.includes(n.id)).length;
           this.site.parch = this.state.notesCollected.filter((n) => PARCH_IDS.includes(n.id)).length;
@@ -6154,6 +6176,7 @@ export class GameEngine {
     if (this.site) {
       const sb = this.site;
       if (sb instanceof DreamHouse) sb.found = this.state.notesCollected.filter((n) => MEMORY_IDS.includes(n.id)).length;
+      if (sb instanceof Maternity) sb.found = this.state.notesCollected.filter((n) => BRACELET_IDS.includes(n.id)).length;
       if (sb instanceof Morgue) sb.found = this.state.notesCollected.filter((n) => TAG_IDS.includes(n.id)).length;
       if (sb instanceof Dungeon) {
         sb.found = this.state.notesCollected.filter((n) => BLASON_IDS.includes(n.id)).length;
