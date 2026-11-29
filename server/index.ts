@@ -1691,6 +1691,7 @@ app.post('/api/upgrade', (req, res) => {
   if (!user) return res.status(401).json({ error: 'Session expirée.' });
   const id = req.body?.id;
   if (!isUpgradeId(id)) return res.status(400).json({ error: 'Amélioration inconnue.' });
+  if (id === 'holster' && !(isPublic('armes') && isPublic('armurerie')) && !isAdmin(user)) return res.status(400).json({ error: 'Bientôt disponible.' });
   const ups = (user.upgrades ??= {});
   const lv = Math.max(0, Math.floor(ups[id] ?? 0));
   if (lv >= MAX_UPGRADE) return res.status(400).json({ error: 'Déjà au niveau maximum.' });
@@ -1951,7 +1952,7 @@ app.post('/api/arcade/chambres/score', (req, res) => {
 app.post('/api/hobo/buy', (req, res) => {
   const user = authUser(req);
   if (!user) return res.status(401).json({ error: 'Session expirée.' });
-  const err = buyGoods(walletOf(user), String(req.body?.kind ?? ''));
+  const err = buyGoods(walletOf(user), String(req.body?.kind ?? ''), (isPublic('armes') && isPublic('armurerie')) || isAdmin(user));
   if (err) return res.status(400).json({ error: err });
   saveUsers();
   res.json(walletView(user));

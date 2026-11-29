@@ -9,8 +9,10 @@ export interface UpgradeDef {
   icon: string;
   /** what each level gives (index 0 = level 1) */
   levels: [string, string, string];
+  /** 🚀 hidden until these updates are switched on */
+  release?: ('armes' | 'armurerie')[];
 }
-export type UpgradeId = 'lamp' | 'battery' | 'bag' | 'quiet' | 'kit';
+export type UpgradeId = 'lamp' | 'battery' | 'bag' | 'quiet' | 'kit' | 'holster';
 
 export const UPGRADES: UpgradeDef[] = [
   { id: 'lamp', name: 'Lampe renforcée', icon: '🔦', levels: ['Faisceau +15 % (plus loin, plus fort)', 'Faisceau +30 %', 'Faisceau +45 %'] },
@@ -18,6 +20,7 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'bag', name: 'Sac plus grand', icon: '🎒', levels: ['6 places au lieu de 5', '7 places', '8 places'] },
   { id: 'quiet', name: 'Semelles silencieuses', icon: '👟', levels: ['Tes pas s\'entendent 12 % moins loin', '24 % moins loin', '36 % moins loin'] },
   { id: 'kit', name: 'Trousse de départ', icon: '🩹', levels: ['1 bandage au début de chaque partie', '1 bandage + 1 pile', '2 bandages + 1 pile'] },
+  { id: 'holster', name: "Étui d'arme", icon: '🔫', levels: ['Un lance-pierre au début de chaque partie', 'Une arme au hasard au début de chaque partie', 'Une arme au hasard, avec une utilisation en plus'], release: ['armes', 'armurerie'] },
 ];
 
 /** Coins for level 1, 2, 3 */
@@ -34,5 +37,6 @@ export const upgradeEffects = (lv: Partial<Record<UpgradeId, number>>) => {
     slots: 5 + l('bag'),
     noise: 1 - 0.12 * l('quiet'),
     kit: l('kit'),
+    holster: l('holster'),
   };
 };

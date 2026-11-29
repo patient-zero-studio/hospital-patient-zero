@@ -3,6 +3,7 @@
  * server (authoritative for accounts) and the client (display).
  */
 import { SEASONS, type Season } from './seasons';
+import type { WeaponKind } from './game/Weapons';
 import { isPublic, type ReleaseId } from './releases';
 
 export type Tier = 'petit' | 'moyen' | 'style' | 'exclusif';
@@ -939,10 +940,12 @@ export const openFestBox = (w: Wallet, season: Season, rnd: () => number = Math.
 // The hobo's goods (in-game, delivered straight into your hands)
 // ---------------------------------------------------------------------------
 export interface Goods {
-  kind: SupplyKind | 'can';
+  kind: SupplyKind | 'can' | `w-${WeaponKind}`;
   name: string;
   price: number;
   desc: string;
+  /** 🔫 Armurerie update: a weapon (hidden until it's switched on) */
+  weapon?: boolean;
 }
 export const HOBO_GOODS: Goods[] = [
   { kind: 'battery', name: 'Pile', price: 30, desc: '+55 % de batterie pour la lampe.' },
@@ -953,12 +956,18 @@ export const HOBO_GOODS: Goods[] = [
   { kind: 'sedative', name: 'Sédatif', price: 150, desc: 'Immobilise un monstre 5 secondes.' },
   { kind: 'smoke', name: 'Fumigène', price: 80, desc: 'Un nuage épais : les monstres ne vous voient plus.' },
   { kind: 'trap', name: 'Piège à mâchoires', price: 110, desc: 'Bloque 6 s le premier monstre qui marche dessus.' },
+  // 🔫 L'Armurerie
+  { kind: 'w-slingshot', name: 'Lance-pierre', price: 120, desc: 'Sonne une créature 2,5 s jusqu’à 15 m. 5 billes.', weapon: true },
+  { kind: 'w-crowbar', name: 'Pied-de-biche', price: 150, desc: 'Un coup de près : créature sonnée 4 s. 3 coups.', weapon: true },
+  { kind: 'w-camera', name: 'Appareil photo à flash', price: 180, desc: 'Éblouit toutes les créatures devant vous 3 s. 3 flashs.', weapon: true },
+  { kind: 'w-extinguisher', name: 'Extincteur', price: 220, desc: 'Aveugle les créatures 3 s et vous cache dans un nuage. 2 jets.', weapon: true },
+  { kind: 'w-defib', name: 'Défibrillateur', price: 300, desc: 'Une décharge à bout portant : à terre 9 s.', weapon: true },
 ];
 
 /** Pays for hobo goods (mutates). Returns an error message or null. */
-export const buyGoods = (w: Wallet, kind: string): string | null => {
+export const buyGoods = (w: Wallet, kind: string, weapons = false): string | null => {
   const g = HOBO_GOODS.find((x) => x.kind === kind);
-  if (!g) return 'Il n\'a pas ça.';
+  if (!g || (g.weapon && !weapons)) return 'Il n\'a pas ça.';
   if (w.coins < g.price) return 'Pas assez de pièces.';
   w.coins -= g.price;
   return null;

@@ -26,6 +26,17 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-armurerie',
+    release: 'armurerie',
+    name: "Nouvelle mise à jour de l'Armurerie",
+    date: 'Hiver 2026',
+    added: [
+      "🔫 Le SDF de l'entrepôt vend maintenant des armes ! Lance-pierre (120), Pied-de-biche (150), Appareil photo à flash (180), Extincteur (220) et Défibrillateur (300). Elles arrivent directement dans tes mains.",
+      "🛠️ Nouveau dans l'Atelier : l'Étui d'arme. Niveau 1 : un lance-pierre au début de chaque partie. Niveau 2 : une arme au hasard. Niveau 3 : une arme au hasard avec une utilisation en plus.",
+      "💡 Pas d'armes en Duel, en Imposteur ni en Survie.",
+    ],
+  },
+  {
     id: '2026-armes',
     release: 'armes',
     name: 'Nouvelle mise à jour des Armes',

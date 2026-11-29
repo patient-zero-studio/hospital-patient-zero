@@ -53,7 +53,7 @@ import { GALLERY_DOCS } from '../galleryDocs';
 import { NoiseMarkers } from './NoiseMarkers';
 import { VentCrawler, CRAWLER_STATES, CrawlerHuman } from './VentCrawler';
 import { buildItemModel } from './ItemModels';
-import { WEAPONS, blockedBetween, makeWeapon, randomWeapon } from './Weapons';
+import { WEAPONS, blockedBetween, makeWeapon, randomWeapon, type WeaponKind } from './Weapons';
 import { GamepadInput } from './Gamepad';
 import type { SupplyKind } from '../economy';
 import { SEASON_INFO, Season, getActiveSeason } from '../seasons';
@@ -5690,6 +5690,12 @@ export class GameEngine {
     if (fx.kit >= 1) kit.push(BANDAGE_ITEM);
     if (fx.kit >= 2) kit.push({ name: 'Pile', type: 'battery', description: 'Recharge 55 % de la batterie de la lampe torche.', icon: 'BatteryCharging' });
     if (fx.kit >= 3) kit.push(BANDAGE_ITEM);
+    // 🔫 Étui d'arme (Armurerie): start with a weapon
+    if (fx.holster >= 1 && canSee('armes') && canSee('armurerie') && !this.survival) {
+      const w = makeWeapon(fx.holster === 1 ? 'slingshot' : randomWeapon());
+      if (fx.holster >= 3) w.quantity = (w.quantity ?? 1) + 1;
+      kit.push(w);
+    }
     // Team pockets live on the host: the guest hands its kit over (the host's bag size counts)
     if (this.net?.role === 'guest') {
       if (this.survival || this.imp || this.vsRole) return;
@@ -9292,7 +9298,7 @@ export class GameEngine {
   }
 
   /** Something bought from the hobo / taken from the stash goes straight into your hands. */
-  public grantSupply(kind: SupplyKind | 'can'): boolean {
+  public grantSupply(kind: SupplyKind | 'can' | `w-${string}`): boolean {
     if (this.handsFull) return false;
     this.supplyCounter++;
     const defs: Record<string, Omit<GameItem, 'id'>> = {
@@ -9305,7 +9311,8 @@ export class GameEngine {
       trap: TRAP_ITEM,
       bandage: BANDAGE_ITEM,
     };
-    const item: GameItem = kind === 'can' ? this.makeCan() : { id: `shop-${kind}-${this.supplyCounter}-${Date.now() % 100000}`, ...defs[kind] };
+    const def = kind.startsWith('w-') ? makeWeapon(kind.slice(2) as WeaponKind) : defs[kind];
+    const item: GameItem = kind === 'can' ? this.makeCan() : { id: `shop-${kind}-${this.supplyCounter}-${Date.now() % 100000}`, ...def };
     if (this.net?.role === 'guest') this.net.send({ k: 'act', req: { kind: 'give', item } });
     else this.state.addItem(item);
     this.pushHud();

@@ -1879,6 +1879,22 @@ export const EN: Record<string, string> = {
   "⚡ Le Défibrillateur : une seule décharge, à bout portant… mais la créature reste à terre 9 s.": "⚡ The Defibrillator: a single shock, point-blank… but the creature stays down for 9 s.",
   "📸 L'Appareil photo à flash : il éblouit toutes les créatures devant toi pendant 3 s. 3 flashs.": "📸 The Flash Camera: it dazzles every creature in front of you for 3 s. 3 flashes.",
   "💡 Sélectionne l'arme dans tes mains et utilise-la comme un objet (clic ou touche d'utilisation). Les murs arrêtent tout : la créature doit être en vue.": "💡 Select the weapon in your hands and use it like an item (click or the use key). Walls stop everything: the creature must be in sight.",
+  // 🔫 Armurerie
+  "Sonne une créature 2,5 s jusqu’à 15 m. 5 billes.": "Stuns a creature for 2.5 s up to 15 m away. 5 marbles.",
+  "Un coup de près : créature sonnée 4 s. 3 coups.": "A blow up close: creature stunned for 4 s. 3 hits.",
+  "Éblouit toutes les créatures devant vous 3 s. 3 flashs.": "Dazzles every creature in front of you for 3 s. 3 flashes.",
+  "Aveugle les créatures 3 s et vous cache dans un nuage. 2 jets.": "Blinds the creatures for 3 s and hides you in a cloud. 2 sprays.",
+  "Une décharge à bout portant : à terre 9 s.": "A point-blank shock: down for 9 s.",
+  "Étui d'arme": "Weapon Holster",
+  "Un lance-pierre au début de chaque partie": "A slingshot at the start of every game",
+  "Une arme au hasard au début de chaque partie": "A random weapon at the start of every game",
+  "Une arme au hasard, avec une utilisation en plus": "A random weapon, with one extra use",
+  "Mise à jour de l'Armurerie": "Armoury update",
+  "Les armes chez le SDF de l'entrepôt, et l'Étui d'arme dans l'Atelier (il faut aussi les Armes allumées)": "Weapons at the warehouse hobo, and the Weapon Holster in the Workshop (the Weapons must be on too)",
+  "Nouvelle mise à jour de l'Armurerie": "New Armoury update",
+  "🔫 Le SDF de l'entrepôt vend maintenant des armes ! Lance-pierre (120), Pied-de-biche (150), Appareil photo à flash (180), Extincteur (220) et Défibrillateur (300). Elles arrivent directement dans tes mains.": "🔫 The warehouse hobo now sells weapons! Slingshot (120), Crowbar (150), Flash Camera (180), Extinguisher (220) and Defibrillator (300). They go straight into your hands.",
+  "🛠️ Nouveau dans l'Atelier : l'Étui d'arme. Niveau 1 : un lance-pierre au début de chaque partie. Niveau 2 : une arme au hasard. Niveau 3 : une arme au hasard avec une utilisation en plus.": "🛠️ New in the Workshop: the Weapon Holster. Level 1: a slingshot at the start of every game. Level 2: a random weapon. Level 3: a random weapon with one extra use.",
+  "💡 Pas d'armes en Duel, en Imposteur ni en Survie.": "💡 No weapons in Duel, Impostor or Survival.",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Coins, Loader2, Wrench, X } from 'lucide-react';
 import { MAX_UPGRADE, UPGRADES, UPGRADE_PRICES } from '../upgrades';
+import { canSee } from '../releases';
 import { fmtCoins } from '../economy';
 
 interface Props {
@@ -43,7 +44,7 @@ export const AtelierMenu: React.FC<Props> = ({ levels, coins, admin = false, onB
         </div>
 
         <div className="space-y-2">
-          {UPGRADES.map((u) => {
+          {UPGRADES.filter((u) => !u.release || u.release.every(canSee)).map((u) => {
             const lv = Math.min(MAX_UPGRADE, levels[u.id] ?? 0);
             const max = lv >= MAX_UPGRADE;
             const price = max ? 0 : UPGRADE_PRICES[lv];

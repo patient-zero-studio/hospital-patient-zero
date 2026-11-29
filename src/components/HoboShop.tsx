@@ -3,6 +3,7 @@ import { Coins, Loader2, Package, ShoppingBag, X } from 'lucide-react';
 import { HOBO_GOODS, SUPPLY_NAMES, SupplyKind, fmtCoins } from '../economy';
 import type { WalletView } from '../net/api';
 import { ItemIcon } from './ItemIcon';
+import { canSee } from '../releases';
 
 const ICON: Record<string, string> = {
   battery: 'BatteryCharging',
@@ -13,6 +14,11 @@ const ICON: Record<string, string> = {
   sedative: 'Syringe',
   smoke: 'CloudFog',
   trap: 'Cog',
+  'w-slingshot': 'Crosshair',
+  'w-crowbar': 'Wrench',
+  'w-camera': 'Camera',
+  'w-extinguisher': 'FireExtinguisher',
+  'w-defib': 'Zap',
 };
 
 const LINES = [
@@ -93,7 +99,7 @@ export const HoboShop: React.FC<Props> = ({ username, wallet, handsFull, onBuy, 
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
-              {HOBO_GOODS.map((g) => (
+              {HOBO_GOODS.filter((g) => !g.weapon || (canSee('armes') && canSee('armurerie'))).map((g) => (
                 <div key={g.kind} className="flex items-center gap-3 p-2 border border-zinc-800 bg-black/40">
                   <div className="w-10 h-10 flex items-center justify-center border border-zinc-700 bg-zinc-900">
                     <ItemIcon icon={ICON[g.kind]} />

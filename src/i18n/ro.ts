@@ -1822,6 +1822,22 @@ export const RO: Record<string, string> = {
   "⚡ Le Défibrillateur : une seule décharge, à bout portant… mais la créature reste à terre 9 s.": "⚡ Defibrilatorul: o singură descărcare, de aproape… dar creatura rămâne la pământ 9 s.",
   "📸 L'Appareil photo à flash : il éblouit toutes les créatures devant toi pendant 3 s. 3 flashs.": "📸 Aparatul foto cu bliț: orbește toate creaturile din fața ta 3 s. 3 blițuri.",
   "💡 Sélectionne l'arme dans tes mains et utilise-la comme un objet (clic ou touche d'utilisation). Les murs arrêtent tout : la créature doit être en vue.": "💡 Selectează arma din mâini și folosește-o ca pe un obiect (clic sau tasta de folosire). Pereții opresc totul: creatura trebuie să fie la vedere.",
+  // 🔫 Armurerie
+  "Sonne une créature 2,5 s jusqu’à 15 m. 5 billes.": "Amețește o creatură 2,5 s, până la 15 m. 5 bile.",
+  "Un coup de près : créature sonnée 4 s. 3 coups.": "O lovitură de aproape: creatura amețită 4 s. 3 lovituri.",
+  "Éblouit toutes les créatures devant vous 3 s. 3 flashs.": "Orbește toate creaturile din fața ta 3 s. 3 blițuri.",
+  "Aveugle les créatures 3 s et vous cache dans un nuage. 2 jets.": "Orbește creaturile 3 s și te ascunde într-un nor. 2 jeturi.",
+  "Une décharge à bout portant : à terre 9 s.": "O descărcare de aproape: la pământ 9 s.",
+  "Étui d'arme": "Toc de armă",
+  "Un lance-pierre au début de chaque partie": "O praștie la începutul fiecărei partide",
+  "Une arme au hasard au début de chaque partie": "O armă la întâmplare la începutul fiecărei partide",
+  "Une arme au hasard, avec une utilisation en plus": "O armă la întâmplare, cu o utilizare în plus",
+  "Mise à jour de l'Armurerie": "Actualizarea Armurăriei",
+  "Les armes chez le SDF de l'entrepôt, et l'Étui d'arme dans l'Atelier (il faut aussi les Armes allumées)": "Arme la vagabondul din depozit și Tocul de armă în Atelier (trebuie pornite și Armele)",
+  "Nouvelle mise à jour de l'Armurerie": "Noua actualizare a Armurăriei",
+  "🔫 Le SDF de l'entrepôt vend maintenant des armes ! Lance-pierre (120), Pied-de-biche (150), Appareil photo à flash (180), Extincteur (220) et Défibrillateur (300). Elles arrivent directement dans tes mains.": "🔫 Vagabondul din depozit vinde acum arme! Praștie (120), Rangă (150), Aparat foto cu bliț (180), Extinctor (220) și Defibrilator (300). Ajung direct în mâinile tale.",
+  "🛠️ Nouveau dans l'Atelier : l'Étui d'arme. Niveau 1 : un lance-pierre au début de chaque partie. Niveau 2 : une arme au hasard. Niveau 3 : une arme au hasard avec une utilisation en plus.": "🛠️ Nou în Atelier: Tocul de armă. Nivelul 1: o praștie la începutul fiecărei partide. Nivelul 2: o armă la întâmplare. Nivelul 3: o armă la întâmplare cu o utilizare în plus.",
+  "💡 Pas d'armes en Duel, en Imposteur ni en Survie.": "💡 Fără arme în Duel, Impostor sau Supraviețuire.",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [
