@@ -111,6 +111,8 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'imp_10', name: 'Maître du masque', desc: "Gagner 10 parties d'Imposteur (en imposteur ou en survivant). Récompense : skin « Masque de l'imposteur ».", icon: '🎭', tier: 'or', reward: 200, stat: 'impWon', goal: 10 },
   // --- ⚔️ Chapter 10 ---
   { id: 'ch10_end', name: 'Chevalier de Saint-Aurore', desc: 'Sortir du Donjon par le pont-levis (Chapitre 10). Pendant le Tournoi des Chevaliers : skins Chevalier Noir et Patient Zéro Chevalier (édition limitée).', icon: '🏰', tier: 'platine', reward: 400 },
+  // --- 🧊 Chapter 12 ---
+  { id: 'ch12_end', name: 'Ronde de nuit', desc: 'Sortir de la Morgue par le monte-charge (Chapitre 12).', icon: '🧊', tier: 'platine', reward: 400 },
   // --- 👑 Quêtes du Roi (all of them + the Dungeon = the title « Sire ») ---
   { id: 'king_herse', name: '👑 Quête du Roi : la herse', desc: 'Faire tomber une herse sur le Chevalier dans le Donjon.', icon: '⛓️', tier: 'or', reward: 150 },
   { id: 'king_hard', name: '👑 Quête du Roi : le brave', desc: 'Sortir du Donjon en Difficile ou plus.', icon: '🛡️', tier: 'or', reward: 200 },

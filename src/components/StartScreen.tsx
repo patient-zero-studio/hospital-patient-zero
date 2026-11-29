@@ -107,6 +107,8 @@ interface StartScreenProps {
   onMyProfile?: () => void;
   /** 🔒 chapter 10 (Knights' update) visible */
   donjonOpen?: boolean;
+  /** 🧊 chapter 12 (Morgue update) */
+  morgueOpen?: boolean;
   /** achievements not shown yet (count) */
   achHidden?: number;
   newsUnseen?: boolean;
@@ -136,7 +138,7 @@ interface StartScreenProps {
   /** emotes owned (played when you click your character) */
   emotes?: string[];
   onCustomize?: () => void;
-  chapter?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+  chapter?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   ch2Unlocked?: boolean;
   ch3Unlocked?: boolean;
   ch4Unlocked?: boolean;
@@ -159,7 +161,7 @@ interface StartScreenProps {
   onToggleRanked?: () => void;
   rankPoints?: number | null;
   onLeaderboard?: () => void;
-  onChangeChapter?: (c: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11) => void;
+  onChangeChapter?: (c: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12) => void;
   /** achievements unlocked (null = not logged in) */
   achCount?: number | null;
   onAchievements?: () => void;
@@ -169,7 +171,7 @@ interface StartScreenProps {
   onUpdateControls: (newControls: Partial<ControlSettings>) => void;
 }
 
-type ChapterN = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10;
+type ChapterN = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12;
 
 /** Dark "horror" palette for the chunky buttons */
 const C = {
@@ -249,6 +251,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   sire,
   onMyProfile,
   donjonOpen = false,
+  morgueOpen = false,
   achHidden = 0,
   newsUnseen,
   onGallery,
@@ -310,9 +313,10 @@ export const StartScreen: React.FC<StartScreenProps> = ({
       ? { n: 8, icon: '🌳', name: 'Le Rêve de Lucas', sub: 'Chapitre secret : ses souvenirs, et une ombre.', color: '#2d4a3a' }
       : { n: 8, icon: '❔', name: '???', sub: 'Chapitre secret', color: C.night },
     ...(donjonOpen ? [{ n: 10 as ChapterN, icon: '🏰', name: 'Le Donjon', sub: 'Nouveau ! Le Patient Zéro en armure.', color: '#2a1a0a' }] : []),
+    ...(morgueOpen ? [{ n: 12 as ChapterN, icon: '🧊', name: 'La Morgue', sub: 'Nouveau ! Un des corps respire.', color: '#0c1618' }] : []),
   ];
   // (9 = the circus, multiplayer only; 10 = the Dungeon, open to everyone)
-  const unlocked = [true, ch2Unlocked, ch3Unlocked, ch4Unlocked, ch5Unlocked, ch6Unlocked, ch7Unlocked, ch8Unlocked, false, donjonOpen];
+  const unlocked = [true, ch2Unlocked, ch3Unlocked, ch4Unlocked, ch5Unlocked, ch6Unlocked, ch7Unlocked, ch8Unlocked, false, donjonOpen, false, morgueOpen];
   let eff: number = chapter;
   while (eff > 1 && !unlocked[eff - 1]) eff--;
   const cur = CHAPTERS.find((c) => c.n === eff) ?? CHAPTERS[0];

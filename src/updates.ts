@@ -26,6 +26,17 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-morgue',
+    release: 'morgue',
+    name: 'Nouvelle mise à jour de la Morgue',
+    date: 'Hiver 2026',
+    added: [
+      "🧊 Chapitre 12 — La Morgue : sous l'hôpital, les chambres froides que personne ne visite plus. Carrelage blanc, tiroirs en acier, des corps sous des draps… Retrouve les 4 étiquettes des patients disparus et prends le monte-charge.",
+      "🛏️ La Dormeuse : une nouvelle créature cachée parmi les corps. Fais du bruit près d'elle et elle se réveille. Quand tu la regardes, elle s'effondre et fait la morte… mais dès que tu tournes le dos, elle se relève.",
+      "📜 Une nouvelle fin, « La Dormeuse », et le succès « Ronde de nuit » (400 pièces).",
+    ],
+  },
+  {
     id: '2027-paques',
     release: 'paques',
     name: 'Nouvelle mise à jour de Pâques',

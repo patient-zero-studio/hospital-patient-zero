@@ -80,7 +80,7 @@ export interface SiteAction {
   /** coins found (the treasure) */
   coins?: number;
   shake?: number;
-  ending?: 'LUCAS' | 'ROOFTOP' | 'MOREAU' | 'SECRET' | 'DONJON';
+  ending?: 'LUCAS' | 'ROOFTOP' | 'MOREAU' | 'SECRET' | 'DONJON' | 'MORGUE';
 }
 
 type Phase = 'wings' | 'ready' | 'boss' | 'down' | 'over';

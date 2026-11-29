@@ -197,7 +197,7 @@ export default function App() {
   const [chapter, setChapter] = useState<Chapter>(() => {
     try {
       const v = localStorage.getItem('pz-chapter');
-      return v === '10' ? 10 : v === '8' ? 8 : v === '7' ? 7 : v === '6' ? 6 : v === '5' ? 5 : v === '4' ? 4 : v === '3' ? 3 : v === '2' ? 2 : 1;
+      return v === '12' ? 12 : v === '10' ? 10 : v === '8' ? 8 : v === '7' ? 7 : v === '6' ? 6 : v === '5' ? 5 : v === '4' ? 4 : v === '3' ? 3 : v === '2' ? 2 : 1;
     } catch {
       return 1;
     }
@@ -722,7 +722,7 @@ export default function App() {
     engineRef.current?.setNet(null);
     if (engineRef.current) engineRef.current.levelSeed = null;
     // Locked chapter picked earlier: fall back to the last one that is open
-    const open = [true, ch2Unlocked, ch3Unlocked, ch4Unlocked, ch5Unlocked, ch6Unlocked, ch7Unlocked, ch8Unlocked, false, knightsOpen];
+    const open = [true, ch2Unlocked, ch3Unlocked, ch4Unlocked, ch5Unlocked, ch6Unlocked, ch7Unlocked, ch8Unlocked, false, knightsOpen, false, canSee('morgue')];
     let ch: Chapter = chapter;
     while (ch > 1 && !open[ch - 1]) ch = (ch - 1) as Chapter;
     // 🏅 Ranked: logged in, Normal or harder
@@ -1700,6 +1700,7 @@ export default function App() {
           onMusic={() => setMusicOpen(true)}
           onNews={visibleUpdates().length > 0 ? () => setNewsOpen(true) : undefined}
           donjonOpen={knightsOpen}
+          morgueOpen={canSee('morgue')}
           achHidden={knightsOpen ? 0 : KNIGHTS_ACHS.length}
           sire={!!wallet?.sire}
           onMyProfile={session ? () => setProfileOf(session.username) : undefined}

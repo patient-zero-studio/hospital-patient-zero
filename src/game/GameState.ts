@@ -171,6 +171,14 @@ export class GameState {
           '« Lucas. » Le mot tombe dans le silence de la salle. La créature tressaille. Sous la peau grise, quelque chose bouge : un regard d\'enfant, perdu depuis des années. Les rampes UV s\'éteignent une à une. Il se recroqueville contre le fauteuil de contention et murmure, d\'une voix qui n\'est plus la sienne depuis longtemps : « …je veux rentrer. » Vous lui tendez la main. Pour la première fois, le Patient Zéro a un nom.',
       };
     }
+    if (endingType === 'MORGUE') {
+      return {
+        ending: 'MORGUE',
+        title: 'CHAPITRE 12 : LA DORMEUSE',
+        narrative:
+          'Les portes du monte-charge se referment au moment où une main blanche se pose sur le métal. Vous montez dans le noir, les quatre étiquettes serrées dans le poing. En bas, les néons s\'éteignent un par un. Avant le dernier, vous l\'apercevez par la fente des portes : la Dormeuse, debout au milieu des tiroirs ouverts, qui ne vous regarde plus. Elle regarde les draps. Elle les remonte doucement, un par un, sur des visages d\'enfants. Comme une infirmière qui fait sa dernière ronde. « Élise », murmurez-vous. Le monte-charge s\'arrête. Au-dessus, il fait jour.',
+      };
+    }
     if (endingType === 'DONJON') {
       return {
         ending: 'DONJON',

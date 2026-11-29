@@ -4,6 +4,10 @@ import { GALLERY_DOCS } from '../galleryDocs';
 import { ENDING_CHAPTER, ENDING_FROM_ACH, ENDING_KEYS, ENDING_NOTES, EndingKey } from '../gallery';
 import { GameState } from '../game/GameState';
 import type { GameEnding, GameItem } from '../types';
+import { canSee } from '../releases';
+
+/** 🧊 the Morgue's ending shows once its update is switched on */
+const shownEndings = () => ENDING_KEYS.filter((k) => k !== 'MORGUE' || canSee('morgue'));
 
 const CH_NAME = ['', 'L\'Hôpital', 'Les Égouts', 'Le Dédale', 'La Forêt', 'Le Site B', 'Le Toit', 'Le Cœur', 'Le Rêve de Lucas (secret)', 'Salles cachées', 'Le Donjon'];
 
@@ -58,13 +62,13 @@ export const GalleryMenu: React.FC<Props> = ({ endings, docs, achDone, onClose }
           <Image className="w-4 h-4 text-amber-400" /> Galerie
         </h2>
         <div className="flex gap-1 mb-4">
-          {tabBtn('endings', `🎬 Fins (${ENDING_KEYS.filter((k) => seen.has(k)).length}/${ENDING_KEYS.length})`)}
+          {tabBtn('endings', `🎬 Fins (${shownEndings().filter((k) => seen.has(k)).length}/${shownEndings().length})`)}
           {tabBtn('docs', `📄 Documents (${GALLERY_DOCS.filter((d) => found.has(d.id)).length}/${GALLERY_DOCS.length})`)}
         </div>
 
         {tab === 'endings' ? (
           <div className="space-y-1.5">
-            {ENDING_KEYS.map((k) => {
+            {shownEndings().map((k) => {
               const ok = seen.has(k);
               const e = texts[k];
               const ch = ENDING_CHAPTER[k.replace('+', '')];

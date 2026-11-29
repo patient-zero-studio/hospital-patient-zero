@@ -20,6 +20,7 @@ import { BossArena } from './BossArena';
 import { DreamHouse, MEMORY_IDS } from './DreamHouse';
 import { CircusTent } from './CircusTent';
 import { Dungeon, BLASON_IDS, PARCH_IDS, duelPoints } from './Dungeon';
+import { Morgue, TAG_IDS } from './Morgue';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
 import { FestiveSpirit, SPIRIT_REWARD, type SpiritKind } from './Spirit';
@@ -580,7 +581,7 @@ export class GameEngine {
   private forest: Forest | null = null;
   /** Chapter 5: Site B, the UV ramps and the final fight. */
   /** Chapter 5 (Site B) or chapter 6 (the roof): same kind of scripted level */
-  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | null = null;
+  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | Morgue | null = null;
   /** Battery drain before the UV lamp multiplies it. */
   private baseDrain = 1;
   /** Co-op: the forest / lab layout seed shared by both players (null = random, solo). */
@@ -1860,6 +1861,13 @@ export class GameEngine {
       if (this.site.stalker) this.monsters.push(this.site.stalker);
       return;
     }
+    if (this.chapter === 12) {
+      // 🧊 the Morgue
+      this.site = new Morgue(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
+      this.site.guest = this.net?.role === 'guest';
+      if (this.site.stalker) this.monsters.push(this.site.stalker);
+      return;
+    }
     if (this.chapter === 10) {
       this.site = new Dungeon(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
       this.site.onTrap = () => this.ach('king_herse');
@@ -2292,6 +2300,12 @@ export class GameEngine {
       this.queueChapterToast(
         '🎪 LA NUIT DU CIRQUE. Survivez ensemble à 3 nuits sous le chapiteau. Mais chaque matin, le Directeur écrit en secret à l\'un de vous : « Livre-moi ton ami… et tu sortiras libre. »'
       );
+    else if (this.site instanceof Morgue)
+      this.queueChapterToast(
+        this.difficulty >= 2
+          ? "🧊 CHAPITRE 12 — LA MORGUE. Sous l'hôpital, les chambres froides. Retrouvez les 4 étiquettes des patients disparus, puis prenez le monte-charge. Un des corps respire… Ne faites pas de bruit. Et si elle se lève : ne la quittez pas des yeux."
+          : '🧊 CHAPITRE 12 — LA MORGUE (Exploration). Retrouvez les 4 étiquettes des patients disparus, puis prenez le monte-charge.'
+      );
     else if (this.site instanceof Dungeon)
       this.queueChapterToast(
         this.difficulty >= 2
@@ -2449,7 +2463,12 @@ export class GameEngine {
     this.hemi.groundColor.copy(this.baseHemi.ground);
     this.hemi.intensity = this.baseHemi.intensity;
     // Sewers: no windows, no white paint… a bit more fill light so the torch reveals the bricks
-    if (this.chapter === 11) {
+    if (this.chapter === 12) {
+      // 🧊 the morgue: cold white neon on tiles
+      this.hemi.intensity = this.baseHemi.intensity * 2.6;
+      this.hemi.color.set(0xa8c0d0);
+      this.hemi.groundColor.set(0x0c1214);
+    } else if (this.chapter === 11) {
       // ⛄ a snowy night: cold blue moonlight bouncing off the snow
       this.hemi.intensity = this.baseHemi.intensity * 5;
       this.hemi.color.set(0x9ab0d8);
@@ -3025,7 +3044,9 @@ export class GameEngine {
     this.stat('escapes');
     this.stat('coinsFound', this.state.runCoins);
     this.ach('first_escape');
-    if (ending === 'DONJON') {
+    if (ending === 'MORGUE') {
+      this.ach('ch12_end');
+    } else if (ending === 'DONJON') {
       this.ach('ch10_end');
       if (this.difficulty >= 3) this.ach('king_hard');
       if (this.runTime < 360) this.ach('king_fast');
@@ -6133,6 +6154,7 @@ export class GameEngine {
     if (this.site) {
       const sb = this.site;
       if (sb instanceof DreamHouse) sb.found = this.state.notesCollected.filter((n) => MEMORY_IDS.includes(n.id)).length;
+      if (sb instanceof Morgue) sb.found = this.state.notesCollected.filter((n) => TAG_IDS.includes(n.id)).length;
       if (sb instanceof Dungeon) {
         sb.found = this.state.notesCollected.filter((n) => BLASON_IDS.includes(n.id)).length;
         sb.parch = this.state.notesCollected.filter((n) => PARCH_IDS.includes(n.id)).length;
