@@ -3,7 +3,7 @@
  * Shared by the server (keeps the switches in its settings, shop rules) and the
  * client (what the game shows). Until an update is switched on, only admins see it.
  */
-export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo' | 'robots2';
+export type ReleaseId = 'chevaliers' | 'noel' | 'folie' | 'halloween' | 'valentin' | 'poisson' | 'boutique' | 'paques' | 'morgue' | 'maternite' | 'chaufferie' | 'arcade' | 'cartes' | 'halloween28' | 'noel28' | 'valentin28' | 'paques28' | 'poisson28' | 'carnaval' | 'musique' | 'ete' | 'patrick' | 'rentree' | 'esprits' | 'arcade2' | 'succes' | 'armes' | 'armurerie' | 'urgences' | 'robots' | 'labo' | 'robots2' | 'dossier';
 
 export interface ReleaseInfo {
   id: ReleaseId;
@@ -14,6 +14,12 @@ export interface ReleaseInfo {
 }
 
 export const RELEASES: ReleaseInfo[] = [
+  {
+    id: 'dossier',
+    emoji: '📋',
+    name: 'Mise à jour du Dossier médical',
+    what: "Dans ton profil, ton dossier médical : évasions, morts, chapitre préféré, record de survie, pièces gagnées et un titre qui évolue",
+  },
   {
     id: 'robots2',
     emoji: '🎨',

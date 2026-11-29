@@ -26,6 +26,16 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-dossier',
+    release: 'dossier',
+    name: 'Nouvelle mise à jour du Dossier médical',
+    date: 'Hiver 2026',
+    added: [
+      "📋 Ton dossier médical : clique sur ton pseudo en haut du menu pour ouvrir ton profil. Tu y vois tes évasions, tes morts, ton taux de survie, ton chapitre préféré, ton record de survie et les pièces gagnées.",
+      "🎖️ Un titre sur ton dossier qui évolue avec tes évasions : Nouveau patient, Patient agité, Survivant, Évadé récidiviste, Vétéran du service… jusqu'à Légende de l'hôpital (250 évasions) !",
+    ],
+  },
+  {
     id: '2026-robots2',
     release: 'robots2',
     name: 'Nouvelle mise à jour Robots 2',

@@ -440,6 +440,13 @@ export const api = {
   /** 🎁 a festive box (Shop update), bought with coins */
   openFestBox: (token: string, season: string): Promise<WalletView & { result: BoxResult }> => post('/api/shop/festbox', { season }, token),
   buyGoods: (token: string, kind: string): Promise<WalletView> => post('/api/hobo/buy', { kind }, token),
+  /** 📋 Dossier update */
+  async dossier(token: string): Promise<{ dossier: import('../dossier').Dossier; createdAt?: string; level: number; ach: number }> {
+    const res = await fetch('/api/dossier', { headers: { Authorization: `Bearer ${token}` } });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error ?? 'Erreur');
+    return j;
+  },
   /** 🎨 Robots 2 */
   async robot(token: string): Promise<{ robot: import('../robotPaints').RobotData }> {
     const res = await fetch('/api/robot', { headers: { Authorization: `Bearer ${token}` } });

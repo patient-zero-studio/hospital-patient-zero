@@ -6,6 +6,8 @@ import { api, PlayerProfileView } from '../net/api';
 import { levelColor } from '../levels';
 import { characterOf } from '../characters';
 import { fmtTime } from '../challenges';
+import { canSee } from '../releases';
+import { DOSSIER_TITLES, dossierTitle } from '../dossier';
 import { CATALOG } from '../economy';
 import { ImpStats } from './ImpStats';
 
@@ -14,6 +16,12 @@ const DIFF = ['', 'Exploration', 'Normal', 'Difficile', 'Cauchemar', 'Enfer'];
 const STATUS: Record<string, [string, string]> = { playing: ['#f59e0b', 'En partie'], online: ['#22c55e', 'En ligne'], offline: ['#71717a', 'Hors ligne'] };
 
 /** 👤 Someone's public card: level, records, achievements, how they look. */
+/** 📋 chapter names for the medical file */
+const CH_NAMES: Record<string, string> = {
+  '1': "L'Hôpital", '2': 'Les Égouts', '3': 'Le Dédale', '4': 'La Forêt', '5': 'Le Site B', '6': 'Le Toit', '7': 'Le Cœur', '8': 'Le Rêve de Lucas',
+  '10': 'Le Donjon', '12': 'La Morgue', '13': 'La Maternité', '14': 'La Chaufferie', '15': 'Les Urgences',
+};
+
 export const PlayerProfile: React.FC<{ name: string; token: string; onAddFriend?: (name: string) => Promise<string | undefined>; onRoom?: (name: string) => void; onCustomize?: () => void; onLogout?: () => void; onClose: () => void }> = ({
   name,
   token,
@@ -24,16 +32,25 @@ export const PlayerProfile: React.FC<{ name: string; token: string; onAddFriend?
   onClose,
 }) => {
   const [p, setP] = useState<PlayerProfileView | null>(null);
+  // 📋 Dossier update: my own statistics
+  const [dossier, setDossier] = useState<Awaited<ReturnType<typeof api.dossier>> | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {
     api.player(token, name).then(setP).catch((e) => setErr((e as Error).message));
   }, [name, token]);
+  useEffect(() => {
+    if (p?.me && canSee('dossier')) api.dossier(token).then(setDossier).catch(() => {});
+  }, [p?.me, token]);
+  const favCh = (() => {
+    const e = Object.entries(dossier?.dossier.byCh ?? {}).sort((a, b) => b[1] - a[1])[0];
+    return e ? `${CH_NAMES[e[0]] ?? `Chapitre ${e[0]}`} (${e[1]} évasions)` : null;
+  })();
   const ch = p ? characterOf(p.look.human.char) : null;
   const outfit = p?.look.human.outfit ? cosmeticOutfitName(p.look.human.outfit) : null;
   return (
     <div className="fixed inset-0 z-[85] bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="relative w-full max-w-md bg-zinc-950 border border-zinc-800 p-5 shadow-[0_0_50px_rgba(56,189,248,0.15)]" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-zinc-950 border border-zinc-800 p-5 shadow-[0_0_50px_rgba(56,189,248,0.15)]" onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} className="absolute top-3 right-3 text-zinc-500 hover:text-zinc-200" aria-label="Fermer">
           <X className="w-5 h-5" />
         </button>
@@ -188,6 +205,38 @@ export const PlayerProfile: React.FC<{ name: string; token: string; onAddFriend?
               </button>
             )}
             {p.friend && <p className="text-xs font-mono text-emerald-400 text-center">🤝 Vous êtes amis</p>}
+            {p.me && dossier && (
+              <div className="mt-3 border border-emerald-900/70 bg-emerald-950/10 p-3">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-emerald-400">📋 Mon dossier médical</span>
+                  <span className="text-[11px] font-mono text-zinc-300">{`${dossierTitle(dossier.dossier.esc).emoji} ${dossierTitle(dossier.dossier.esc).name}`}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 text-center">
+                  {(
+                    [
+                      ['🚪', 'Évasions', dossier.dossier.esc],
+                      ['💀', 'Morts', dossier.dossier.dead],
+                      ['📈', 'Survie', dossier.dossier.esc + dossier.dossier.dead ? `${Math.round((100 * dossier.dossier.esc) / (dossier.dossier.esc + dossier.dossier.dead))} %` : '—'],
+                      ['🧟', 'Vague max', dossier.dossier.surv || '—'],
+                      ['🪙', 'Pièces gagnées', dossier.dossier.coins],
+                      ['🏆', 'Succès', dossier.ach],
+                    ] as [string, string, string | number][]
+                  ).map(([e, l, v]) => (
+                    <div key={l} className="bg-black/50 border border-zinc-800 py-1.5">
+                      <div className="text-base leading-none">{e}</div>
+                      <div className="text-sm font-mono font-bold text-zinc-100 mt-0.5">{v}</div>
+                      <div className="text-[9px] font-mono uppercase text-zinc-500">{l}</div>
+                    </div>
+                  ))}
+                </div>
+                {favCh && <p className="text-[11px] font-mono text-zinc-400 mt-2">{`❤️ Chapitre préféré : ${favCh}`}</p>}
+                {(() => {
+                  const t = DOSSIER_TITLES.find((x) => x.min > dossier.dossier.esc);
+                  return t ? <p className="text-[10px] font-mono text-zinc-500 mt-1">{`Prochain titre : ${t.emoji} ${t.name} (${t.min} évasions)`}</p> : null;
+                })()}
+                <p className="text-[9px] font-mono text-zinc-600 mt-1">{`Compté depuis le ${new Date(dossier.dossier.since).toLocaleDateString('fr-FR')}`}</p>
+              </div>
+            )}
             {p.me && (onCustomize || onLogout) && (
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {onCustomize && (
