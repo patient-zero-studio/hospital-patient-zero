@@ -26,6 +26,20 @@ export interface GameUpdate {
 
 export const UPDATES: GameUpdate[] = [
   {
+    id: '2026-radiologie',
+    release: 'radiologie',
+    name: 'Nouvelle mise à jour de la Radiologie',
+    date: 'Hiver 2026',
+    added: [
+      "🩻 Chapitre 16 — La Radiologie : trois couloirs aux murs carrelés, des salles de radio avec leurs grandes machines, des négatoscopes qui grésillent… Retrouve les 4 clichés et sors par la porte plombée.",
+      "👻 Le Négatif : une créature INVISIBLE. Tu ne la vois qu'à l'éclair bleu du scanner (toutes les quelques secondes, un sifflement te prévient) ou quand elle passe devant un négatoscope.",
+      "🔴 Les pupitres de commande : appuie sur [E] pour déclencher le scanner toi-même et voir où il est.",
+      "🦴 Entre deux flashs, écoute : ses os claquent de plus en plus vite quand il s'approche.",
+      "⚡ Avec le 4e cliché, le scanner s'emballe et le Négatif accélère.",
+      "📜 Une nouvelle fin, « Le Négatif », et le succès « Cliché final » (500 pièces).",
+    ],
+  },
+  {
     id: '2026-garde',
     release: 'garde',
     name: 'Nouvelle mise à jour de la Garde de nuit',

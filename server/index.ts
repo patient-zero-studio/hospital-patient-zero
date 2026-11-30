@@ -767,7 +767,7 @@ app.post('/api/run', (req, res) => {
   const now = Date.now();
   const chNum = Number(req.body?.chapter);
   // 0 = the campaign (chapters 1 → 5 in one go)
-  const chapter = chNum === 0 ? 0 : chNum === 15 ? 15 : chNum === 14 ? 14 : chNum === 13 ? 13 : chNum === 12 ? 12 : chNum === 10 ? 10 : chNum === 8 ? 8 : chNum === 7 ? 7 : chNum === 6 ? 6 : chNum === 5 ? 5 : chNum === 4 ? 4 : chNum === 3 ? 3 : chNum === 2 ? 2 : 1;
+  const chapter = chNum === 0 ? 0 : chNum === 16 ? 16 : chNum === 15 ? 15 : chNum === 14 ? 14 : chNum === 13 ? 13 : chNum === 12 ? 12 : chNum === 10 ? 10 : chNum === 8 ? 8 : chNum === 7 ? 7 : chNum === 6 ? 6 : chNum === 5 ? 5 : chNum === 4 ? 4 : chNum === 3 ? 3 : chNum === 2 ? 2 : 1;
   const difficulty = Math.floor(Number(req.body?.difficulty));
   const time = Math.round(Number(req.body?.time) * 10) / 10;
   // Exploration doesn't count; a real escape takes at least a minute (the campaign: 10 min, up to 6 h)

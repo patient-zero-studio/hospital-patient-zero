@@ -24,6 +24,7 @@ import { Morgue, TAG_IDS } from './Morgue';
 import { Maternity, BRACELET_IDS } from './Maternity';
 import { BoilerRoom } from './BoilerRoom';
 import { Emergency, FORM_IDS } from './Emergency';
+import { Radiology, FILM_IDS } from './Radiology';
 import { XmasElf, ELF_REWARD } from './Elf';
 import { canSee } from '../releases';
 import { RobotBuddy } from './Robot';
@@ -657,7 +658,7 @@ export class GameEngine {
   private forest: Forest | null = null;
   /** Chapter 5: Site B, the UV ramps and the final fight. */
   /** Chapter 5 (Site B) or chapter 6 (the roof): same kind of scripted level */
-  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | Morgue | Maternity | BoilerRoom | Emergency | null = null;
+  private site: SiteB | Rooftop | BossArena | DreamHouse | CircusTent | Dungeon | SnowFight | Morgue | Maternity | BoilerRoom | Emergency | Radiology | null = null;
   /** Battery drain before the UV lamp multiplies it. */
   private baseDrain = 1;
   /** Co-op: the forest / lab layout seed shared by both players (null = random, solo). */
@@ -1939,6 +1940,13 @@ export class GameEngine {
       if (this.site.stalker) this.monsters.push(this.site.stalker);
       return;
     }
+    if (this.chapter === 16) {
+      // 🩻 radiology
+      this.site = new Radiology(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
+      this.site.guest = this.net?.role === 'guest';
+      if (this.site.stalker) this.monsters.push(this.site.stalker);
+      return;
+    }
     if (this.chapter === 15) {
       // 🚑 the emergency ward
       this.site = new Emergency(this.map, this.scene, this.difficulty, this.lowEndGpu, (msg) => this.shout(msg), this.levelSeed ?? Math.random());
@@ -2399,6 +2407,12 @@ export class GameEngine {
       this.queueChapterToast(
         '🎪 LA NUIT DU CIRQUE. Survivez ensemble à 3 nuits sous le chapiteau. Mais chaque matin, le Directeur écrit en secret à l\'un de vous : « Livre-moi ton ami… et tu sortiras libre. »'
       );
+    else if (this.site instanceof Radiology)
+      this.queueChapterToast(
+        this.difficulty >= 2
+          ? "🩻 CHAPITRE 16 — LA RADIOLOGIE. Retrouvez les 4 clichés, puis sortez par la porte plombée. Le Négatif est INVISIBLE : vous ne le verrez qu'à l'éclair du scanner ou devant les négatoscopes. Entre deux flashs… écoutez ses os claquer."
+          : "🩻 CHAPITRE 16 — LA RADIOLOGIE (Exploration). Retrouvez les 4 clichés, puis sortez par la porte plombée."
+      );
     else if (this.site instanceof Emergency)
       this.queueChapterToast(
         this.difficulty >= 2
@@ -2580,7 +2594,12 @@ export class GameEngine {
     this.hemi.groundColor.copy(this.baseHemi.ground);
     this.hemi.intensity = this.baseHemi.intensity;
     // Sewers: no windows, no white paint… a bit more fill light so the torch reveals the bricks
-    if (this.chapter === 15) {
+    if (this.chapter === 16) {
+      // 🩻 radiology: almost dark, a cold green
+      this.hemi.intensity = this.baseHemi.intensity * 1.2;
+      this.hemi.color.set(0x9ab0a8);
+      this.hemi.groundColor.set(0x080c0c);
+    } else if (this.chapter === 15) {
       // 🚑 the emergency ward: cold neon
       this.hemi.intensity = this.baseHemi.intensity * 2.0;
       this.hemi.color.set(0xb8c8d0);
@@ -3176,7 +3195,9 @@ export class GameEngine {
     this.stat('escapes');
     this.stat('coinsFound', this.state.runCoins);
     this.ach('first_escape');
-    if (ending === 'URGENCES') {
+    if (ending === 'RADIOLOGIE') {
+      this.ach('ch16_end');
+    } else if (ending === 'URGENCES') {
       this.ach('ch15_end');
     } else if (ending === 'CHAUFFERIE') {
       this.ach('ch14_end');
@@ -6226,6 +6247,7 @@ export class GameEngine {
       if (this.site) {
         if (this.site instanceof DreamHouse) this.site.found = this.state.notesCollected.filter((n) => MEMORY_IDS.includes(n.id)).length;
         if (this.site instanceof Emergency) this.site.found = this.state.notesCollected.filter((n) => FORM_IDS.includes(n.id)).length;
+        if (this.site instanceof Radiology) this.site.found = this.state.notesCollected.filter((n) => FILM_IDS.includes(n.id)).length;
         if (this.site instanceof Maternity) this.site.found = this.state.notesCollected.filter((n) => BRACELET_IDS.includes(n.id)).length;
         if (this.site instanceof Dungeon) {
           this.site.found = this.state.notesCollected.filter((n) => BLASON_IDS.includes(n.id)).length;
@@ -6308,6 +6330,7 @@ export class GameEngine {
       const sb = this.site;
       if (sb instanceof DreamHouse) sb.found = this.state.notesCollected.filter((n) => MEMORY_IDS.includes(n.id)).length;
       if (sb instanceof Emergency) sb.found = this.state.notesCollected.filter((n) => FORM_IDS.includes(n.id)).length;
+      if (sb instanceof Radiology) sb.found = this.state.notesCollected.filter((n) => FILM_IDS.includes(n.id)).length;
       if (sb instanceof Maternity) sb.found = this.state.notesCollected.filter((n) => BRACELET_IDS.includes(n.id)).length;
       if (sb instanceof Morgue) sb.found = this.state.notesCollected.filter((n) => TAG_IDS.includes(n.id)).length;
       if (sb instanceof Dungeon) {

@@ -171,6 +171,14 @@ export class GameState {
           '« Lucas. » Le mot tombe dans le silence de la salle. La créature tressaille. Sous la peau grise, quelque chose bouge : un regard d\'enfant, perdu depuis des années. Les rampes UV s\'éteignent une à une. Il se recroqueville contre le fauteuil de contention et murmure, d\'une voix qui n\'est plus la sienne depuis longtemps : « …je veux rentrer. » Vous lui tendez la main. Pour la première fois, le Patient Zéro a un nom.',
       };
     }
+    if (endingType === 'RADIOLOGIE') {
+      return {
+        ending: 'RADIOLOGIE',
+        title: 'CHAPITRE 16 : LE NÉGATIF',
+        narrative:
+          "La porte plombée glisse sur son rail avec un soupir de vieille machine. Derrière vous, le scanner flashe une dernière fois. Dans la lumière bleue, vous le voyez enfin en entier : le Négatif, immobile au milieu du couloir, ses longs bras pendants. Il ne vous suit pas. Il regarde les négatoscopes, un par un, comme s'il cherchait sa propre radio. Puis la lumière s'éteint, et il n'y a plus rien. Dans votre poche, quatre clichés. Sur le dernier, une silhouette d'enfant… et, juste derrière lui, la même ombre aux bras trop longs.",
+      };
+    }
     if (endingType === 'URGENCES') {
       return {
         ending: 'URGENCES',

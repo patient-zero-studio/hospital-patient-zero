@@ -2701,6 +2701,72 @@ class SoundSystem {
     });
   }
 
+  /** 🩻 The scanner charging: a rising whine */
+  public playXrayCharge() {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(300, t);
+    o.frequency.exponentialRampToValueAtTime(2400, t + 1.35);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 1.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    o.connect(g);
+    g.connect(this.sfxGain);
+    o.start(t);
+    o.stop(t + 1.45);
+  }
+
+  /** 🩻 The scanner firing: a heavy electric thump with a buzz */
+  public playXrayPulse() {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'square';
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.9);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 900;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+    o.connect(lp);
+    lp.connect(g);
+    g.connect(this.sfxGain);
+    o.start(t);
+    o.stop(t + 1.05);
+    this.playStatic(0.5, 0.12);
+  }
+
+  /** 🦴 Bones clicking: two dry little knocks */
+  public playBoneClick(distance = 6, pan = 0) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const vol = Math.min(0.2, 1.2 / (1 + distance * 0.35));
+    const out = this.pannedOut(pan);
+    [0, 0.07].forEach((dt, i) => {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(i ? 1900 : 1500, t + dt);
+      o.frequency.exponentialRampToValueAtTime(600, t + dt + 0.04);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t + dt);
+      g.gain.exponentialRampToValueAtTime(vol, t + dt + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.05);
+      o.connect(g);
+      g.connect(out);
+      o.start(t + dt);
+      o.stop(t + dt + 0.06);
+    });
+  }
+
   /** 🚑 An ambulance siren: a two-tone wail */
   public playSiren(distance = 6, pan = 0) {
     if (!this.ctx || !this.sfxGain) return;

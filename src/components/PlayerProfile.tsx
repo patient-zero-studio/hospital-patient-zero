@@ -19,7 +19,7 @@ const STATUS: Record<string, [string, string]> = { playing: ['#f59e0b', 'En part
 /** 📋 chapter names for the medical file */
 const CH_NAMES: Record<string, string> = {
   '1': "L'Hôpital", '2': 'Les Égouts', '3': 'Le Dédale', '4': 'La Forêt', '5': 'Le Site B', '6': 'Le Toit', '7': 'Le Cœur', '8': 'Le Rêve de Lucas',
-  '10': 'Le Donjon', '12': 'La Morgue', '13': 'La Maternité', '14': 'La Chaufferie', '15': 'Les Urgences',
+  '10': 'Le Donjon', '12': 'La Morgue', '13': 'La Maternité', '14': 'La Chaufferie', '15': 'Les Urgences', '16': 'La Radiologie',
 };
 
 export const PlayerProfile: React.FC<{ name: string; token: string; onAddFriend?: (name: string) => Promise<string | undefined>; onRoom?: (name: string) => void; onCustomize?: () => void; onLogout?: () => void; onClose: () => void }> = ({
