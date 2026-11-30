@@ -18,7 +18,7 @@ const DAILY_LINES = [
 ];
 
 import { RANK_TIERS, tierOf } from '../ranked';
-import { Award, Bell, BellOff, BookOpen, Gamepad2, Layers, FlaskConical, Bot, Coins, Crown, Flag, GraduationCap, HelpCircle, Image as ImageIcon, ListOrdered, Lock, Medal, Newspaper, Star, Wrench, ClipboardList, Music, Plus, Settings, Shield, Shirt, ShoppingBag, Skull, Swords, Target, Ticket, User, Users, VolumeX, X, Zap } from 'lucide-react';
+import { Award, Bell, BellOff, BookOpen, Gamepad2, Layers, FlaskConical, Bot, MoreHorizontal, Coins, Crown, Flag, GraduationCap, HelpCircle, Image as ImageIcon, ListOrdered, Lock, Medal, Newspaper, Star, Wrench, ClipboardList, Music, Plus, Settings, Shield, Shirt, ShoppingBag, Skull, Swords, Target, Ticket, User, Users, VolumeX, X, Zap } from 'lucide-react';
 import type { ChallengeDef } from '../challenges';
 import { ACHIEVEMENTS } from '../achievements';
 import { AudioSettings, ControlSettings } from '../types';
@@ -327,6 +327,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
 }) => {
   const [showSettings, setShowSettings] = useState(false);
   const [picker, setPicker] = useState(false);
+  const [more, setMore] = useState(false);
   const boostLeft = useBoostLeft(boost);
 
   const CHAPTERS: { n: ChapterN; icon: string; name: string; sub: string; color: string }[] = [
@@ -391,19 +392,37 @@ export const StartScreen: React.FC<StartScreenProps> = ({
       {onLeaderboard && <Sq icon={<ListOrdered />} label="Top" color={C.night} onClick={onLeaderboard} title="Classement" />}
     </>
   );
+  // The "more" buttons. On big screens and landscape phones only the first ones fit in the right
+  // column (the others would cover the game modes): the rest go into the « ⋯ Plus » tile.
+  const extras = [
+    onQuests && <Sq key="quests" icon={<ClipboardList />} label="Quêtes" color={C.blood} onClick={onQuests} badge={questsLeft} title="Quêtes du jour : 3 missions, des pièces et un bonus" />,
+    onNews && <Sq key="news" icon={<Newspaper />} label="Nouveautés" color={C.blood} onClick={onNews} badge={newsUnseen ? '!' : undefined} title="La dernière mise à jour" />,
+    onArcade && <Sq key="arcade" icon={<Gamepad2 />} label="Arcade" color={C.bruise} onClick={onArcade} badge={'!'} title="La borne d'arcade : Couloir 0" />,
+    onCards && <Sq key="cards" icon={<Layers />} label="Cartes" color={C.bone} onClick={onCards} title="L'album de cartes Patient Zéro" />,
+    onLabo && <Sq key="labo" icon={<FlaskConical />} label="Labo" color={C.bone} onClick={onLabo} title="Le Labo de Moreau : les potions" />,
+    onRobot && <Sq key="robot" icon={<Bot />} label="Robot" color={C.bone} onClick={onRobot} title="L'atelier de R0-B1 : sa peinture" />,
+    onBestiary && <Sq key="bestiary" icon={<BookOpen />} label="Bestiaire" color={C.bruise} onClick={onBestiary} />,
+    onGallery && <Sq key="gallery" icon={<ImageIcon />} label="Galerie" color={C.bone} onClick={onGallery} />,
+    onMusic && <Sq key="music" icon={<Music />} label="Musiques" color={C.teal} onClick={onMusic} />,
+    onRedeem && <Sq key="code" icon={<Ticket />} label="Code" color={C.rust} onClick={onRedeem} title="Code cadeau" />,
+    onTutorial && tutorialDone && <Sq key="tuto" icon={<GraduationCap />} label="Tutoriel" color={C.toxic} onClick={onTutorial} />,
+  ].filter(Boolean) as React.ReactElement[];
+  /** how many fit before the « Plus » tile: 5 on big screens, 2 on landscape phones */
+  const FIT_WIDE = 5;
+  const FIT_SHORT = 2;
+  const needMore = extras.length > FIT_WIDE;
   const rightButtons = (
     <>
-      {onRobot && <Sq icon={<Bot />} label="Robot" color={C.bone} onClick={onRobot} title="L'atelier de R0-B1 : sa peinture" />}
-      {onLabo && <Sq icon={<FlaskConical />} label="Labo" color={C.bone} onClick={onLabo} title="Le Labo de Moreau : les potions" />}
-      {onCards && <Sq icon={<Layers />} label="Cartes" color={C.bone} onClick={onCards} title="L'album de cartes Patient Zéro" />}
-      {onArcade && <Sq icon={<Gamepad2 />} label="Arcade" color={C.bruise} onClick={onArcade} badge={'!'} title="La borne d'arcade : Couloir 0" />}
-      {onBestiary && <Sq icon={<BookOpen />} label="Bestiaire" color={C.bruise} onClick={onBestiary} />}
-      {onGallery && <Sq icon={<ImageIcon />} label="Galerie" color={C.bone} onClick={onGallery} />}
-      {onNews && <Sq icon={<Newspaper />} label="Nouveautés" color={C.blood} onClick={onNews} badge={newsUnseen ? '!' : undefined} title="La dernière mise à jour" />}
-      {onMusic && <Sq icon={<Music />} label="Musiques" color={C.teal} onClick={onMusic} />}
-      {onRedeem && <Sq icon={<Ticket />} label="Code" color={C.rust} onClick={onRedeem} title="Code cadeau" />}
-      {onTutorial && tutorialDone && <Sq icon={<GraduationCap />} label="Tutoriel" color={C.toxic} onClick={onTutorial} />}
-      {onQuests && <Sq icon={<ClipboardList />} label="Quêtes" color={C.blood} onClick={onQuests} badge={questsLeft} title="Quêtes du jour : 3 missions, des pièces et un bonus" />}
+      {extras.map((el, i) => (
+        <div key={el.key ?? i} className={!needMore ? '' : i >= FIT_WIDE ? 'wide:hidden' : i >= FIT_SHORT ? 'short:hidden' : ''}>
+          {el}
+        </div>
+      ))}
+      {needMore && (
+        <div className="hidden wide:block">
+          <Sq icon={<MoreHorizontal />} label="Plus" color={C.steel} onClick={() => setMore(true)} title="Tous les autres boutons" />
+        </div>
+      )}
     </>
   );
 
@@ -788,6 +807,20 @@ export const StartScreen: React.FC<StartScreenProps> = ({
       )}
 
       {/* ── Settings window ── */}
+      {more && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/80" onClick={() => setMore(false)}>
+          <div className="relative w-full max-w-md chunky !rounded-2xl p-4" style={{ background: 'rgba(10,10,14,0.96)' }} onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setMore(false)} className="absolute top-3 right-3 w-9 h-9 rounded-xl border border-red-800 bg-black flex items-center justify-center text-red-400" aria-label="Fermer">
+              <X className="w-5 h-5" />
+            </button>
+            <div className="font-game outl text-[18px] text-zinc-100 mb-3">Plus</div>
+            {/* a click on any button also closes this window */}
+            <div className="grid grid-cols-4 gap-2" onClick={() => setMore(false)}>
+              {extras}
+            </div>
+          </div>
+        </div>
+      )}
       {showSettings && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80" onClick={() => setShowSettings(false)}>
           <div className="chunky relative w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 text-white !rounded-3xl" style={{ background: '#121218' }} onClick={(e) => e.stopPropagation()}>

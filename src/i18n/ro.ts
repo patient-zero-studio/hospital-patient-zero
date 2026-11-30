@@ -1985,6 +1985,9 @@ export const RO: Record<string, string> = {
   "🔥 La flamme : chaque jour d'affilée ajoute +10 % de pièces, jusqu'à +100 % ! Si tu rates un jour, la flamme s'éteint… mais tu ne perds jamais ta place dans le calendrier.": "🔥 Flacăra: fiecare zi la rând adaugă +10 % monede, până la +100 %! Dacă ratezi o zi, flacăra se stinge… dar nu-ți pierzi niciodată locul în calendar.",
   "🎁 Nuits 7, 14, 21 et 28 : un coffre de garde avec plein de pièces et un skin de la boutique que tu n'as pas encore (un skin stylé ou exclusif la 28e nuit !).": "🎁 Nopțile 7, 14, 21 și 28: un cufăr de gardă cu multe monede și un skin din magazin pe care nu-l ai încă (un skin stilat sau exclusiv în noaptea 28!).",
   "✨ Le calendrier s'ouvre tout seul quand ta récompense t'attend, et une carte « Garde de nuit » apparaît dans le menu.": "✨ Calendarul se deschide singur când te așteaptă recompensa, iar în meniu apare un card « Garda de noapte ».",
+  // menu « Plus »
+  "Plus": "Mai mult",
+  "Tous les autres boutons": "Toate celelalte butoane",
 };
 
 export const RO_PATTERNS: [RegExp, string][] = [

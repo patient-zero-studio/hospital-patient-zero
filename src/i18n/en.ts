@@ -2042,6 +2042,9 @@ export const EN: Record<string, string> = {
   "🔥 La flamme : chaque jour d'affilée ajoute +10 % de pièces, jusqu'à +100 % ! Si tu rates un jour, la flamme s'éteint… mais tu ne perds jamais ta place dans le calendrier.": "🔥 The flame: each day in a row adds +10 % coins, up to +100 %! If you miss a day, the flame goes out… but you never lose your place in the calendar.",
   "🎁 Nuits 7, 14, 21 et 28 : un coffre de garde avec plein de pièces et un skin de la boutique que tu n'as pas encore (un skin stylé ou exclusif la 28e nuit !).": "🎁 Nights 7, 14, 21 and 28: a watch chest with lots of coins and a shop skin you don't have yet (a stylish or exclusive skin on night 28!).",
   "✨ Le calendrier s'ouvre tout seul quand ta récompense t'attend, et une carte « Garde de nuit » apparaît dans le menu.": "✨ The calendar opens by itself when your reward is waiting, and a « Night Watch » card shows up in the menu.",
+  // menu « Plus »
+  "Plus": "More",
+  "Tous les autres boutons": "All the other buttons",
 };
 
 /** Texts built with numbers: [French pattern, English replacement]. */
